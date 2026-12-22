@@ -78,7 +78,8 @@ import com.prathyasha.prayer.data.AppLanguage
 data class NavTab(
     val mlLabel: String,
     val enLabel: String,
-    val icon: ImageVector
+    val icon: ImageVector,
+    @androidx.annotation.DrawableRes val iconRes: Int? = null
 )
 
 enum class AppDestination {
@@ -171,6 +172,7 @@ fun PrathyashaDrawerSheet(
             DrawerRowItem(
                 label = if (language == AppLanguage.ML) "ജപമാലകൾ" else "Holy Rosary",
                 icon = Icons.Rounded.Spa,
+                iconRes = R.drawable.ic_rosary_hands,
                 selected = currentDestination == AppDestination.ROSARY,
                 onClick = onSelectRosary
             )
@@ -233,6 +235,7 @@ private fun DrawerRowItem(
     label: String,
     icon: ImageVector,
     selected: Boolean,
+    @androidx.annotation.DrawableRes iconRes: Int? = null,
     onClick: () -> Unit
 ) {
     NavigationDrawerItem(
@@ -247,7 +250,17 @@ private fun DrawerRowItem(
         },
         selected = selected,
         onClick = onClick,
-        icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp)) },
+        icon = {
+            if (iconRes != null) {
+                Icon(
+                    painter = painterResource(id = iconRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+            } else {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+            }
+        },
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
         colors = NavigationDrawerItemDefaults.colors(
             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
@@ -379,17 +392,31 @@ fun AnimatedSanctuaryNavBar(
                                 modifier = Modifier.height(29.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    imageVector = tab.icon,
-                                    contentDescription = tab.enLabel,
-                                    tint = tint,
-                                    modifier = Modifier
-                                        .size(21.dp)
-                                        .graphicsLayer {
-                                            scaleX = iconScale
-                                            scaleY = iconScale
-                                        }
-                                )
+                                if (tab.iconRes != null) {
+                                    Icon(
+                                        painter = painterResource(id = tab.iconRes),
+                                        contentDescription = tab.enLabel,
+                                        tint = tint,
+                                        modifier = Modifier
+                                            .size(23.dp)
+                                            .graphicsLayer {
+                                                scaleX = iconScale
+                                                scaleY = iconScale
+                                            }
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = tab.icon,
+                                        contentDescription = tab.enLabel,
+                                        tint = tint,
+                                        modifier = Modifier
+                                            .size(21.dp)
+                                            .graphicsLayer {
+                                                scaleX = iconScale
+                                                scaleY = iconScale
+                                            }
+                                    )
+                                }
                             }
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
@@ -438,11 +465,19 @@ fun SanctuaryNavigationRail(
                     }
                 },
                 icon = {
-                    Icon(
-                        imageVector = tab.icon,
-                        contentDescription = tab.enLabel,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    if (tab.iconRes != null) {
+                        Icon(
+                            painter = painterResource(id = tab.iconRes),
+                            contentDescription = tab.enLabel,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = tab.enLabel,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 },
                 label = {
                     Text(

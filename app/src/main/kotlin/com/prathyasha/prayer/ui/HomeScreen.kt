@@ -196,10 +196,12 @@ fun HomeScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Spa,
+                                        painter = androidx.compose.ui.res.painterResource(
+                                            id = com.prathyasha.prayer.R.drawable.ic_rosary_hands
+                                        ),
                                         contentDescription = null,
                                         tint = Color(0xFFF6E8C8),
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(26.dp)
                                     )
                                 }
                                 Column {

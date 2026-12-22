@@ -351,10 +351,12 @@ fun RosaryScreen(
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
-                            imageVector = Icons.Rounded.Spa,
+                            painter = androidx.compose.ui.res.painterResource(
+                                id = com.prathyasha.prayer.R.drawable.ic_rosary_hands
+                            ),
                             contentDescription = null,
                             tint = goldColor,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(42.dp)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         AnimatedContent(
