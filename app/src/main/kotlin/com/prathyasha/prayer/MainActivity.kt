@@ -7,8 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.Icon
@@ -85,7 +85,7 @@ private fun PrathyashaApp(prefs: AppPreferences) {
     val tabs = remember {
         listOf(
             NavTab("ഹോം", "Home", Icons.Rounded.Home),
-            NavTab("പ്രാർത്ഥനകൾ", "Prayers", Icons.Rounded.MenuBook),
+            NavTab("പ്രാർത്ഥനകൾ", "Prayers", Icons.AutoMirrored.Rounded.MenuBook),
             NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa),
             NavTab("ക്രമീകരണം", "Settings", Icons.Rounded.Settings)
         )

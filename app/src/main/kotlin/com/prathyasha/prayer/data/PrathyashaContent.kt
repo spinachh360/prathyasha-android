@@ -543,6 +543,150 @@ object PrathyashaContent {
             ),
             durationMinutes = 2,
             tags = listOf("eucharist", "communion", "jesus")
+        ),
+
+        // DEVOTIONS (Litany, Way of the Cross, Novenas)
+        Prayer(
+            id = "marian_litany",
+            category = PrayerCategory.DEVOTIONS,
+            title = LocalizedText("പരിശുദ്ധ മറിയത്തിന്റെ ലുത്തിനിയ", "Marian Litany (ലുത്തിനിയ)"),
+            subtitle = LocalizedText("ജപമാലയ്ക്ക് ശേഷം ചൊല്ലുന്ന സ്തുതികൾ", "Invocations after the Rosary"),
+            body = LocalizedText(
+                "കർത്താവേ, ഞങ്ങളുടെ മേൽ കരുണയായിരിക്കണമേ.\n" +
+                    "മിശിഹായേ, ഞങ്ങളുടെ മേൽ കരുണയായിരിക്കണമേ.\n" +
+                    "കർത്താവേ, ഞങ്ങളുടെ പ്രാർത്ഥന കേൾക്കണമേ.\n\n" +
+                    "പരിശുദ്ധ മറിയമേ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "ദൈവത്തിന്റെ പരിശുദ്ധ മാതാവേ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "ക്രിസ്തുവിന്റെ പ്രത്യാശയുടെ അമ്മേ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "സഭയുടെ അമ്മേ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "ദൈവകൃപയുടെ മാതാവേ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "ദുഃഖിതരുടെ ആശ്വാസമേ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "രോഗികളുടെ ആരോഗ്യമേ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "കുടുംബങ്ങളുടെ രാജ്ഞീ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "സമാധാനത്തിന്റെ രാജ്ഞീ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
+                    "പരിശുദ്ധ ജപമാലയുടെ രാജ്ഞീ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n\n" +
+                    "ലോകത്തിന്റെ പാപങ്ങൾ നീക്കുന്ന ദൈവത്തിന്റെ കുഞ്ഞാടേ, ഞങ്ങളെ കരുണയോടെ സ്വീകരിക്കണമേ. ആമ്മേൻ.",
+                "Lord, look upon us with mercy.\n" +
+                    "Christ, hear our humble prayer.\n" +
+                    "Lord, renew our hearts in peace.\n\n" +
+                    "Holy Mary — pray for us.\n" +
+                    "Holy Mother of God — pray for us.\n" +
+                    "Mother of Christian hope — pray for us.\n" +
+                    "Mother of the Church — pray for us.\n" +
+                    "Mother of divine grace — pray for us.\n" +
+                    "Comforter of those who grieve — pray for us.\n" +
+                    "Health of the sick — pray for us.\n" +
+                    "Queen of families — pray for us.\n" +
+                    "Queen of peace — pray for us.\n" +
+                    "Queen of the Holy Rosary — pray for us.\n\n" +
+                    "Lamb of God, who heals the wounds of the world, grant us Your lasting peace. Amen."
+            ),
+            durationMinutes = 4,
+            tags = listOf("litany", "luthi", "marian", "rosary", "devotion")
+        ),
+        Prayer(
+            id = "way_of_the_cross",
+            category = PrayerCategory.DEVOTIONS,
+            title = LocalizedText("കുരിശിന്റെ വഴി (14 സ്ഥലങ്ങൾ)", "Way of the Cross (14 Stations)"),
+            subtitle = LocalizedText("കർത്താവിന്റെ പീഡാസഹന ധ്യാനം", "Lenten & Friday meditation"),
+            body = LocalizedText(
+                "ആരാധ്യനായ ഈശോയേ, അവിടുത്തെ കുരിശിന്റെ സ്നേഹവഴിയിലൂടെ ഇന്ന് ഞങ്ങളും നടക്കാൻ ആഗ്രഹിക്കുന്നു.\n\n" +
+                    "1. ഈശോയെ മരണത്തിന് വിധിക്കുന്നു — അനീതിയിലും നിശബ്ദനായി സ്നേഹിച്ച നാഥനെ ധ്യാനിക്കാം.\n" +
+                    "2. ഈശോ കുരിശ് ചുമക്കുന്നു — നമ്മുടെ ദൈനംദിന ഉത്തരവാദിത്തങ്ങൾ വിശ്വാസത്തോടെ സ്വീകരിക്കാം.\n" +
+                    "3. ഈശോ ഒന്നാം പ്രാവശ്യം വീഴുന്നു — തളർച്ചകളിൽ എഴുന്നേൽക്കാൻ കൃപ തേടാം.\n" +
+                    "4. ഈശോ തന്റെ അമ്മയെ കാണുന്നു — ദുഃഖിതരോടൊത്ത് കരുണയോടെ നിൽക്കാം.\n" +
+                    "5. ശിമയോൻ കുരിശ് ചുമക്കാൻ സഹായിക്കുന്നു — മറ്റുള്ളവരുടെ ഭാരങ്ങൾ പങ്കുവയ്ക്കാം.\n" +
+                    "6. വെറോനിക്ക ഈശോയുടെ മുഖം തുടയ്ക്കുന്നു — ചെറിയ ദയാപ്രവൃത്തികൾ വിലമതിക്കാം.\n" +
+                    "7. ഈശോ രണ്ടാം പ്രാവശ്യം വീഴുന്നു — പ്രത്യാശ നഷ്ടപ്പെടാതെ മുന്നോട്ട് പോകാം.\n" +
+                    "8. ഈശോ ജറുസലേം സ്ത്രീകളെ ആശ്വസിപ്പിക്കുന്നു — കുടുംബങ്ങൾക്കായി പ്രാർത്ഥിക്കാം.\n" +
+                    "9. ഈശോ മൂന്നാം പ്രാവശ്യം വീഴുന്നു — അങ്ങേയറ്റത്തെ തളർച്ചയിലും ദൈവത്തിൽ ആശ്രയിക്കാം.\n" +
+                    "10. ഈശോയുടെ വസ്ത്രങ്ങൾ ഉരിയുന്നു — ലാളിത്യവും ഹൃദയശുദ്ധിയും തേടാം.\n" +
+                    "11. ഈശോയെ കുരിശിൽ തറയ്ക്കുന്നു — നമ്മെ വേദനിപ്പിച്ചവരോട് ക്ഷമിക്കാം.\n" +
+                    "12. ഈശോ കുരിശിൽ മരിക്കുന്നു — അവിടുത്തെ അളവറ്റ സ്നേഹത്തിന് നന്ദി പറയാം.\n" +
+                    "13. ഈശോയുടെ തിരുശ്ശരീരം ഇറക്കുന്നു — അമ്മയുടെ വിശ്വാസത്തിൽ ആശ്രയിക്കാം.\n" +
+                    "14. ഈശോയെ കല്ലറയിൽ അടക്കുന്നു — ഉത്ഥാനത്തിന്റെ പുതിയ പ്രഭാതത്തിനായി പ്രത്യാശിക്കാം.\n\n" +
+                    "കർത്താവേ, അവിടുത്തെ സ്നേഹത്താൽ ഞങ്ങളെ എന്നും നയിക്കണമേ. ആമ്മേൻ.",
+                "Gracious Jesus, walk with us as we pause along the fourteen stations of Your loving sacrifice.\n\n" +
+                    "1. Jesus is condemned — Teach us steady mercy when misunderstood.\n" +
+                    "2. Jesus carries the Cross — Help us embrace daily duties with peace.\n" +
+                    "3. First fall — Lift us whenever we stumble in weakness.\n" +
+                    "4. Jesus meets His Mother — Keep our families united in compassion.\n" +
+                    "5. Simon helps carry the Cross — Make us willing to lighten another's load.\n" +
+                    "6. Veronica wipes Jesus' face — Bless every quiet act of kindness.\n" +
+                    "7. Second fall — Renew our courage to keep beginning again.\n" +
+                    "8. Jesus comforts the women — Draw our hearts to pray for the suffering.\n" +
+                    "9. Third fall — Sustain us with hope in our hardest hours.\n" +
+                    "10. Jesus is stripped — Clothe our spirits in humility and trust.\n" +
+                    "11. Jesus is nailed to the Cross — Grant us grace to forgive freely.\n" +
+                    "12. Jesus dies on the Cross — Thank You for love poured out completely.\n" +
+                    "13. Taken down from the Cross — Hold us close beside our Blessed Mother.\n" +
+                    "14. Laid in the tomb — Anchor our waiting in the promise of Easter morning.\n\n" +
+                    "Lord, by Your Cross, keep hope alive in our hearts. Amen."
+            ),
+            durationMinutes = 8,
+            tags = listOf("cross", "stations", "lent", "friday", "devotion")
+        ),
+        Prayer(
+            id = "novena_perpetual_help",
+            category = PrayerCategory.DEVOTIONS,
+            title = LocalizedText("നിത്യസഹായ മാതാവിനോടുള്ള നൊവേന", "Our Lady of Perpetual Help Novena"),
+            subtitle = LocalizedText("സഹായത്തിനും സംരക്ഷണത്തിനും", "Beloved Kerala Wednesday devotion"),
+            body = LocalizedText(
+                "നിത്യസഹായ മാതാവേ, അവിടുത്തെ സ്നേഹനിർഭരമായ സംരക്ഷണത്തിൽ വിശ്വസിച്ച് ഞാൻ ഇന്ന് അമ്മയുടെ സന്നിധിയിൽ എത്തുന്നു.\n\n" +
+                    "എന്റെ ജീവിതത്തിലെ ആശങ്കകളും കുടുംബത്തിന്റെ ആവശ്യങ്ങളും അമ്മയുടെ കരങ്ങളിൽ ഞാൻ സമർപ്പിക്കുന്നു. അവിടുത്തെ പ്രിയപുത്രനായ ഈശോയോട് എനിക്കുവേണ്ടി മാധ്യസ്ഥ്യം വഹിക്കണമേ.\n\n" +
+                    "ഇരുണ്ട ദിനങ്ങളിൽ പ്രത്യാശയും, തീരുമാനങ്ങളിൽ ജ്ഞാനവും, ഞങ്ങളുടെ ഭവനത്തിൽ സമാധാനവും നേടിത്തരാൻ ദയയോടെ പ്രാർത്ഥിക്കണമേ. ആമ്മേൻ.",
+                "Mother of Perpetual Help, trusting in your constant care, I bring my heart and my family's intentions before you today.\n\n" +
+                    "Present our needs to your beloved Son, Jesus. Be our steady comfort in anxious moments, our guide in hard decisions, and a shield of peace around our home.\n\n" +
+                    "Keep us faithful to Christ all the days of our life. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("novena", "perpetual help", "mary", "wednesday", "kerala")
+        ),
+        Prayer(
+            id = "novena_st_jude",
+            category = PrayerCategory.DEVOTIONS,
+            title = LocalizedText("വി. യൂദാ തദേവൂസ് നൊവേന", "Novena to St. Jude"),
+            subtitle = LocalizedText("അസാധ്യകാര്യങ്ങളുടെ മധ്യസ്ഥനോട്", "Patron of hopeful causes"),
+            body = LocalizedText(
+                "ക്രിസ്തുവിന്റെ വിശ്വസ്ത ശ്ലീഹായായ വിശുദ്ധ യൂദാ തദേവൂസേ, നിരാശയിൽ അകപ്പെട്ടവരുടെയും പ്രയാസങ്ങളിൽ കഴിയുന്നവരുടെയും ആശ്രയമായി അവിടുന്ന് നിൽക്കുന്നുവല്ലോ.\n\n" +
+                    "എന്റെ ഇന്നത്തെ ഈ പ്രത്യേക നിയോഗം ഞാൻ അവിടുത്തെ മാധ്യസ്ഥ്യത്തിൽ സമർപ്പിക്കുന്നു. പ്രത്യാശ നഷ്ടപ്പെടാതെ ദൈവത്തിന്റെ പദ്ധതിയിൽ വിശ്വസിച്ച് മുന്നോട്ട് പോകാൻ എനിക്കുവേണ്ടി പ്രാർത്ഥിക്കണമേ.\n\n" +
+                    "എല്ലാ പ്രതിസന്ധികളിലും സമാധാനവും ആത്മീയ ശക്തിയും നേടിത്തരാൻ കരുണയോടെ അപേക്ഷിക്കണമേ. ആമ്മേൻ.",
+                "Faithful Apostle Saint Jude, steadfast friend to those in urgent and difficult trials, I ask for your caring intercession.\n\n" +
+                    "Bring my special intention before our merciful God. Help me hold firmly to hope, patience, and trust even when a path seems closed.\n\n" +
+                    "Obtain peace for my mind and grace for my family through Christ our Lord. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("novena", "jude", "saint", "hope", "thursday")
+        ),
+        Prayer(
+            id = "novena_st_anthony",
+            category = PrayerCategory.DEVOTIONS,
+            title = LocalizedText("വി. അന്തോണീസിനോടുള്ള പ്രാർത്ഥന", "Prayer to St. Anthony"),
+            subtitle = LocalizedText("സഹായത്തിനും വഴികാട്ടലിനും", "Beloved Tuesday devotion"),
+            body = LocalizedText(
+                "വിശുദ്ധ അന്തോണീസേ, ദരിദ്രരുടെയും ആവശ്യക്കാരുടെയും വിശ്വസ്ത മിത്രമായി ജീവിച്ച അങ്ങ് ഞങ്ങളുടെ അപേക്ഷകൾ സ്നേഹത്തോടെ കേൾക്കണമേ.\n\n" +
+                    "ഞങ്ങളുടെ ജീവിതത്തിൽ നഷ്ടപ്പെട്ട സമാധാനവും വ്യക്തതയും തിരികെ കണ്ടെത്താനും, നല്ല വഴിയിൽ മുന്നോട്ട് പോകാനും കർത്താവിനോട് ഞങ്ങൾക്കുവേണ്ടി മാധ്യസ്ഥ്യം വഹിക്കണമേ. ആമ്മേൻ.",
+                "Gentle Saint Anthony, devoted friend of the poor and the searching, listen kindly to my prayer today.\n\n" +
+                    "Intercede that I may recover what is lost in my life—especially peace of heart, clarity of purpose, and steady trust in God's goodness. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("anthony", "novena", "saint", "tuesday", "kerala")
+        ),
+        Prayer(
+            id = "sacred_heart_consecration",
+            category = PrayerCategory.DEVOTIONS,
+            title = LocalizedText("തിരുഹൃദയ സമർപ്പണ ജപം", "Sacred Heart Family Prayer"),
+            subtitle = LocalizedText("വെള്ളിയാഴ്ച സമർപ്പണം", "First Friday & home blessing"),
+            body = LocalizedText(
+                "സ്നേഹം നിറഞ്ഞ ഈശോയുടെ തിരുഹൃദയമേ, ഞങ്ങളുടെ ഭവനത്തെയും കുടുംബാംഗങ്ങളെയും ഇന്ന് പൂർണ്ണമായി അങ്ങേയ്ക്ക് ഞങ്ങൾ സമർപ്പിക്കുന്നു.\n\n" +
+                    "ഞങ്ങളുടെ സന്തോഷങ്ങളിലും വിഷമങ്ങളിലും അവിടുത്തെ സാന്നിധ്യം ഞങ്ങളെ നയിക്കട്ടെ. ക്ഷമയും ഐക്യവും വിനയവും ഞങ്ങളുടെ വീടിന്റെ അടയാളങ്ങളാകട്ടെ.\n\n" +
+                    "ഈശോയുടെ തിരുഹൃദയമേ, അവിടുത്തെ സ്നേഹത്തിൽ ഞങ്ങൾ പൂർണ്ണമായി ആശ്രയിക്കുന്നു. ആമ്മേൻ.",
+                "Most loving Sacred Heart of Jesus, we dedicate our home and every member of our family to Your care.\n\n" +
+                    "Remain at the center of our joys and our struggles. Let forgiveness, harmony, and quiet gratitude shape our days together.\n\n" +
+                    "Sacred Heart of Jesus, we place our trust in You. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("sacred heart", "friday", "family", "devotion")
         )
     )
 

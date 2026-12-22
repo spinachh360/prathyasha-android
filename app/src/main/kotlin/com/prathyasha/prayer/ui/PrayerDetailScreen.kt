@@ -1,5 +1,8 @@
 package com.prathyasha.prayer.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,9 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,7 +70,6 @@ fun PrayerDetailScreen(
     onAdjustFontScale: (Float) -> Unit
 ) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showBilingual by remember { mutableStateOf(false) }
@@ -108,9 +108,12 @@ fun PrayerDetailScreen(
                     }
                     IconButton(
                         onClick = {
-                            clipboard.setText(
-                                AnnotatedString("${prayer.title.get(language)}\n\n${prayer.body.get(language)}")
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            val clip = ClipData.newPlainText(
+                                prayer.title.get(language),
+                                "${prayer.title.get(language)}\n\n${prayer.body.get(language)}"
                             )
+                            clipboard.setPrimaryClip(clip)
                             scope.launch {
                                 snackbarHostState.showSnackbar(
                                     if (language == AppLanguage.ML) "പകർത്തി!" else "Prayer copied"

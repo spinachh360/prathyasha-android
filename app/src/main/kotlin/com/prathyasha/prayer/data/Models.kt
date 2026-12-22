@@ -32,6 +32,7 @@ enum class PrayerCategory(val title: LocalizedText) {
     ESSENTIAL(LocalizedText("അടിസ്ഥാന പ്രാർത്ഥനകൾ", "Essential")),
     DAILY(LocalizedText("ദിവസപ്രാർത്ഥനകൾ", "Daily")),
     MARIAN(LocalizedText("മരിയൻ", "Marian")),
+    DEVOTIONS(LocalizedText("ഭക്തികൃത്യങ്ങൾ", "Devotions")),
     HEALING(LocalizedText("സൗഖ്യവും ആശ്വാസവും", "Healing")),
     SAINTS(LocalizedText("വിശുദ്ധരോട്", "Saints & Mercy"))
 }
