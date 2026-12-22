@@ -1,0 +1,76 @@
+package com.prathyasha.prayer.notifications
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import com.prathyasha.prayer.data.AppPreferences
+import com.prathyasha.prayer.data.PrathyashaContent
+import java.util.Calendar
+
+object ReminderScheduler {
+
+    fun scheduleDaily(context: Context, slotId: Int, hour: Int, minute: Int) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, ReminderReceiver::class.java).apply {
+            putExtra(ReminderReceiver.EXTRA_SLOT_ID, slotId)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            slotId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val triggerAt = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis() + 5_000L) {
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+        }.timeInMillis
+
+        alarmManager.setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            triggerAt,
+            pendingIntent
+        )
+    }
+
+    fun cancel(context: Context, slotId: Int) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, ReminderReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            slotId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        alarmManager.cancel(pendingIntent)
+    }
+
+    fun syncAll(context: Context) {
+        val prefs = AppPreferences(context)
+        PrathyashaContent.reminderSlots.forEach { slot ->
+            if (prefs.isReminderEnabled(slot.id, slot.defaultEnabled)) {
+                val (hour, minute) = prefs.getReminderTime(slot.id, slot.defaultHour, slot.defaultMinute)
+                scheduleDaily(context, slot.id, hour, minute)
+            } else {
+                cancel(context, slot.id)
+            }
+        }
+    }
+
+    fun sendTestNotification(context: Context) {
+        val lang = AppPreferences(context).getLanguage()
+        val title = if (lang.code == "ml") "പ്രത്യാശ • സമാധാന ആശംസ" else "Prathyasha • Prayer Reminder"
+        val body = if (lang.code == "ml") {
+            "നിങ്ങളുടെ ദൈനംദിന പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകൾ സജീവമാണ്. ദൈവാനുഗ്രഹം ഉണ്ടാകട്ടെ."
+        } else {
+            "Your daily prayer reminders are active. May God bless your day with peace."
+        }
+        ReminderReceiver.showNotification(context, 9999, title, body)
+    }
+}

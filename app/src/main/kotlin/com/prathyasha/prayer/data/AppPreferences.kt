@@ -1,0 +1,75 @@
+package com.prathyasha.prayer.data
+
+import android.content.Context
+import android.content.SharedPreferences
+
+class AppPreferences(context: Context) {
+    private val prefs: SharedPreferences =
+        context.getSharedPreferences("prathyasha_prefs", Context.MODE_PRIVATE)
+
+    fun getLanguage(): AppLanguage {
+        val code = prefs.getString(KEY_LANGUAGE, AppLanguage.ML.code)
+        return if (code == AppLanguage.EN.code) AppLanguage.EN else AppLanguage.ML
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        prefs.edit().putString(KEY_LANGUAGE, language.code).apply()
+    }
+
+    fun getThemeMode(): ThemeMode {
+        return ThemeMode.fromKey(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.key))
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.edit().putString(KEY_THEME_MODE, mode.key).apply()
+    }
+
+    fun getFontScale(): Float {
+        return prefs.getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.9f, 1.45f)
+    }
+
+    fun setFontScale(scale: Float) {
+        prefs.edit().putFloat(KEY_FONT_SCALE, scale.coerceIn(0.9f, 1.45f)).apply()
+    }
+
+    fun getBookmarks(): Set<String> {
+        return prefs.getStringSet(KEY_BOOKMARKS, emptySet())?.toSet() ?: emptySet()
+    }
+
+    fun toggleBookmark(prayerId: String): Set<String> {
+        val updated = getBookmarks().toMutableSet()
+        if (!updated.add(prayerId)) {
+            updated.remove(prayerId)
+        }
+        prefs.edit().putStringSet(KEY_BOOKMARKS, updated).apply()
+        return updated.toSet()
+    }
+
+    fun isReminderEnabled(slotId: Int, defaultEnabled: Boolean): Boolean {
+        return prefs.getBoolean("reminder_enabled_$slotId", defaultEnabled)
+    }
+
+    fun setReminderEnabled(slotId: Int, enabled: Boolean) {
+        prefs.edit().putBoolean("reminder_enabled_$slotId", enabled).apply()
+    }
+
+    fun getReminderTime(slotId: Int, defaultHour: Int, defaultMinute: Int): Pair<Int, Int> {
+        val hour = prefs.getInt("reminder_hour_$slotId", defaultHour)
+        val minute = prefs.getInt("reminder_minute_$slotId", defaultMinute)
+        return hour to minute
+    }
+
+    fun setReminderTime(slotId: Int, hour: Int, minute: Int) {
+        prefs.edit()
+            .putInt("reminder_hour_$slotId", hour)
+            .putInt("reminder_minute_$slotId", minute)
+            .apply()
+    }
+
+    companion object {
+        private const val KEY_LANGUAGE = "language"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_FONT_SCALE = "font_scale"
+        private const val KEY_BOOKMARKS = "bookmarks"
+    }
+}

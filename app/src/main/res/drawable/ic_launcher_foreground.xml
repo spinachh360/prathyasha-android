@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle halo ring -->
+    <path
+        android:strokeColor="#4DE2C07A"
+        android:strokeWidth="2.2"
+        android:fillColor="#00000000"
+        android:pathData="M54,28 A26,26 0 1,1 53.99,28 Z" />
+    <!-- Vertical bar of cross -->
+    <path
+        android:fillColor="#E9CC87"
+        android:pathData="M51.5,31 L56.5,31 Q57.5,31 57.5,32 L57.5,76 Q57.5,77 56.5,77 L51.5,77 Q50.5,77 50.5,76 L50.5,32 Q50.5,31 51.5,31 Z" />
+    <!-- Horizontal bar of cross -->
+    <path
+        android:fillColor="#E9CC87"
+        android:pathData="M36,44.5 L72,44.5 Q73,44.5 73,45.5 L73,50.5 Q73,51.5 72,51.5 L36,51.5 Q35,51.5 35,50.5 L35,45.5 Q35,44.5 36,44.5 Z" />
+    <!-- Soft center light -->
+    <path
+        android:fillColor="#FAF6EE"
+        android:pathData="M54,44 A4,4 0 1,1 53.99,44 Z" />
+</vector>
