@@ -32,9 +32,12 @@ enum class PrayerCategory(val title: LocalizedText) {
     ESSENTIAL(LocalizedText("അടിസ്ഥാന പ്രാർത്ഥനകൾ", "Essential")),
     DAILY(LocalizedText("ദിവസപ്രാർത്ഥനകൾ", "Daily")),
     MARIAN(LocalizedText("മരിയൻ", "Marian")),
+    NOVENAS(LocalizedText("നൊവേനകൾ", "Novenas")),
     DEVOTIONS(LocalizedText("ഭക്തികൃത്യങ്ങൾ", "Devotions")),
+    INTENTIONS(LocalizedText("പ്രത്യേക നിയോഗങ്ങൾ", "Life Intentions")),
     HEALING(LocalizedText("സൗഖ്യവും ആശ്വാസവും", "Healing")),
-    SAINTS(LocalizedText("വിശുദ്ധരോട്", "Saints & Mercy"))
+    HAPPY_DEATH(LocalizedText("നല്ല മരണത്തിനായി", "Happy Death")),
+    SAINTS(LocalizedText("വിശുദ്ധരും മാലാഖമാരും", "Saints & Angels"))
 }
 
 enum class LiturgicalRite(

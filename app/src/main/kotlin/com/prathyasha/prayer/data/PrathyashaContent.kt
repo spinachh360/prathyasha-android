@@ -837,6 +837,462 @@ object PrathyashaContent {
             ),
             durationMinutes = 2,
             tags = listOf("departed", "souls", "rest", "remembrance", "november")
+        ),
+
+        // NEW: SAINTS (from screenshots)
+        Prayer(
+            id = "st_sebastian",
+            category = PrayerCategory.SAINTS,
+            title = LocalizedText("വി. സെബസ്ത്യാനോസിനോടുള്ള പ്രാർത്ഥന", "Prayer to St. Sebastian"),
+            subtitle = LocalizedText("രോഗശാന്തിക്കും ധൈര്യത്തിനും", "Protection & steadfast faith"),
+            body = LocalizedText(
+                "വിശ്വാസത്തിൽ ഉറച്ചുനിന്ന വിശുദ്ധ സെബസ്ത്യാനോസേ, ഞങ്ങളുടെ പ്രയാസങ്ങളിലും രോഗഭീതികളിലും ഞങ്ങൾക്ക് വേണ്ടി ദൈവത്തോട് മാധ്യസ്ഥ്യം വഹിക്കണമേ.\n\n" +
+                    "ആപത്തുകളിൽ നിന്ന് ഞങ്ങളുടെ കുടുംബത്തെയും സമൂഹത്തെയും കാത്തുരക്ഷിക്കാൻ ഈശോയോട് അപേക്ഷിക്കണമേ. ആമ്മേൻ.",
+                "Courageous martyr Saint Sebastian, steadfast witness to Christ, intercede for our protection in times of illness and trial.\n\n" +
+                    "Ask God to guard our families and strengthen our faith against every fear. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("sebastian", "saint", "kerala", "healing")
+        ),
+        Prayer(
+            id = "st_george",
+            category = PrayerCategory.SAINTS,
+            title = LocalizedText("വി. ഗീവർഗ്ഗീസ് സഹദായോട്", "Prayer to St. George"),
+            subtitle = LocalizedText("ധീരതയ്ക്കും സംരക്ഷണത്തിനും", "Courage & victory over trials"),
+            body = LocalizedText(
+                "ധീര രക്തസാക്ഷിയായ വിശുദ്ധ ഗീവർഗ്ഗീസ് സഹദായേ, വിശ്വാസത്താൽ സകല തിന്മകളെയും ജയിക്കാൻ ഞങ്ങൾക്ക് ധൈര്യം നൽകണമേ.\n\n" +
+                    "ഞങ്ങളുടെ കുടുംബത്തെയും ജീവിതയാത്രയെയും ദൈവത്തിന്റെ കരങ്ങളിൽ സമർപ്പിച്ച് കാത്തുകൊള്ളണമേ. ആമ്മേൻ.",
+                "Brave martyr Saint George, patron beloved across Kerala, pray that we may face our daily challenges with fearless faith and hope.\n\n" +
+                    "Intercede for the safety and peace of our home. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("george", "saint", "kerala", "protection")
+        ),
+        Prayer(
+            id = "st_benedict",
+            category = PrayerCategory.SAINTS,
+            title = LocalizedText("വി. ബനദിക്കോസിനോടുള്ള പ്രാർത്ഥന", "Prayer to St. Benedict"),
+            subtitle = LocalizedText("സമാധാനത്തിനും ആത്മീയ സംരക്ഷണത്തിനും", "Peace & spiritual shield"),
+            body = LocalizedText(
+                "സന്ന്യാസികളുടെ പിതാവായ വിശുദ്ധ ബനദിക്കോസേ, പ്രാർത്ഥനയിലും അധ്വാനത്തിലും ദൈവത്തെ സ്നേഹിക്കാൻ ഞങ്ങളെ പഠിപ്പിക്കണമേ.\n\n" +
+                    "ക്രിസ്തുവിന്റെ കുരിശിന്റെ ശക്തിയാൽ ഞങ്ങളുടെ മനസ്സിനെയും ഭവനത്തെയും സമാധാനത്തിൽ കാത്തുകൊള്ളണമേ. ആമ്മേൻ.",
+                "Wise Father Saint Benedict, guide us to find God in quiet prayer and honest daily work.\n\n" +
+                    "By the peace of Christ's Cross, shield our minds and homes from discord and harm. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("benedict", "saint", "peace", "protection")
+        ),
+        Prayer(
+            id = "st_martin_de_porres",
+            category = PrayerCategory.SAINTS,
+            title = LocalizedText("വി. മാർട്ടിൻ ഡി പോറസിനോട്", "Prayer to St. Martin de Porres"),
+            subtitle = LocalizedText("എളിമയ്ക്കും കാരുണ്യസേവനത്തിനും", "Humility & mercy toward all"),
+            body = LocalizedText(
+                "എളിമയിലും കാരുണ്യത്തിലും പ്രശോഭിച്ച വിശുദ്ധ മാർട്ടിൻ ഡി പോറസേ, പാവപ്പെട്ടവരെയും വേദനിക്കുന്നവരെയും സ്നേഹിക്കാൻ ഞങ്ങളെ സഹായിക്കണമേ.\n\n" +
+                    "ഞങ്ങളുടെ കുടുംബത്തിന്റെ ആവശ്യങ്ങൾക്കായി ദൈവത്തോട് പ്രാർത്ഥിക്കണമേ. ആമ്മേൻ.",
+                "Humble Saint Martin de Porres, friend of the sick and the forgotten, teach us to serve others gently without pride.\n\n" +
+                    "Intercede for healing and harmony in our family. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("martin", "saint", "charity", "healing")
+        ),
+
+        // NEW: MARIAN & DEVOTIONS
+        Prayer(
+            id = "undoer_of_knots",
+            category = PrayerCategory.MARIAN,
+            title = LocalizedText("കുരുക്കഴിക്കുന്ന മാതാവിനോട്", "Mary, Undoer of Knots"),
+            subtitle = LocalizedText("സങ്കീർണ്ണ പ്രശ്നങ്ങൾ പരിഹരിക്കാൻ", "Peace in tangled struggles"),
+            body = LocalizedText(
+                "കുരുക്കഴിക്കുന്ന പരിശുദ്ധ മാതാവേ, എന്റെ ജീവിതത്തിലും കുടുംബത്തിലും കുരുങ്ങിപ്പോയ വിഷമങ്ങളെ അമ്മയുടെ സ്നേഹകരങ്ങളിൽ ഞാൻ ഏൽപ്പിക്കുന്നു.\n\n" +
+                    "ദൈവത്തിന്റെ കരുണയാൽ ഈ പ്രയാസങ്ങൾ സമാധാനപരമായി പരിഹരിക്കപ്പെടുവാൻ ഈശോയോട് ഞങ്ങൾക്കുവേണ്ടി മാധ്യസ്ഥ്യം വഹിക്കണമേ. ആമ്മേൻ.",
+                "Mary, Undoer of Knots, I place into your gentle hands the tangled worries and misunderstandings weighing on my heart.\n\n" +
+                    "Bring them before Jesus, asking for wisdom, reconciliation, and calm resolution. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("mary", "knots", "marian", "peace")
+        ),
+        Prayer(
+            id = "immaculate_conception",
+            category = PrayerCategory.MARIAN,
+            title = LocalizedText("അമലോത്ഭവ മാതാവിനോട്", "Immaculate Conception Prayer"),
+            subtitle = LocalizedText("ഹൃദയശുദ്ധിക്കും കൃപയ്ക്കും", "Purity of heart & grace"),
+            body = LocalizedText(
+                "അമലോത്ഭവയായ പരിശുദ്ധ കന്യകാമറിയമേ, പാപരഹിതമായി ദൈവത്താൽ തിരഞ്ഞെടുക്കപ്പെട്ട അമ്മേ, നിർമ്മലമായ ഹൃദയത്തോടെ ജീവിക്കാൻ ഞങ്ങൾക്ക് കൃപ തരേണമേ.\n\n" +
+                    "ഞങ്ങളുടെ ഭവനത്തിൽ അവിടുത്തെ പ്രകാശവും സമാധാനവും എന്നും നിറയ്ക്കണമേ. ആമ്മേൻ.",
+                "O Mary, conceived in grace without stain of sin, pray for us who turn to you with hopeful hearts.\n\n" +
+                    "Help us walk in honesty, gentleness, and quiet faithfulness every day. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("immaculate", "mary", "marian", "purity")
+        ),
+        Prayer(
+            id = "seven_sorrows",
+            category = PrayerCategory.DEVOTIONS,
+            title = LocalizedText("വ്യാകുല മാതാവിന്റെ ജപം", "Seven Sorrows of Mary"),
+            subtitle = LocalizedText("അമ്മയുടെ സഹനങ്ങളോടൊപ്പം", "Comfort in deep grief"),
+            body = LocalizedText(
+                "വ്യാകുലയായ പരിശുദ്ധ മാതാവേ, ഈശോയുടെ കുരിശിൻചുവട്ടിൽ വിശ്വാസത്തോടെ നിന്ന അവിടുന്ന് ഞങ്ങളുടെ ദുഃഖസമയങ്ങളിൽ ഞങ്ങളോടുകൂടെ ആയിരിക്കണമേ.\n\n" +
+                    "വേദനിക്കുന്ന എല്ലാ അമ്മമാർക്കും കുടുംബങ്ങൾക്കും പ്രത്യാശയും ആശ്വാസവും നേടിത്തരാൻ പ്രാർത്ഥിക്കണമേ. ആമ്മേൻ.",
+                "Our Lady of Sorrows, who stood faithfully beneath the Cross, remain close to all who carry grief and heartbreak today.\n\n" +
+                    "Obtain for us patience in suffering and unshakable trust in Christ's Resurrection. Amen."
+            ),
+            durationMinutes = 4,
+            tags = listOf("sorrows", "mary", "lent", "grief")
+        ),
+        Prayer(
+            id = "our_lady_of_tears",
+            category = PrayerCategory.MARIAN,
+            title = LocalizedText("മാതാവിന്റെ കണ്ണീർ ജപം", "Our Lady of Tears Prayer"),
+            subtitle = LocalizedText("മാനസാന്തരത്തിനും കരുണയ്ക്കും", "Prayer for conversion & healing"),
+            body = LocalizedText(
+                "കരുണയുള്ള ഈശോയേ, ലോകത്തിന്റെ സമാധാനത്തിനായി കരഞ്ഞ അവിടുത്തെ പരിശുദ്ധ അമ്മയുടെ കണ്ണീരിനെ ഓർത്ത് ഞങ്ങളുടെ അപേക്ഷ കേൾക്കണമേ.\n\n" +
+                    "വഴിതെറ്റിപ്പോയ ആത്മാക്കളെ അങ്ങയുടെ സ്നേഹത്തിലേക്ക് തിരികെ കൊണ്ടുവരേണമേ. ആമ്മേൻ.",
+                "Merciful Jesus, look with compassion upon the tender tears of Your Blessed Mother offered for humanity.\n\n" +
+                    "Draw wandering hearts gently back into Your love and restore peace in our families. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("tears", "mary", "mercy", "family")
+        ),
+
+        // NEW: NOVENAS
+        Prayer(
+            id = "lourdes_novena",
+            category = PrayerCategory.NOVENAS,
+            title = LocalizedText("ലൂർദ്ദ് മാതാവിനോടുള്ള നൊവേന", "Our Lady of Lourdes Novena"),
+            subtitle = LocalizedText("രോഗശാന്തിക്കും ആത്മീയ നവീകരണത്തിനും", "Prayer for health & renewal"),
+            body = LocalizedText(
+                "ലൂർദ്ദിലെ അമലോത്ഭവ മാതാവേ, രോഗികളെയും ക്ഷീണിതരെയും സ്നേഹത്തോടെ സന്ദർശിക്കുന്ന അമ്മേ, ഞങ്ങളുടെ കുടുംബത്തിനായി മാധ്യസ്ഥ്യം വഹിക്കണമേ.\n\n" +
+                    "ശരീരത്തിനും മനസ്സിനും ആവശ്യമായ സൗഖ്യവും സമാധാനവും ദൈവത്തിൽ നിന്ന് നേടിത്തരണമേ. ആമ്മേൻ.",
+                "Our Lady of Lourdes, loving refuge of the sick and weary, hear our novena intention with a mother's tenderness.\n\n" +
+                    "Ask Jesus to pour healing comfort over our bodies, minds, and homes. Amen."
+            ),
+            durationMinutes = 4,
+            tags = listOf("lourdes", "novena", "mary", "healing")
+        ),
+        Prayer(
+            id = "infant_jesus_novena",
+            category = PrayerCategory.NOVENAS,
+            title = LocalizedText("ഉണ്ണീശോയുടെ നൊവേന", "Infant Jesus Novena"),
+            subtitle = LocalizedText("അത്ഭുത സഹായത്തിനും വിശ്വാസത്തിനും", "Childlike trust in Jesus"),
+            body = LocalizedText(
+                "ദിവ്യ ഉണ്ണീശോയേ, അവിടുത്തെ എളിയ സ്നേഹത്തിലും കരുണയിലും വിശ്വസിച്ച് ഞാൻ ഇന്ന് എന്റെ ആവശ്യം സമർപ്പിക്കുന്നു.\n\n" +
+                    "അവിടുത്തെ അനുഗ്രഹത്താൽ ഞങ്ങളുടെ കുടുംബത്തിൽ സന്തോഷവും സമാധാനവും സമൃദ്ധമായി വർഷിക്കണമേ. ആമ്മേൻ.",
+                "Divine Infant Jesus, with humble childlike trust I bring my prayer before You today.\n\n" +
+                    "Bless our home with peace, protection, and the grace to rely on You in every circumstance. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("infant jesus", "novena", "kerala", "trust")
+        ),
+        Prayer(
+            id = "divine_mercy_novena",
+            category = PrayerCategory.NOVENAS,
+            title = LocalizedText("ദൈവകരുണയുടെ നൊവേന", "Divine Mercy Novena"),
+            subtitle = LocalizedText("കരുണയുടെ ഒൻപതു ദിവസത്തെ പ്രാർത്ഥന", "Nine days of trust & mercy"),
+            body = LocalizedText(
+                "കരുണയുടെ ഉറവിടമായ ഈശോയേ, ലോകമെങ്ങുമുള്ള പാപികൾക്കും, വേദനിക്കുന്നവർക്കും, പ്രത്യാശ നഷ്ടപ്പെട്ടവർക്കും വേണ്ടി അവിടുത്തെ കരുണ ഞങ്ങൾ തേടുന്നു.\n\n" +
+                    "ഞങ്ങളുടെ ഹൃദയങ്ങളിൽ ക്ഷമയുടെയും സമാധാനത്തിന്റെയും ജലം ഒഴുക്കണമേ. ഈശോയേ, ഞാൻ അങ്ങിൽ ശരണപ്പെടുന്നു. ആമ്മേൻ.",
+                "Jesus, fountain of boundless mercy, we bring the whole world—especially those who feel lost or discouraged—into the ocean of Your compassion.\n\n" +
+                    "Teach us to forgive as we have been forgiven. Jesus, I trust in You. Amen."
+            ),
+            durationMinutes = 5,
+            tags = listOf("divine mercy", "novena", "jesus", "mercy")
+        ),
+        Prayer(
+            id = "sacred_heart_novena",
+            category = PrayerCategory.NOVENAS,
+            title = LocalizedText("തിരുഹൃദയ നൊവേന", "Sacred Heart Novena"),
+            subtitle = LocalizedText("സ്നേഹനിധിയായ ഹൃദയത്തോടുള്ള അപേക്ഷ", "Nine days of devotion"),
+            body = LocalizedText(
+                "ഈശോയുടെ തിരുഹൃദയമേ, എന്റെ ചെറിയ പ്രാർത്ഥനയെ കരുണയോടെ കേൾക്കണമേ. ഞാൻ പൂർണ്ണമായും അവിടുത്തെ സ്നേഹത്തിൽ ആശ്രയിക്കുന്നു.\n\n" +
+                    "എന്റെ ജീവിതത്തിലും കുടുംബത്തിലും അവിടുത്തെ ശാന്തിയും വിശ്വസ്തതയും നിറയ്ക്കണമേ. ആമ്മേൻ.",
+                "Sacred Heart of Jesus, burning with compassionate love for humanity, hear my earnest intention during these days of prayer.\n\n" +
+                    "Make my heart gentle and humble like Yours. Amen."
+            ),
+            durationMinutes = 4,
+            tags = listOf("sacred heart", "novena", "jesus", "friday")
+        ),
+
+        // NEW: LIFE & SPECIAL INTENTIONS
+        Prayer(
+            id = "overcoming_hardships",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("ബുദ്ധിമുട്ടുകൾ മാറുന്നതിനുള്ള പ്രാർത്ഥന", "Overcoming Hardships"),
+            subtitle = LocalizedText("പ്രതിസന്ധികളിൽ ശക്തി തേടാൻ", "Strength through tough seasons"),
+            body = LocalizedText(
+                "കർത്താവേ, ജീവിതത്തിലെ ഭാരങ്ങൾ കനത്തതായി തോന്നുമ്പോൾ അവിടുന്ന് എനിക്ക് തുണയായി നിൽക്കണമേ.\n\n" +
+                    "ഈ പ്രതിസന്ധിയിലൂടെ കടന്നുപോകാൻ ക്ഷമയും, വ്യക്തമായ വഴികാട്ടലും, പ്രത്യാശയും എനിക്ക് നൽകണമേ. ആമ്മേൻ.",
+                "Lord, when life's burdens feel too heavy to lift, remind me that You carry them beside me.\n\n" +
+                    "Grant me steady patience, clear wisdom, and quiet courage to keep moving forward in hope. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("hardships", "difficulties", "hope", "strength")
+        ),
+        Prayer(
+            id = "debt_relief",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("കടബാധ്യതകൾ മാറുന്നതിനുള്ള പ്രാർത്ഥന", "Prayer for Debt Relief"),
+            subtitle = LocalizedText("സാമ്പത്തിക സമ്മർദ്ദങ്ങളിൽ ആശ്രയം", "Peace & freedom from debt"),
+            body = LocalizedText(
+                "സ്വർഗ്ഗീയ പിതാവേ, എന്റെ സാമ്പത്തിക ഭാരങ്ങളും കടബാധ്യതകളും അവിടുത്തെ കരുതലുള്ള കരങ്ങളിൽ ഞാൻ സമർപ്പിക്കുന്നു.\n\n" +
+                    "വിവേകത്തോടെ തീരുമാനങ്ങൾ എടുക്കാനും, മാന്യമായ അധ്വാനത്തിലൂടെ ഈ പ്രയാസത്തിൽ നിന്ന് മോചനം നേടാനും എന്നെ അനുഗ്രഹിക്കണമേ. ആമ്മേൻ.",
+                "Heavenly Father, I lay my financial worries and debts before Your providence.\n\n" +
+                    "Bless my honest efforts, guide me toward wise stewardship, and open fair paths that lead our family back to peace and freedom. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("debt", "finance", "provision", "work")
+        ),
+        Prayer(
+            id = "financial_security",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("സാമ്പത്തിക ഭദ്രതയ്ക്കുവേണ്ടി", "Prayer for Financial Security"),
+            subtitle = LocalizedText("കുടുംബ ആവശ്യങ്ങളുടെ അനുഗ്രഹത്തിനായി", "Provision & wise stewardship"),
+            body = LocalizedText(
+                "ദയാലുവായ ദൈവമേ, ഞങ്ങളുടെ കുടുംബത്തിന് ആവശ്യമായ ദൈനംദിന അനുഗ്രഹങ്ങൾ നൽകുന്ന അവിടുത്തേക്ക് നന്ദി.\n\n" +
+                    "ലഭിക്കുന്ന സമ്പത്ത് വിവേകത്തോടും പങ്കുവയ്ക്കലിന്റെ മനസ്സോടും കൂടെ ഉപയോഗിക്കാൻ ഞങ്ങളെ പഠിപ്പിക്കണമേ. ആമ്മേൻ.",
+                "Generous Lord, thank You for providing faithfully for our household.\n\n" +
+                    "Grant us stability in our livelihood, freedom from anxious greed, and joyful generosity toward those in need. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("finance", "security", "blessing", "family")
+        ),
+        Prayer(
+            id = "natural_disasters",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("പ്രകൃതിക്ഷോഭങ്ങളിൽ നിന്നുള്ള സംരക്ഷണം", "Protection from Natural Disasters"),
+            subtitle = LocalizedText("മഴയും കാറ്റും അപകടങ്ങളിൽ", "Safety in storms & floods"),
+            body = LocalizedText(
+                "പ്രപഞ്ച നാഥനായ കർത്താവേ, കൊടുങ്കാറ്റിലും വെള്ളപ്പൊക്കത്തിലും മറ്റു പ്രകൃതിക്ഷോഭങ്ങളിലും ഞങ്ങളുടെ നാടിനെയും ജനങ്ങളെയും കാത്തുരക്ഷിക്കണമേ.\n\n" +
+                    "ദുരിതമനുഭവിക്കുന്നവരെ ആശ്വസിപ്പിക്കാനും സഹായഹസ്തങ്ങൾ എത്തിക്കാനും ഞങ്ങളെ പ്രാപ്തരാക്കണമേ. ആമ്മേൻ.",
+                "Lord of heaven and earth, watch over Kerala and every community threatened by storms, floods, or sudden calamity.\n\n" +
+                    "Shelter the vulnerable, strengthen relief workers, and fill our hearts with compassion to rebuild together. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("disaster", "flood", "rain", "kerala", "protection")
+        ),
+        Prayer(
+            id = "peace_prayer",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("സമാധാന പ്രാർത്ഥന", "Prayer for Peace"),
+            subtitle = LocalizedText("ഹൃദയത്തിലും ലോകത്തിലും ശാന്തി", "Instrument of God's peace"),
+            body = LocalizedText(
+                "കർത്താവേ, എന്നെ അവിടുത്തെ സമാധാനത്തിന്റെ ഒരു ഉപകരണമാക്കണമേ.\n\n" +
+                    "വൈരമുള്ളിടത്ത് സ്നേഹവും, വേദനയുള്ളിടത്ത് ക്ഷമയും, നിരാശയുള്ളിടത്ത് പ്രത്യാശയും, ഇരുട്ടുള്ളിടത്ത് പ്രകാശവും വിതയ്ക്കാൻ എന്നെ സഹായിക്കണമേ. ആമ്മേൻ.",
+                "Lord, shape my life into a quiet instrument of Your peace.\n\n" +
+                    "Where tension grows, let me bring patience; where hurt lingers, forgiveness; where doubt clouds, steady hope; and where shadows fall, gentle light. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("peace", "francis", "forgiveness", "hope")
+        ),
+        Prayer(
+            id = "reparation_prayer",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("പരിഹാര പ്രാർത്ഥന", "Prayer of Reparation"),
+            subtitle = LocalizedText("ക്ഷമയും അനുരഞ്ജനവും തേടുന്ന ജപം", "Humility & renewal"),
+            body = LocalizedText(
+                "സ്നേഹസ്വരൂപനായ ദൈവമേ, ഞങ്ങളുടെയും സമൂഹത്തിന്റെയും വീഴ്ചകൾക്ക് പരിഹാരമായി എളിമയോടും സ്നേഹത്തോടും കൂടെ ഈ പ്രാർത്ഥന ഞങ്ങൾ സമർപ്പിക്കുന്നു.\n\n" +
+                    "അവിടുത്തെ കരുണയാൽ ഞങ്ങളുടെ മനസ്സുകളെ പുതുക്കണമേ. ആമ്മേൻ.",
+                "Merciful God, in sorrow for every failure against love and truth, we offer our humble prayer of reparation.\n\n" +
+                    "Renew our hearts to walk with greater reverence, honesty, and care for one another. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("reparation", "mercy", "forgiveness")
+        ),
+        Prayer(
+            id = "vocation_prayer",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("ദൈവവിളിക്കായുള്ള പ്രാർത്ഥന", "Prayer for Vocations"),
+            subtitle = LocalizedText("വൈദികർക്കും സന്യസ്തർക്കുമായി", "Guidance for God's call"),
+            body = LocalizedText(
+                "നല്ല ഇടയനായ ഈശോയേ, അവിടുത്തെ സഭയെ സ്നേഹപൂർവ്വം സേവിക്കാൻ ഉദാരമതികളായ വൈദികരെയും സന്യസ്തരെയും വിളിക്കണമേ.\n\n" +
+                    "ഓരോ യുവജനത്തിനും തങ്ങളുടെ ജീവിതവിളി തിരിച്ചറിയാനുള്ള ജ്ഞാനവും ധൈര്യവും നൽകണമേ. ആമ്മേൻ.",
+                "Good Shepherd Jesus, bless Your Church with generous, compassionate priests, religious, and lay servants.\n\n" +
+                    "Help every young heart listen quietly and answer Your unique call with joy and courage. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("vocation", "priest", "youth", "church")
+        ),
+        Prayer(
+            id = "childless_couples",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("മക്കളില്ലാത്തവർക്കുവേണ്ടിയുള്ള പ്രാർത്ഥന", "Prayer for Childless Couples"),
+            subtitle = LocalizedText("ആശ്വാസത്തിനും അനുഗ്രഹത്തിനുമായി", "Hope & blessing of family"),
+            body = LocalizedText(
+                "ജീവന്റെ ദാതാവായ കർത്താവേ, മക്കളുടെ വരവിനായി പ്രാർത്ഥിച്ചുകഴിയുന്ന ദമ്പതികളെ കരുണയോടെ കടാക്ഷിക്കണമേ.\n\n" +
+                    "കാത്തിരിപ്പിന്റെ വേദനകളിൽ അവർക്ക് പ്രത്യാശയും പരസ്പര സ്നേഹവും ശക്തിയും നൽകി അനുഗ്രഹിക്കണമേ. ആമ്മേൻ.",
+                "Lord, Giver of all life, look tenderly upon couples longing for the blessing of a child.\n\n" +
+                    "Sustain their love through seasons of waiting, quiet every sorrow, and grant them peace and hopeful joy. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("childless", "couple", "family", "blessing")
+        ),
+        Prayer(
+            id = "unborn_children",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("ഗർഭസ്ഥ ശിശുക്കൾക്കുവേണ്ടി", "Prayer for Unborn Children"),
+            subtitle = LocalizedText("സുരക്ഷയ്ക്കും ആരോഗ്യത്തിനും", "Blessing for expectant mothers"),
+            body = LocalizedText(
+                "സ്നേഹമുള്ള പിതാവേ, ഉദരത്തിൽ വളരുന്ന എല്ലാ കുഞ്ഞുങ്ങളെയും അവരുടെ അമ്മമാരെയും അവിടുത്തെ കരുതലിൽ ഞങ്ങൾ സമർപ്പിക്കുന്നു.\n\n" +
+                    "അവർക്ക് ആരോഗ്യവും സുരക്ഷിതമായ ജനനവും അവിടുത്തെ കാവൽമാലാഖമാരുടെ സംരക്ഷണവും നൽകണമേ. ആമ്മേൻ.",
+                "Loving Father, we entrust every unborn child and expectant mother to Your gentle watch.\n\n" +
+                    "Bless them with safe health, calm hearts, and the loving protection of Your angels until birth. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("unborn", "baby", "mother", "family")
+        ),
+        Prayer(
+            id = "parents_for_children",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("മക്കൾക്കുവേണ്ടിയുള്ള മാതാപിതാക്കളുടെ പ്രാർത്ഥന", "Parents' Prayer for Children"),
+            subtitle = LocalizedText("കുഞ്ഞുങ്ങളുടെ നന്മയ്ക്കും ഭാവിക്കും", "Wisdom, faith & protection"),
+            body = LocalizedText(
+                "സ്വർഗ്ഗീയ പിതാവേ, അവിടുന്ന് ഞങ്ങൾക്ക് സമ്മാനിച്ച മക്കളെ ഹൃദയം നിറഞ്ഞ് ഞങ്ങൾ അങ്ങേയ്ക്ക് സമർപ്പിക്കുന്നു.\n\n" +
+                    "നല്ല ആരോഗ്യവും, സൗഹൃദങ്ങളും, ജ്ഞാനവും, ദൈവഭയവും നൽകി അവരെ എന്നും നേർവഴിയിൽ നയിക്കണമേ. ആമ്മേൻ.",
+                "Heavenly Father, we place our children—Your precious gift—back into Your caring hands.\n\n" +
+                    "Guard them from harm, bless their friendships and choices, and guide them to grow into kind, faithful, and joyful adults. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("children", "parents", "family", "blessing")
+        ),
+        Prayer(
+            id = "elderly_prayer",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("വയസ്സുചെന്നവരുടെ പ്രാർത്ഥന", "Prayer of the Elderly"),
+            subtitle = LocalizedText("സായാഹ്ന ജീവിതത്തിലെ ശാന്തിക്ക്", "Peace, dignity & gratitude"),
+            body = LocalizedText(
+                "എന്റെ ആയുസ്സു മുഴുവൻ എന്നെ നയിച്ച കർത്താവേ, വാർദ്ധക്യത്തിന്റെ ഈ നാളുകളിൽ അങ്ങയുടെ സാന്നിധ്യം എനിക്ക് എന്നും കൂട്ടായിരിക്കണമേ.\n\n" +
+                    "ഏകാന്തതയും ക്ഷീണവും മാറ്റി, നന്ദിയും സമാധാനവും എന്റെ മനസ്സിൽ നിറയ്ക്കണമേ. ആമ്മേൻ.",
+                "Lord, who has guided me through every season of life, stay close beside me in these golden years.\n\n" +
+                    "Comfort loneliness and weakness, keep my heart grateful, and make my prayers a quiet blessing for younger generations. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("elderly", "senior", "peace", "family")
+        ),
+        Prayer(
+            id = "marriage_spouse",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("വിവാഹത്തിനുവേണ്ടിയുള്ള പ്രാർത്ഥന", "Prayer for Marriage / Spouse"),
+            subtitle = LocalizedText("നല്ല ജീവിതപങ്കാളിയെ തേടുമ്പോൾ", "Guidance for future family"),
+            body = LocalizedText(
+                "ദയാലുവായ കർത്താവേ, എന്നെ മനസ്സിലാക്കാനും വിശ്വാസത്തോടും സ്നേഹത്തോടും കൂടെ ജീവിക്കാനും പറ്റിയ നല്ല ഒരു ജീവിതപങ്കാളിയെ ഒരുക്കിത്തരണമേ.\n\n" +
+                    "വിവേകവും ക്ഷമയും നൽകി എന്റെ ഭാവിയെ അവിടുത്തെ സമയത്ത് അനുഗ്രഹിക്കണമേ. ആമ്മേൻ.",
+                "Loving Lord, guide my steps as I look toward marriage.\n\n" +
+                    "Prepare my heart and bring a faithful, kind, and compatible partner at Your right time, so our home may honor Your love. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("marriage", "spouse", "future", "family")
+        ),
+        Prayer(
+            id = "chastity_prayer",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("ശരീരശുദ്ധിയുടെ ജപം", "Prayer for Purity & Chastity"),
+            subtitle = LocalizedText("മനസ്സിന്റെയും ചിന്തകളുടെയും ശുദ്ധി", "Dignity & self-control"),
+            body = LocalizedText(
+                "പരിശുദ്ധ മറിയമേ, നിർമ്മലമായ മനസ്സോടും ശുദ്ധമായ ചിന്തകളോടും കൂടെ ജീവിക്കാൻ ഞങ്ങൾക്ക് കൃപ തരേണമേ.\n\n" +
+                    "ആത്മനിയന്ത്രണവും മറ്റുള്ളവരോടുള്ള യഥാർത്ഥ ബഹുമാനവും ഞങ്ങളിൽ വളർത്തണമേ. ആമ്മേൻ.",
+                "Pure Mother Mary, help me guard my eyes, thoughts, and heart with integrity.\n\n" +
+                    "Ask Jesus to strengthen me in self-control, dignity, and respectful love toward others. Amen."
+            ),
+            durationMinutes = 1,
+            tags = listOf("chastity", "purity", "self-control", "mary")
+        ),
+        Prayer(
+            id = "generational_healing",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("പഴയ തലമുറകളുടെ വിശുദ്ധീകരണം", "Generational Healing Prayer"),
+            subtitle = LocalizedText("കുടുംബവേരുകളിലെ സൗഖ്യത്തിനായി", "Peace across generations"),
+            body = LocalizedText(
+                "കരുണാമയനായ ഈശോയേ, ഞങ്ങളുടെ കുടുംബത്തിലെ കഴിഞ്ഞ തലമുറകളിൽ സംഭവിച്ച എല്ലാ മുറിവുകളെയും അവിടുത്തെ സ്നേഹത്താൽ സൗഖ്യപ്പെടുത്തണമേ.\n\n" +
+                    "ഞങ്ങളുടെ കുടുംബത്തിന്റെ ഭാവി അനുഗ്രഹവും ഐക്യവും നിറഞ്ഞതാക്കി മാറ്റണമേ. ആമ്മേൻ.",
+                "Healing Lord Jesus, look with mercy across our family tree and release any inherited sorrow, resentment, or division.\n\n" +
+                    "Fill future generations of our household with peace, forgiveness, and living faith. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("generational", "healing", "family", "ancestors")
+        ),
+        Prayer(
+            id = "overcoming_hopelessness",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("പ്രത്യാശ കൈവിടുമ്പോഴുള്ള പ്രാർത്ഥന", "Prayer for Hope in Darkness"),
+            subtitle = LocalizedText("മനസ്സ് തളരുമ്പോൾ ആശ്വാസം തേടാൻ", "Gentle comfort & strength"),
+            body = LocalizedText(
+                "അത്യന്തം കരുണയുള്ള ദൈവമേ, എന്റെ മനസ്സ് കടുത്ത വിഷമത്തിലും തളർച്ചയിലും ആയിരിക്കുന്ന ഈ നിമിഷം എന്നെ ചേർത്തുപിടിക്കണമേ.\n\n" +
+                    "ഞാൻ ഒറ്റയ്ക്കല്ലെന്നും എന്റെ ജീവിതം അങ്ങേയ്ക്ക് വിലപ്പെട്ടതാണെന്നും എന്നെ ഓർമ്മിപ്പിക്കണമേ. സഹായം തേടാനും വെളിച്ചം കാണാനും എനിക്ക് ധൈര്യം നൽകണമേ. ആമ്മേൻ.\n\n" +
+                    "(ശ്രദ്ധിക്കുക: കഠിനമായ മാനസിക സമ്മർദ്ദമുണ്ടെങ്കിൽ ഉടൻ വിശ്വസ്തരായ പ്രിയപ്പെട്ടവരോടോ കൗൺസിലറോടോ സംസാരിക്കുക.)",
+                "Compassionate God, hold me close when my heart feels overwhelmed and shadows seem heavy.\n\n" +
+                    "Remind me gently that I am not alone, my life holds deep worth, and help is near. Give me courage to reach out to trusted loved ones and step toward Your light. Amen.\n\n" +
+                    "(If you ever feel in crisis, please reach out right away to a trusted friend, family member, or local support line.)"
+            ),
+            durationMinutes = 3,
+            tags = listOf("hope", "comfort", "darkness", "healing", "support")
+        ),
+
+        // NEW: HAPPY DEATH & DEPARTED
+        Prayer(
+            id = "dying_today",
+            category = PrayerCategory.HAPPY_DEATH,
+            title = LocalizedText("ഇന്നു മരിക്കുന്നവർക്കുവേണ്ടി", "Prayer for Those Dying Today"),
+            subtitle = LocalizedText("അന്ത്യയാത്രയിലെ കരുണയ്ക്കും ശാന്തിക്കും", "Mercy in the final hour"),
+            body = LocalizedText(
+                "കരുണയുള്ള ഈശോയേ, ഇന്ന് ഈ ലോകം വിട്ടുപോകുന്ന എല്ലാ ആത്മാക്കളെയും അവിടുത്തെ സ്നേഹക്കരങ്ങളിൽ സമർപ്പിക്കുന്നു.\n\n" +
+                    "ഭയമകറ്റി അവർക്ക് ശാന്തതയും, അവിടുത്തെ സ്വർഗ്ഗീയ പ്രകാശത്തിലേക്കുള്ള വഴിയും തുറന്നുകൊടുക്കണമേ. ആമ്മേൻ.",
+                "Merciful Jesus, we lift up every person facing their final hours today.\n\n" +
+                    "Calm their fears, surround them with Your gentle presence, and welcome them tenderly into eternal peace. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("dying", "mercy", "happy death", "souls")
+        ),
+        Prayer(
+            id = "happy_death",
+            category = PrayerCategory.HAPPY_DEATH,
+            title = LocalizedText("നല്ല മരണത്തിനുള്ള പ്രാർത്ഥന", "Prayer for a Happy Death"),
+            subtitle = LocalizedText("സമാധാനപൂർണ്ണമായ അന്ത്യത്തിനായി", "Peace & grace at life's end"),
+            body = LocalizedText(
+                "സ്വർഗ്ഗീയ പിതാവേ, എന്റെ ജീവിതയാത്രയുടെ അവസാനം ദൈവകൃപയിലും സമാധാനത്തിലും അവിടുത്തെ തിരുമുഖം ദർശിക്കാൻ എന്നെ ഒരുക്കണമേ.\n\n" +
+                    "യൗസേപ്പിതാവിന്റെയും പരിശുദ്ധ മറിയത്തിന്റെയും മാധ്യസ്ഥ്യത്താൽ നല്ല ഒരു അന്ത്യം എനിക്ക് നൽകണമേ. ആമ്മേൻ.",
+                "Heavenly Father, teach me to live faithfully each day so that when my final hour arrives I may meet You in peace and grace.\n\n" +
+                    "Through the prayers of Mary and Saint Joseph, grant me a peaceful, grace-filled passing. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("happy death", "joseph", "mary", "peace")
+        ),
+        Prayer(
+            id = "last_sacraments",
+            category = PrayerCategory.HAPPY_DEATH,
+            title = LocalizedText("അന്ത്യകൂദാശകൾ ലഭിക്കുന്നതിന്", "Prayer for the Last Sacraments"),
+            subtitle = LocalizedText("ആത്മീയ ഒരുക്കത്തിനും കൃപയ്ക്കും", "Grace of the sacraments"),
+            body = LocalizedText(
+                "രഹസ്യങ്ങളുടെ നാഥനായ ഈശോയേ, രോഗാവസ്ഥയിൽ കഴിയുന്ന ഞങ്ങൾക്കും ഞങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കും അന്ത്യനാളുകളിൽ സഭയുടെ വിശുദ്ധ കൂദാശകൾ സ്വീകരിക്കാനുള്ള കൃപ നൽകണമേ. ആമ്മേൻ.",
+                "Gracious Jesus, grant us and our loved ones the grace to be strengthened by the Church's healing sacraments when our earthly journey draws close. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("sacraments", "anointing", "happy death")
+        ),
+        Prayer(
+            id = "souls_purgatory",
+            category = PrayerCategory.HAPPY_DEATH,
+            title = LocalizedText("ശുദ്ധീകരണസ്ഥലത്തിലെ ആത്മാക്കൾക്കായി", "Prayer for Souls in Purgatory"),
+            subtitle = LocalizedText("ആരും ഓർക്കാത്ത ആത്മാക്കൾക്കുവേണ്ടി", "Eternal light & rest"),
+            body = LocalizedText(
+                "കരുണാമയനായ ദൈവമേ, ശുദ്ധീകരണസ്ഥലത്തിൽ കഴിയുന്ന എല്ലാ ആത്മാക്കൾക്കും—പ്രത്യേകിച്ച് ആരും പ്രാർത്ഥിക്കാനില്ലാത്തവർക്കും—അവിടുത്തെ നിത്യസമാധാനവും പ്രകാശവും നൽകണമേ. ആമ്മേൻ.",
+                "Merciful Father, embrace all the souls awaiting purification—especially those who have no one left to pray for them—and welcome them swiftly into Your eternal light. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("purgatory", "souls", "departed", "november")
+        ),
+        Prayer(
+            id = "tomb_prayer",
+            category = PrayerCategory.HAPPY_DEATH,
+            title = LocalizedText("കർത്താവിന്റെ കല്ലറ ജപം", "Prayer at the Lord's Tomb"),
+            subtitle = LocalizedText("ഉത്ഥാനത്തിന്റെ പ്രത്യാശയിൽ", "Hope beyond the tomb"),
+            body = LocalizedText(
+                "നമുക്കായി കുരിശുമരണം വരിച്ച കർത്താവായ ഈശോയേ, അവിടുത്തെ ശൂന്യമായ കല്ലറ മരണത്തെക്കാൾ ശക്തമാണ് സ്നേഹം എന്ന് ഞങ്ങളെ ഓർമ്മിപ്പിക്കുന്നു.\n\n" +
+                    "ഞങ്ങളുടെ ദുഃഖങ്ങളിൽ ഉത്ഥാനത്തിന്റെ പ്രത്യാശ നിറയ്ക്കണമേ. ആമ്മേൻ.",
+                "Risen Lord Jesus, Your empty tomb reminds us that love is stronger than death and no sorrow lasts forever.\n\n" +
+                    "Keep Easter hope burning brightly in our hearts today. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("tomb", "easter", "resurrection", "hope")
         )
     )
 
