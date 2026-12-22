@@ -1,12 +1,18 @@
 package com.prathyasha.prayer
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -31,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,7 +48,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.PrayerCategory
 import com.prathyasha.prayer.data.PrathyashaContent
@@ -53,6 +64,7 @@ import com.prathyasha.prayer.ui.AppDestination
 import com.prathyasha.prayer.ui.BibleReadingsScreen
 import com.prathyasha.prayer.ui.HomeScreen
 import com.prathyasha.prayer.ui.NavTab
+import com.prathyasha.prayer.ui.NotificationPromptDialog
 import com.prathyasha.prayer.ui.PrathyashaDrawerSheet
 import com.prathyasha.prayer.ui.PrayerDetailScreen
 import com.prathyasha.prayer.ui.PrayerNotesScreen
@@ -63,6 +75,7 @@ import com.prathyasha.prayer.ui.SanctuaryNavigationRail
 import com.prathyasha.prayer.ui.SettingsScreen
 import com.prathyasha.prayer.ui.SplashScreen
 import com.prathyasha.prayer.ui.theme.PrathyashaTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -131,6 +144,42 @@ private fun PrathyashaApp(
         mutableIntStateOf((PrathyashaContent.dailyVerses.indices).random())
     }
     val splashVerse = PrathyashaContent.dailyVerses[splashVerseIndex]
+
+    val context = LocalContext.current
+    var showNotificationPrompt by rememberSaveable { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            ReminderScheduler.syncAll(context)
+            val msg = if (language == AppLanguage.ML) {
+                "പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകൾ സജീവമാക്കി"
+            } else {
+                "Daily prayer reminders enabled"
+            }
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    LaunchedEffect(showSplash) {
+        if (!showSplash && !prefs.hasAskedNotificationPrompt()) {
+            val alreadyGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            } else {
+                NotificationManagerCompat.from(context).areNotificationsEnabled()
+            }
+            if (!alreadyGranted) {
+                delay(5_000L)
+                if (!prefs.hasAskedNotificationPrompt()) {
+                    showNotificationPrompt = true
+                }
+            }
+        }
+    }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -435,6 +484,39 @@ private fun PrathyashaApp(
                     }
                 }
             }
+        }
+
+        if (showNotificationPrompt) {
+            NotificationPromptDialog(
+                language = language,
+                onEnable = {
+                    showNotificationPrompt = false
+                    prefs.setNotificationPromptHandled(true)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val granted = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (!granted) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            ReminderScheduler.syncAll(context)
+                        }
+                    } else {
+                        ReminderScheduler.syncAll(context)
+                        val msg = if (language == AppLanguage.ML) {
+                            "പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകൾ സജീവമാക്കി"
+                        } else {
+                            "Daily prayer reminders enabled"
+                        }
+                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onDismiss = {
+                    showNotificationPrompt = false
+                    prefs.setNotificationPromptHandled(true)
+                }
+            )
         }
     }
 }
