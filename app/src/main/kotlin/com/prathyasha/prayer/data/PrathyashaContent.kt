@@ -687,6 +687,156 @@ object PrathyashaContent {
             ),
             durationMinutes = 2,
             tags = listOf("sacred heart", "friday", "family", "devotion")
+        ),
+
+        // ADDITIONAL KERALA & DAILY CATHOLIC PRAYERS
+        Prayer(
+            id = "come_holy_spirit",
+            category = PrayerCategory.DAILY,
+            title = LocalizedText("പരിശുദ്ധാത്മാവേ എഴുന്നള്ളി വരണമേ", "Come, Holy Spirit"),
+            subtitle = LocalizedText("ജ്ഞാനത്തിനും വഴികാട്ടലിനും", "Prayer for wisdom & renewal"),
+            body = LocalizedText(
+                "പരിശുദ്ധാത്മാവേ, എന്റെ ഹൃദയത്തിൽ എഴുന്നള്ളി വന്ന് അവിടുത്തെ സ്നേഹത്തിന്റെ തിരി തെളിയിക്കണമേ.\n\n" +
+                    "നല്ല തീരുമാനങ്ങൾ എടുക്കാൻ ജ്ഞാനവും, പ്രയാസങ്ങളിൽ ശാന്തതയും, സ്നേഹത്തിൽ വളരാൻ പുതിയ ഉത്സാഹവും എനിക്ക് നൽകണമേ.\n\n" +
+                    "അവിടുത്തെ പ്രകാശത്താൽ എന്റെ ഇന്നത്തെ ഓരോ ചുവടും നയിക്കണമേ. ആമ്മേൻ.",
+                "Come, Holy Spirit, fill my heart and kindle within me the quiet fire of Your love.\n\n" +
+                    "Grant me wisdom for every choice, calm in uncertain moments, and renewed joy to serve others with kindness.\n\n" +
+                    "Guide my thoughts, words, and actions today. Amen."
+            ),
+            durationMinutes = 1,
+            tags = listOf("holy spirit", "wisdom", "daily", "pentecost")
+        ),
+        Prayer(
+            id = "sub_tuum",
+            category = PrayerCategory.MARIAN,
+            title = LocalizedText("അമ്മേ, നിന്റെ സംരക്ഷണത്തിൽ", "Under Your Protection"),
+            subtitle = LocalizedText("പരിശുദ്ധ മറിയത്തിലുള്ള അഭയം", "Ancient Marian refuge prayer"),
+            body = LocalizedText(
+                "ദൈവത്തിന്റെ പരിശുദ്ധ മാതാവേ, അവിടുത്തെ കരുണയുള്ള സംരക്ഷണത്തിൽ ഞങ്ങൾ അഭയം തേടുന്നു.\n\n" +
+                    "ഞങ്ങളുടെ ആവശ്യങ്ങളിൽ ഞങ്ങളുടെ പ്രാർത്ഥനയെ കേൾക്കുകയും, എല്ലാ ആപത്തുകളിൽ നിന്നും ഞങ്ങളുടെ കുടുംബത്തെ കാത്തുരക്ഷിക്കുകയും ചെയ്യണമേ.\n\n" +
+                    "അനുഗ്രഹിക്കപ്പെട്ട കന്യകാമറിയമേ, എന്നും ഞങ്ങളോടുകൂടെ ഉണ്ടായിരിക്കണമേ. ആമ്മേൻ.",
+                "Holy Mother of God, we take shelter beneath your loving protection.\n\n" +
+                    "Hear our humble petitions in every time of need, and keep our family safe from harm and fear.\n\n" +
+                    "Ever-blessed Virgin Mary, stay close beside us always. Amen."
+            ),
+            durationMinutes = 1,
+            tags = listOf("mary", "marian", "protection", "refuge")
+        ),
+        Prayer(
+            id = "st_michael",
+            category = PrayerCategory.SAINTS,
+            title = LocalizedText("വി. മിഖായേൽ മാലാഖയോടുള്ള പ്രാർത്ഥന", "Prayer to St. Michael"),
+            subtitle = LocalizedText("സംരക്ഷണത്തിനും ആത്മീയ ശക്തിക്കും", "Strength & spiritual defense"),
+            body = LocalizedText(
+                "വിശുദ്ധ മിഖായേൽ പ്രധാനമാലാഖേ, ഞങ്ങളുടെ ദൈനംദിന പോരാട്ടങ്ങളിൽ ഞങ്ങളെ കാത്തുരക്ഷിക്കണമേ.\n\n" +
+                    "ഭയത്തിൽ നിന്നും തിന്മയുടെ പ്രലോഭനങ്ങളിൽ നിന്നും ഞങ്ങളുടെ കുടുംബത്തെയും മനസ്സിനെയും ദൈവത്തിന്റെ ശക്തിയാൽ സംരക്ഷിക്കണമേ.\n\n" +
+                    "സത്യത്തിലും നന്മയിലും ഉറച്ചു നിൽക്കാൻ ഞങ്ങൾക്ക് ധൈര്യം നൽകണമേ. ആമ്മേൻ.",
+                "Saint Michael the Archangel, stand beside us in every spiritual struggle.\n\n" +
+                    "By the power of God, shield our minds and homes from fear, discouragement, and temptation.\n\n" +
+                    "Help us walk steadily in truth, humility, and peace. Amen."
+            ),
+            durationMinutes = 1,
+            tags = listOf("michael", "angel", "protection", "saint")
+        ),
+        Prayer(
+            id = "st_chavara",
+            category = PrayerCategory.SAINTS,
+            title = LocalizedText("വി. ചാവറയച്ചനോടുള്ള പ്രാർത്ഥന", "Prayer to St. Kuriakose Elias Chavara"),
+            subtitle = LocalizedText("കേരള സഭയുടെ വെളിച്ചം", "Beloved saint & reformer of Kerala"),
+            body = LocalizedText(
+                "കുടുംബങ്ങളുടെയും വിദ്യാഭ്യാസത്തിന്റെയും നന്മയ്ക്കായി ജീവിച്ച വിശുദ്ധ ചാവറയച്ചാ, അവിടുത്തെ പ്രാർത്ഥനാനിരതമായ ജീവിതം ഞങ്ങൾക്ക് മാതൃകയാകട്ടെ.\n\n" +
+                    "ഞങ്ങളുടെ കുടുംബങ്ങളിൽ ദൈവഭയവും പരസ്പര സ്നേഹവും വളർത്താനും, കുഞ്ഞുങ്ങൾ നല്ല ജ്ഞാനത്തിലും വിശ്വാസത്തിലും മുന്നേറാനും ഞങ്ങൾക്കുവേണ്ടി ദൈവത്തോട് അപേക്ഷിക്കണമേ. ആമ്മേൻ.",
+                "Saint Kuriakose Elias Chavara, shining light of Kerala and devoted champion of families and learning, inspire our home by your faith.\n\n" +
+                    "Intercede that our families may grow in unity, prayer, and compassion, and that our children may walk in wisdom and grace. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("chavara", "kerala", "saint", "family", "education")
+        ),
+        Prayer(
+            id = "st_euphrasia",
+            category = PrayerCategory.SAINTS,
+            title = LocalizedText("വി. ഏവുപ്രാസ്യാമ്മയോടുള്ള പ്രാർത്ഥന", "Prayer to St. Euphrasia"),
+            subtitle = LocalizedText("പ്രാർത്ഥനയുടെയും എളിമയുടെയും അമ്മ", "Beloved praying mother of Kerala"),
+            body = LocalizedText(
+                "നിരന്തര പ്രാർത്ഥനയാൽ ദൈവത്തോട് അടുത്തു ജീവിച്ച വിശുദ്ധ ഏവുപ്രാസ്യാമ്മേ, ഞങ്ങളുടെ പ്രാർത്ഥനകളും അവിടുത്തെ മാധ്യസ്ഥ്യത്തിൽ സമർപ്പിക്കുന്നു.\n\n" +
+                    "വേദനിക്കുന്നവർക്ക് ആശ്വാസവും, പ്രാർത്ഥിക്കാൻ മറന്നുപോകുന്ന മനസ്സുകൾക്ക് പുതിയ ഉണർവും, ഞങ്ങളുടെ കുടുംബത്തിന് സമാധാനവും നേടിത്തരണമേ. ആമ്മേൻ.",
+                "Saint Euphrasia, faithful mother of constant prayer in Kerala, carry our intentions close to the heart of Jesus.\n\n" +
+                    "Ask for comfort for the weary, a deeper spirit of stillness in our busy days, and lasting peace in our families. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("euphrasia", "kerala", "saint", "prayer")
+        ),
+        Prayer(
+            id = "student_prayer",
+            category = PrayerCategory.DAILY,
+            title = LocalizedText("പഠനത്തിനും പരീക്ഷയ്ക്കുമുള്ള പ്രാർത്ഥന", "Prayer for Students & Exams"),
+            subtitle = LocalizedText("ഏകാഗ്രതയ്ക്കും ആത്മവിശ്വാസത്തിനും", "Focus, memory & calm confidence"),
+            body = LocalizedText(
+                "ജ്ഞാനത്തിന്റെ ഉറവിടമായ കർത്താവേ, ഞാൻ ഇന്ന് പഠിക്കുന്നതും ഒരുങ്ങുന്നതുമായ എല്ലാം അങ്ങേയ്ക്ക് സമർപ്പിക്കുന്നു.\n\n" +
+                    "എനിക്ക് തെളിഞ്ഞ മനസ്സും, നല്ല ഏകാഗ്രതയും, ഓർമ്മശക്തിയും നൽകണമേ. പരീക്ഷാസമയത്തെ ഭയവും പരിഭ്രമവും മാറ്റി ശാന്തമായ ആത്മവിശ്വാസം എന്നിൽ നിറയ്ക്കണമേ.\n\n" +
+                    "എന്റെ പരിശ്രമങ്ങളെ അനുഗ്രഹിക്കുകയും, മറ്റുള്ളവർക്ക് നന്മയായി എന്റെ അറിവ് ഉപയോഗിക്കാൻ എന്നെ സഹായിക്കുകയും ചെയ്യണമേ. ആമ്മേൻ.",
+                "Lord, source of all wisdom, I offer my studies and preparation into Your hands.\n\n" +
+                    "Bless me with a clear mind, steady focus, and calm recall. Lift away anxiety and replace it with quiet confidence as I do my best.\n\n" +
+                    "May what I learn help me serve others faithfully. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("student", "exam", "study", "wisdom", "daily")
+        ),
+        Prayer(
+            id = "travel_prayer",
+            category = PrayerCategory.DAILY,
+            title = LocalizedText("യാത്രയ്ക്കുള്ള പ്രാർത്ഥന", "Prayer for a Safe Journey"),
+            subtitle = LocalizedText("യാത്ര തുടങ്ങുന്നതിന് മുമ്പ്", "Protection on the road"),
+            body = LocalizedText(
+                "എപ്പോഴും ഞങ്ങളോടുകൂടെ സഞ്ചരിക്കുന്ന കർത്താവേ, ഇന്നത്തെ ഈ യാത്ര അവിടുത്തെ കാവൽക്കരങ്ങളിൽ ഞങ്ങൾ സമർപ്പിക്കുന്നു.\n\n" +
+                    "എല്ലാ അപകടങ്ങളിൽ നിന്നും തടസ്സങ്ങളിൽ നിന്നും ഞങ്ങളെ സംരക്ഷിക്കുകയും, സുരക്ഷിതമായി ലക്ഷ്യസ്ഥാനത്ത് എത്തിക്കുകയും ചെയ്യണമേ. ആമ്മേൻ.",
+                "Lord, faithful companion on every path, we entrust this journey to Your watchful care.\n\n" +
+                    "Guide every driver and traveler, guard us from danger and delay, and bring us safely to our destination in peace. Amen."
+            ),
+            durationMinutes = 1,
+            tags = listOf("travel", "journey", "safe", "protection", "daily")
+        ),
+        Prayer(
+            id = "married_couples_prayer",
+            category = PrayerCategory.HEALING,
+            title = LocalizedText("ദമ്പതികൾക്കുള്ള പ്രാർത്ഥന", "Prayer for Married Couples"),
+            subtitle = LocalizedText("വിശ്വസ്തതയ്ക്കും സ്നേഹത്തിനും", "Unity, patience & grace"),
+            body = LocalizedText(
+                "സ്നേഹത്തിന്റെ ഉറവിടമായ ദൈവമേ, ഞങ്ങളുടെ ദാമ്പത്യബന്ധത്തെ അവിടുത്തെ കൃപയാൽ എന്നും പുതുക്കണമേ.\n\n" +
+                    "പരസ്പരം കേൾക്കാനും, വേഗം ക്ഷമിക്കാനും, ചെറിയ കാര്യങ്ങളിൽ പോലും നന്ദി പറയാനും ഞങ്ങളെ പഠിപ്പിക്കണമേ. എല്ലാ വെല്ലുവിളികളിലും ഞങ്ങളെ ഒന്നായി കാത്തുകൊള്ളണമേ. ആമ്മേൻ.",
+                "God of faithful love, keep renewing our marriage with patience, tenderness, and mutual respect.\n\n" +
+                    "Teach us to listen gently, forgive quickly, and celebrate each other in ordinary days. Hold our hearts united through every season. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("marriage", "couple", "family", "love")
+        ),
+        Prayer(
+            id = "work_prayer",
+            category = PrayerCategory.DAILY,
+            title = LocalizedText("ജോലിക്കും ജീവനോപാധിക്കുമുള്ള പ്രാർത്ഥന", "Prayer for Work & Guidance"),
+            subtitle = LocalizedText("ജോലിസ്ഥലത്തെ അനുഗ്രഹത്തിനായി", "Purpose, integrity & provision"),
+            body = LocalizedText(
+                "കർത്താവേ, എന്റെ ജോലിയെയും കരങ്ങളുടെ അധ്വാനത്തെയും അവിടുത്തെ അനുഗ്രഹത്തിനായി സമർപ്പിക്കുന്നു.\n\n" +
+                    "സത്യസന്ധതയോടും ഉത്തരവാദിത്തത്തോടും കൂടെ പ്രവർത്തിക്കാൻ എനിക്ക് ശക്തി നൽകണമേ. ജോലി അന്വേഷിക്കുന്ന എല്ലാവർക്കും നല്ല വഴികൾ തുറന്നു കൊടുക്കണമേ. ആമ്മേൻ.",
+                "Lord, I offer my daily work and responsibilities to Your blessing.\n\n" +
+                    "Grant me integrity, creativity, and patience with everyone I work alongside. Open worthy doors for all who are seeking livelihood today. Amen."
+            ),
+            durationMinutes = 1,
+            tags = listOf("work", "job", "career", "guidance", "daily")
+        ),
+        Prayer(
+            id = "departed_souls",
+            category = PrayerCategory.HEALING,
+            title = LocalizedText("മരിച്ചുപോയവർക്കുള്ള പ്രാർത്ഥന", "Prayer for the Faithful Departed"),
+            subtitle = LocalizedText("നിത്യശാന്തിക്കായുള്ള ജപം", "Eternal rest & loving remembrance"),
+            body = LocalizedText(
+                "കരുണാമയനായ കർത്താവേ, ഞങ്ങളിൽ നിന്ന് വേർപിരിഞ്ഞുപോയ ഞങ്ങളുടെ പ്രിയപ്പെട്ടവർക്ക് അവിടുത്തെ നിത്യമായ പ്രകാശവും സമാധാനവും നൽകണമേ.\n\n" +
+                    "അവരുടെ സ്നേഹവും ഓർമ്മകളും ഞങ്ങൾക്ക് ശക്തിയാകട്ടെ. വേർപാടിന്റെ വേദന അനുഭവിക്കുന്ന കുടുംബങ്ങളെ അവിടുത്തെ സ്നേഹത്താൽ ആശ്വസിപ്പിക്കണമേ. ആമ്മേൻ.",
+                "Merciful Lord, welcome our beloved departed into Your eternal light and gentle rest.\n\n" +
+                    "May their love continue to inspire us, and may Your comforting presence sustain every family carrying grief today. Amen."
+            ),
+            durationMinutes = 2,
+            tags = listOf("departed", "souls", "rest", "remembrance", "november")
         )
     )
 
