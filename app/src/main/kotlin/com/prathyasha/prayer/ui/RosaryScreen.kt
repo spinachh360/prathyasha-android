@@ -282,10 +282,8 @@ fun RosaryScreen(
                 Box(
                     modifier = Modifier
                         .size(196.dp)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {
+                        .clip(CircleShape)
+                        .smoothClickable(pressedScale = 0.93f) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             if (currentStepIndex < steps.lastIndex) {
                                 currentStepIndex++
@@ -485,7 +483,8 @@ fun RosaryScreen(
                     tonalElevation = 6.dp,
                     modifier = Modifier
                         .size(210.dp)
-                        .clickable {
+                        .clip(CircleShape)
+                        .smoothClickable(pressedScale = 0.92f) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             quickCount++
                         }

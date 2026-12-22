@@ -2,8 +2,15 @@ package com.prathyasha.prayer.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,15 +18,49 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.data.AppLanguage
 import java.util.Locale
+
+/**
+ * Adds a gentle tactile spring press scale + ripple feedback for smooth, calm touch feel.
+ */
+fun Modifier.smoothClickable(
+    pressedScale: Float = 0.965f,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) pressedScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "smooth_press_scale"
+    )
+    this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clickable(
+            interactionSource = interactionSource,
+            indication = ripple(),
+            onClick = onClick
+        )
+}
 
 @Composable
 fun LanguageTogglePill(
@@ -35,7 +76,7 @@ fun LanguageTogglePill(
         modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(containerColor)
-            .clickable { onToggle() }
+            .smoothClickable(pressedScale = 0.94f) { onToggle() }
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -65,10 +106,21 @@ private fun LanguageChip(
     activeContentColor: Color,
     inactiveContentColor: Color
 ) {
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) activeColor else Color.Transparent,
+        animationSpec = tween(durationMillis = 200),
+        label = "lang_chip_bg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) activeContentColor else inactiveContentColor,
+        animationSpec = tween(durationMillis = 200),
+        label = "lang_chip_fg"
+    )
+
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(if (selected) activeColor else Color.Transparent)
+            .background(bgColor)
             .padding(horizontal = 11.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -76,7 +128,7 @@ private fun LanguageChip(
             text = text,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = if (selected) activeContentColor else inactiveContentColor
+            color = contentColor
         )
     }
 }

@@ -240,31 +240,37 @@ fun PrayerDetailScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    if (showBilingual) {
-                        Spacer(modifier = Modifier.height(20.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = otherLanguage.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.tertiary
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = prayer.title.get(otherLanguage),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = prayer.body.get(otherLanguage),
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontSize = (16f * fontScale).sp,
-                                lineHeight = (27f * fontScale).sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = showBilingual,
+                        enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+                        exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+                    ) {
+                        Column {
+                            Spacer(modifier = Modifier.height(20.dp))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = otherLanguage.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = prayer.title.get(otherLanguage),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = prayer.body.get(otherLanguage),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontSize = (16f * fontScale).sp,
+                                    lineHeight = (27f * fontScale).sp
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }

@@ -5,6 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -92,93 +101,124 @@ private fun PrathyashaApp(prefs: AppPreferences) {
     }
 
     PrathyashaTheme(darkTheme = darkTheme) {
-        val openedPrayer = activePrayerId?.let { PrathyashaContent.getPrayerById(it) }
-
-        if (openedPrayer != null) {
-            BackHandler { activePrayerId = null }
-            PrayerDetailScreen(
-                prayer = openedPrayer,
-                language = language,
-                fontScale = fontScale,
-                isBookmarked = openedPrayer.id in bookmarks,
-                onBack = { activePrayerId = null },
-                onToggleLanguage = toggleLanguage,
-                onToggleBookmark = { bookmarks = prefs.toggleBookmark(openedPrayer.id) },
-                onAdjustFontScale = { scale ->
-                    fontScale = scale
-                    prefs.setFontScale(scale)
+        AnimatedContent(
+            targetState = activePrayerId,
+            transitionSpec = {
+                if (targetState != null) {
+                    (slideInHorizontally(
+                        initialOffsetX = { it / 5 },
+                        animationSpec = tween(280, easing = FastOutSlowInEasing)
+                    ) + fadeIn(tween(240))) togetherWith
+                        fadeOut(tween(180))
+                } else {
+                    fadeIn(tween(220)) togetherWith
+                        (slideOutHorizontally(
+                            targetOffsetX = { it / 5 },
+                            animationSpec = tween(240, easing = FastOutSlowInEasing)
+                        ) + fadeOut(tween(180)))
                 }
-            )
-        } else {
-            Scaffold(
-                containerColor = MaterialTheme.colorScheme.background,
-                bottomBar = {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                    ) {
-                        tabs.forEachIndexed { index, tab ->
-                            NavigationBarItem(
-                                selected = selectedTab == index,
-                                onClick = { selectedTab = index },
-                                icon = { Icon(tab.icon, contentDescription = tab.enLabel) },
-                                label = {
-                                    Text(
-                                        text = if (language == AppLanguage.ML) tab.mlLabel else tab.enLabel,
-                                        maxLines = 1
+            },
+            label = "prayer_detail_transition"
+        ) { currentPrayerId ->
+            val openedPrayer = currentPrayerId?.let { PrathyashaContent.getPrayerById(it) }
+
+            if (openedPrayer != null) {
+                BackHandler { activePrayerId = null }
+                PrayerDetailScreen(
+                    prayer = openedPrayer,
+                    language = language,
+                    fontScale = fontScale,
+                    isBookmarked = openedPrayer.id in bookmarks,
+                    onBack = { activePrayerId = null },
+                    onToggleLanguage = toggleLanguage,
+                    onToggleBookmark = { bookmarks = prefs.toggleBookmark(openedPrayer.id) },
+                    onAdjustFontScale = { scale ->
+                        fontScale = scale
+                        prefs.setFontScale(scale)
+                    }
+                )
+            } else {
+                Scaffold(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    bottomBar = {
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                        ) {
+                            tabs.forEachIndexed { index, tab ->
+                                NavigationBarItem(
+                                    selected = selectedTab == index,
+                                    onClick = { selectedTab = index },
+                                    icon = { Icon(tab.icon, contentDescription = tab.enLabel) },
+                                    label = {
+                                        Text(
+                                            text = if (language == AppLanguage.ML) tab.mlLabel else tab.enLabel,
+                                            maxLines = 1
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer
                                     )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
                                 )
+                            }
+                        }
+                    }
+                ) { innerPadding ->
+                    AnimatedContent(
+                        targetState = selectedTab,
+                        transitionSpec = {
+                            (fadeIn(tween(220)) + slideInVertically(
+                                initialOffsetY = { it / 28 },
+                                animationSpec = tween(240, easing = FastOutSlowInEasing)
+                            )) togetherWith fadeOut(tween(150))
+                        },
+                        label = "tab_transition"
+                    ) { tabIndex ->
+                        when (tabIndex) {
+                            0 -> HomeScreen(
+                                language = language,
+                                bookmarks = bookmarks,
+                                onToggleLanguage = toggleLanguage,
+                                onOpenPrayer = { activePrayerId = it },
+                                onNavigateToPrayers = { selectedTab = 1 },
+                                onNavigateToRosary = { selectedTab = 2 },
+                                contentPadding = innerPadding
+                            )
+                            1 -> PrayersScreen(
+                                language = language,
+                                bookmarks = bookmarks,
+                                onToggleLanguage = toggleLanguage,
+                                onToggleBookmark = { bookmarks = prefs.toggleBookmark(it) },
+                                onOpenPrayer = { activePrayerId = it },
+                                contentPadding = innerPadding
+                            )
+                            2 -> RosaryScreen(
+                                language = language,
+                                onToggleLanguage = toggleLanguage,
+                                contentPadding = innerPadding
+                            )
+                            3 -> SettingsScreen(
+                                language = language,
+                                themeMode = themeMode,
+                                fontScale = fontScale,
+                                prefs = prefs,
+                                onSelectLanguage = { next ->
+                                    language = next
+                                    prefs.setLanguage(next)
+                                },
+                                onSelectThemeMode = { next ->
+                                    themeMode = next
+                                    prefs.setThemeMode(next)
+                                },
+                                onChangeFontScale = { scale ->
+                                    fontScale = scale
+                                    prefs.setFontScale(scale)
+                                },
+                                contentPadding = innerPadding
                             )
                         }
                     }
-                }
-            ) { innerPadding ->
-                when (selectedTab) {
-                    0 -> HomeScreen(
-                        language = language,
-                        bookmarks = bookmarks,
-                        onToggleLanguage = toggleLanguage,
-                        onOpenPrayer = { activePrayerId = it },
-                        onNavigateToPrayers = { selectedTab = 1 },
-                        onNavigateToRosary = { selectedTab = 2 },
-                        contentPadding = innerPadding
-                    )
-                    1 -> PrayersScreen(
-                        language = language,
-                        bookmarks = bookmarks,
-                        onToggleLanguage = toggleLanguage,
-                        onToggleBookmark = { bookmarks = prefs.toggleBookmark(it) },
-                        onOpenPrayer = { activePrayerId = it },
-                        contentPadding = innerPadding
-                    )
-                    2 -> RosaryScreen(
-                        language = language,
-                        onToggleLanguage = toggleLanguage,
-                        contentPadding = innerPadding
-                    )
-                    3 -> SettingsScreen(
-                        language = language,
-                        themeMode = themeMode,
-                        fontScale = fontScale,
-                        prefs = prefs,
-                        onSelectLanguage = { next ->
-                            language = next
-                            prefs.setLanguage(next)
-                        },
-                        onSelectThemeMode = { next ->
-                            themeMode = next
-                            prefs.setThemeMode(next)
-                        },
-                        onChangeFontScale = { scale ->
-                            fontScale = scale
-                            prefs.setFontScale(scale)
-                        },
-                        contentPadding = innerPadding
-                    )
                 }
             }
         }

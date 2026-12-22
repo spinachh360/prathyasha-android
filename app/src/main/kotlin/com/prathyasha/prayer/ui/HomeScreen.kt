@@ -153,7 +153,8 @@ fun HomeScreen(
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onNavigateToRosary() }
+                            .clip(RoundedCornerShape(16.dp))
+                            .smoothClickable { onNavigateToRosary() }
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -433,7 +434,8 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .clickable { onNavigateToPrayers() },
+                    .clip(RoundedCornerShape(20.dp))
+                    .smoothClickable { onNavigateToPrayers() },
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
@@ -503,7 +505,9 @@ private fun QuickActionCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.clickable { onClick() },
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .smoothClickable { onClick() },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
@@ -551,7 +555,8 @@ private fun SavedPrayerChip(
     Card(
         modifier = Modifier
             .width(190.dp)
-            .clickable { onClick() },
+            .clip(RoundedCornerShape(16.dp))
+            .smoothClickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest

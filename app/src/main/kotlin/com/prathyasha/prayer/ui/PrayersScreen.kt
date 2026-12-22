@@ -232,7 +232,8 @@ fun PrayersScreen(
                         language = language,
                         isBookmarked = prayer.id in bookmarks,
                         onToggleBookmark = { onToggleBookmark(prayer.id) },
-                        onClick = { onOpenPrayer(prayer.id) }
+                        onClick = { onOpenPrayer(prayer.id) },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }
@@ -246,12 +247,14 @@ private fun PrayerListCard(
     language: AppLanguage,
     isBookmarked: Boolean,
     onToggleBookmark: () -> Unit,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clickable { onClick() },
+            .clip(RoundedCornerShape(18.dp))
+            .smoothClickable { onClick() },
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
