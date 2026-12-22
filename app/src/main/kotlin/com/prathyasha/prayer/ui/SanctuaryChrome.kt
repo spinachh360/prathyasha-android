@@ -1,0 +1,458 @@
+package com.prathyasha.prayer.ui
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Church
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.prathyasha.prayer.R
+import com.prathyasha.prayer.data.AppLanguage
+
+data class NavTab(
+    val mlLabel: String,
+    val enLabel: String,
+    val icon: ImageVector
+)
+
+enum class AppDestination {
+    HOME,
+    BIBLE,
+    PRAYERS,
+    ROSARY,
+    SETTINGS,
+    NOTES
+}
+
+@Composable
+fun PrathyashaDrawerSheet(
+    language: AppLanguage,
+    currentDestination: AppDestination,
+    selectedRiteTitle: String,
+    onSelectHome: () -> Unit,
+    onSelectBible: () -> Unit,
+    onSelectRosary: () -> Unit,
+    onSelectPrayers: () -> Unit,
+    onSelectNovenas: () -> Unit,
+    onSelectWayOfCross: () -> Unit,
+    onSelectNotes: () -> Unit,
+    onSelectSaved: () -> Unit,
+    onSelectSettings: () -> Unit
+) {
+    ModalDrawerSheet(
+        drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.width(304.dp)
+    ) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            // Drawer Banner Header
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color(0xFF1B4332), Color(0xFF2D6A4F))
+                        )
+                    )
+                    .statusBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 24.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.thumb_holy_family),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(CircleShape)
+                    )
+                    Column {
+                        Text(
+                            text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = Color(0xFFFAF6EE),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "നിത്യപ്രത്യാശയുടെ കൂട്ടാളി"
+                            } else {
+                                "Ad-free Catholic companion"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFFD6EADF)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ഇന്നത്തെ വെളിച്ചം (ഹോം)" else "Today's Light (Home)",
+                icon = Icons.Rounded.AutoAwesome,
+                selected = currentDestination == AppDestination.HOME,
+                onClick = onSelectHome
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ബൈബിൾ വായന ($selectedRiteTitle)" else "Bible Readings ($selectedRiteTitle)",
+                icon = Icons.Rounded.AutoStories,
+                selected = currentDestination == AppDestination.BIBLE,
+                onClick = onSelectBible
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ജപമാലകൾ" else "Holy Rosary",
+                icon = Icons.Rounded.Spa,
+                selected = currentDestination == AppDestination.ROSARY,
+                onClick = onSelectRosary
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "എല്ലാ പ്രാർത്ഥനകളും" else "All Prayers",
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                selected = currentDestination == AppDestination.PRAYERS,
+                onClick = onSelectPrayers
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "നൊവേനകളും ഭക്തികൃത്യങ്ങളും" else "Novenas & Devotions",
+                icon = Icons.Rounded.Church,
+                selected = false,
+                onClick = onSelectNovenas
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "കുരിശിന്റെ വഴി (14 സ്ഥലങ്ങൾ)" else "Way of the Cross",
+                icon = Icons.Rounded.Favorite,
+                selected = false,
+                onClick = onSelectWayOfCross
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "പ്രാർത്ഥനാ കുറിപ്പ്" else "Prayer Intentions",
+                icon = Icons.Rounded.EditNote,
+                selected = currentDestination == AppDestination.NOTES,
+                onClick = onSelectNotes
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "പ്രിയപ്പെട്ടത്" else "Saved Prayers",
+                icon = Icons.Rounded.Bookmark,
+                selected = false,
+                onClick = onSelectSaved
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ക്രമീകരണങ്ങൾ" else "Settings",
+                icon = Icons.Rounded.Settings,
+                selected = currentDestination == AppDestination.SETTINGS,
+                onClick = onSelectSettings
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun DrawerRowItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    NavigationDrawerItem(
+        label = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        selected = selected,
+        onClick = onClick,
+        icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp)) },
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+        colors = NavigationDrawerItemDefaults.colors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.primary
+        )
+    )
+}
+
+/**
+ * Adaptive bottom navigation bar for compact phone widths (< 600dp).
+ * Supports [selectedIndex] == -1 (e.g. drawer-only screens like Notes) by smoothly hiding the pill.
+ */
+@Composable
+fun AnimatedSanctuaryNavBar(
+    tabs: List<NavTab>,
+    selectedIndex: Int,
+    language: AppLanguage,
+    onSelect: (Int) -> Unit
+) {
+    val haptics = LocalHapticFeedback.current
+    val hasActiveTab = selectedIndex in tabs.indices
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        tonalElevation = 2.dp
+    ) {
+        Column(modifier = Modifier.navigationBarsPadding()) {
+            HorizontalDivider(
+                thickness = 0.6.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+            )
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(68.dp)
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+            ) {
+                val tabWidth = maxWidth / tabs.size
+                val tabWidthPx = with(LocalDensity.current) { tabWidth.toPx() }
+                val targetIndex = if (hasActiveTab) selectedIndex else 0
+                val indicatorOffsetPx by animateFloatAsState(
+                    targetValue = tabWidthPx * targetIndex,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    ),
+                    label = "nav_sliding_pill"
+                )
+                val pillAlpha by animateFloatAsState(
+                    targetValue = if (hasActiveTab) 1f else 0f,
+                    animationSpec = tween(160, easing = SanctuaryMotion.EaseOut),
+                    label = "nav_pill_alpha"
+                )
+
+                // Gliding pill highlight behind active tab icon (GPU translationX — skips relayout)
+                Box(
+                    modifier = Modifier
+                        .graphicsLayer {
+                            translationX = indicatorOffsetPx
+                            alpha = pillAlpha
+                        }
+                        .width(tabWidth)
+                        .fillMaxHeight()
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(50.dp)
+                            .height(29.dp)
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    tabs.forEachIndexed { index, tab ->
+                        val isSelected = selectedIndex == index
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (isSelected) 1.06f else 0.96f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioLowBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            ),
+                            label = "nav_icon_scale_$index"
+                        )
+                        val tint by animateColorAsState(
+                            targetValue = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            animationSpec = tween(160, easing = SanctuaryMotion.EaseOut),
+                            label = "nav_tint_$index"
+                        )
+                        val labelColor by animateColorAsState(
+                            targetValue = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            animationSpec = tween(160, easing = SanctuaryMotion.EaseOut),
+                            label = "nav_label_$index"
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    if (!isSelected) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSelect(index)
+                                    }
+                                },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Box(
+                                modifier = Modifier.height(29.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = tab.icon,
+                                    contentDescription = tab.enLabel,
+                                    tint = tint,
+                                    modifier = Modifier
+                                        .size(21.dp)
+                                        .graphicsLayer {
+                                            scaleX = iconScale
+                                            scaleY = iconScale
+                                        }
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = if (language == AppLanguage.ML) tab.mlLabel else tab.enLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = labelColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Adaptive navigation rail for tablets, landscape phones, and unfolded foldables (>= 600dp).
+ */
+@Composable
+fun SanctuaryNavigationRail(
+    tabs: List<NavTab>,
+    selectedIndex: Int,
+    language: AppLanguage,
+    onSelect: (Int) -> Unit
+) {
+    val haptics = LocalHapticFeedback.current
+    NavigationRail(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier
+            .fillMaxHeight()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        Spacer(modifier = Modifier.height(12.dp))
+        tabs.forEachIndexed { index, tab ->
+            val isSelected = selectedIndex == index
+            NavigationRailItem(
+                selected = isSelected,
+                onClick = {
+                    if (!isSelected) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelect(index)
+                    }
+                },
+                icon = {
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = tab.enLabel,
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                label = {
+                    Text(
+                        text = if (language == AppLanguage.ML) tab.mlLabel else tab.enLabel,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                colors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            )
+        }
+    }
+}

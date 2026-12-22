@@ -113,6 +113,22 @@ class AppPreferences(context: Context) {
             .apply()
     }
 
+    fun isPrayersGridMode(): Boolean {
+        return prefs.getBoolean(KEY_PRAYERS_GRID_MODE, false)
+    }
+
+    fun setPrayersGridMode(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_PRAYERS_GRID_MODE, enabled).apply()
+    }
+
+    fun isSplashEnabled(): Boolean {
+        return prefs.getBoolean(KEY_SPLASH_ENABLED, true)
+    }
+
+    fun setSplashEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SPLASH_ENABLED, enabled).apply()
+    }
+
     companion object {
         private const val KEY_LANGUAGE = "language"
         private const val KEY_RITE = "liturgical_rite"
@@ -120,5 +136,7 @@ class AppPreferences(context: Context) {
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_BOOKMARKS = "bookmarks"
         private const val KEY_PRAYER_NOTES = "prayer_notes"
+        private const val KEY_PRAYERS_GRID_MODE = "prayers_grid_mode"
+        private const val KEY_SPLASH_ENABLED = "splash_enabled"
     }
 }

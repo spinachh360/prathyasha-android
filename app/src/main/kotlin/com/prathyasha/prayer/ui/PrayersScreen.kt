@@ -67,16 +67,24 @@ fun PrayersScreen(
     bookmarks: Set<String>,
     initialCategory: PrayerCategory? = null,
     initialSavedOnly: Boolean = false,
+    gridMode: Boolean = false,
+    onToggleGridMode: () -> Unit = {},
     onToggleLanguage: () -> Unit,
     onToggleBookmark: (String) -> Unit,
     onOpenPrayer: (String) -> Unit,
     onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember(initialCategory) { mutableStateOf(initialCategory) }
-    var onlySaved by remember(initialSavedOnly) { mutableStateOf(initialSavedOnly) }
-    var gridMode by remember { mutableStateOf(false) }
+    var searchQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var selectedCategoryName by androidx.compose.runtime.saveable.rememberSaveable(initialCategory) {
+        mutableStateOf(initialCategory?.name)
+    }
+    val selectedCategory = selectedCategoryName?.let { name ->
+        PrayerCategory.entries.firstOrNull { it.name == name }
+    }
+    var onlySaved by androidx.compose.runtime.saveable.rememberSaveable(initialSavedOnly) {
+        mutableStateOf(initialSavedOnly)
+    }
 
     val filteredPrayers = remember(searchQuery, selectedCategory, onlySaved, bookmarks) {
         PrathyashaContent.prayers.filter { prayer ->
@@ -133,7 +141,7 @@ fun PrayersScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                IconButton(onClick = { gridMode = !gridMode }) {
+                IconButton(onClick = onToggleGridMode) {
                     Icon(
                         imageVector = if (gridMode) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
                         contentDescription = "Toggle grid/list",
@@ -190,7 +198,7 @@ fun PrayersScreen(
                 FilterChip(
                     selected = selectedCategory == null && !onlySaved,
                     onClick = {
-                        selectedCategory = null
+                        selectedCategoryName = null
                         onlySaved = false
                     },
                     label = { Text(if (language == AppLanguage.ML) "എല്ലാം" else "All") },
@@ -223,7 +231,7 @@ fun PrayersScreen(
                 FilterChip(
                     selected = selectedCategory == category,
                     onClick = {
-                        selectedCategory = if (selectedCategory == category) null else category
+                        selectedCategoryName = if (selectedCategory == category) null else category.name
                     },
                     label = { Text(category.title.get(language)) },
                     colors = FilterChipDefaults.filterChipColors(

@@ -62,10 +62,12 @@ fun SettingsScreen(
     language: AppLanguage,
     themeMode: ThemeMode,
     fontScale: Float,
+    splashEnabled: Boolean = true,
     prefs: AppPreferences,
     onSelectLanguage: (AppLanguage) -> Unit,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onChangeFontScale: (Float) -> Unit,
+    onToggleSplashEnabled: (Boolean) -> Unit = {},
     onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
@@ -226,6 +228,37 @@ fun SettingsScreen(
                         valueRange = 0.9f..1.4f,
                         steps = 4
                     )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(
+                                text = if (language == AppLanguage.ML) "ആരംഭ വചനം (Splash Quote)" else "Daily Quote on Launch",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "ആപ്പ് തുറക്കുമ്പോൾ തിരുക്കുടുംബ ചിത്രവും വചനവും"
+                                } else {
+                                    "Show Holy Family art & random quote on open"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = splashEnabled,
+                            onCheckedChange = onToggleSplashEnabled
+                        )
+                    }
                 }
             }
         }

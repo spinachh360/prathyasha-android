@@ -58,23 +58,23 @@ fun SplashScreen(
         // Gentle zoom & fade in
         contentAlpha.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis = 620, easing = SanctuaryMotion.EaseOut)
+            animationSpec = tween(durationMillis = 500, easing = SanctuaryMotion.EaseOut)
         )
     }
 
     LaunchedEffect(Unit) {
         imageScale.animateTo(
             targetValue = 1.0f,
-            animationSpec = tween(durationMillis = 3600, easing = SanctuaryMotion.EaseOut)
+            animationSpec = tween(durationMillis = 2400, easing = SanctuaryMotion.EaseOut)
         )
     }
 
     LaunchedEffect(Unit) {
         progress.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis = 3400, easing = LinearEasing)
+            animationSpec = tween(durationMillis = 2200, easing = LinearEasing)
         )
-        delay(120)
+        delay(80)
         onDismiss()
     }
 
