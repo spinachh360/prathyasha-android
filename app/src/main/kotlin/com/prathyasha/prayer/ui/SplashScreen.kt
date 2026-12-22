@@ -58,14 +58,14 @@ fun SplashScreen(
         // Gentle zoom & fade in
         contentAlpha.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing)
+            animationSpec = tween(durationMillis = 620, easing = SanctuaryMotion.EaseOut)
         )
     }
 
     LaunchedEffect(Unit) {
         imageScale.animateTo(
             targetValue = 1.0f,
-            animationSpec = tween(durationMillis = 3600, easing = FastOutSlowInEasing)
+            animationSpec = tween(durationMillis = 3600, easing = SanctuaryMotion.EaseOut)
         )
     }
 
@@ -121,7 +121,10 @@ fun SplashScreen(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = 28.dp, vertical = 32.dp)
-                .alpha(contentAlpha.value),
+                .graphicsLayer {
+                    alpha = contentAlpha.value
+                    translationY = (1f - contentAlpha.value) * 20f
+                },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

@@ -1,7 +1,17 @@
 package com.prathyasha.prayer.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -145,7 +155,10 @@ fun RosaryScreen(
 
     val animatedProgress by animateFloatAsState(
         targetValue = (currentStepIndex + 1).toFloat() / steps.size.toFloat(),
-        animationSpec = tween(durationMillis = 280),
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
         label = "rosary_progress"
     )
 
@@ -249,7 +262,7 @@ fun RosaryScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Decade indicator dots
+                // Decade indicator dots (GPU scale + color crossfade)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -257,28 +270,48 @@ fun RosaryScreen(
                     for (d in 1..5) {
                         val completed = currentStep.decadeNumber > d || currentStepIndex == steps.lastIndex
                         val active = currentStep.decadeNumber == d
+                        val dotScale by animateFloatAsState(
+                            targetValue = if (active) 1.25f else 0.94f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioLowBouncy,
+                                stiffness = Spring.StiffnessMedium
+                            ),
+                            label = "decade_dot_scale_$d"
+                        )
+                        val dotColor by animateColorAsState(
+                            targetValue = when {
+                                active -> MaterialTheme.colorScheme.primary
+                                completed -> MaterialTheme.colorScheme.tertiary
+                                else -> MaterialTheme.colorScheme.surfaceVariant
+                            },
+                            animationSpec = tween(200, easing = SanctuaryMotion.EaseOut),
+                            label = "decade_dot_color_$d"
+                        )
+                        val dotTextColor by animateColorAsState(
+                            targetValue = if (active || completed) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            animationSpec = tween(200, easing = SanctuaryMotion.EaseOut),
+                            label = "decade_dot_text_$d"
+                        )
                         Box(
                             modifier = Modifier
-                                .size(if (active) 32.dp else 24.dp)
+                                .size(26.dp)
+                                .graphicsLayer {
+                                    scaleX = dotScale
+                                    scaleY = dotScale
+                                }
                                 .clip(CircleShape)
-                                .background(
-                                    when {
-                                        active -> MaterialTheme.colorScheme.primary
-                                        completed -> MaterialTheme.colorScheme.tertiary
-                                        else -> MaterialTheme.colorScheme.surfaceVariant
-                                    }
-                                ),
+                                .background(dotColor),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "$d",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (active || completed) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
+                                color = dotTextColor
                             )
                         }
                     }
@@ -324,12 +357,24 @@ fun RosaryScreen(
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "${currentStepIndex + 1} / ${steps.size}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
+                        AnimatedContent(
+                            targetState = currentStepIndex + 1,
+                            transitionSpec = {
+                                val up = targetState >= initialState
+                                (slideInVertically(tween(150, easing = SanctuaryMotion.EaseOut)) { if (up) it / 2 else -it / 2 } +
+                                    fadeIn(tween(150, easing = SanctuaryMotion.EaseOut))) togetherWith
+                                    (slideOutVertically(tween(110, easing = SanctuaryMotion.EaseOut)) { if (up) -it / 2 else it / 2 } +
+                                        fadeOut(tween(100, easing = SanctuaryMotion.EaseOut)))
+                            },
+                            label = "rosary_step_number"
+                        ) { stepNum ->
+                            Text(
+                                text = "$stepNum / ${steps.size}",
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         Text(
                             text = currentStep.beadLabel.get(language),
                             style = MaterialTheme.typography.labelMedium,

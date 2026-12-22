@@ -244,8 +244,28 @@ fun PrayerDetailScreen(
 
                     androidx.compose.animation.AnimatedVisibility(
                         visible = showBilingual,
-                        enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
-                        exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()
+                        enter = androidx.compose.animation.expandVertically(
+                            animationSpec = androidx.compose.animation.core.tween(
+                                durationMillis = SanctuaryMotion.DurationEnter,
+                                easing = SanctuaryMotion.EaseOut
+                            )
+                        ) + androidx.compose.animation.fadeIn(
+                            animationSpec = androidx.compose.animation.core.tween(
+                                durationMillis = 200,
+                                easing = SanctuaryMotion.EaseOut
+                            )
+                        ),
+                        exit = androidx.compose.animation.shrinkVertically(
+                            animationSpec = androidx.compose.animation.core.tween(
+                                durationMillis = SanctuaryMotion.DurationExit,
+                                easing = SanctuaryMotion.EaseOut
+                            )
+                        ) + androidx.compose.animation.fadeOut(
+                            animationSpec = androidx.compose.animation.core.tween(
+                                durationMillis = 120,
+                                easing = SanctuaryMotion.EaseOut
+                            )
+                        )
                     ) {
                         Column {
                             Spacer(modifier = Modifier.height(20.dp))

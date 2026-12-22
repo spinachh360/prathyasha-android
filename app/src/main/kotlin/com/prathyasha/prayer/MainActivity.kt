@@ -81,6 +81,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -98,6 +99,7 @@ import com.prathyasha.prayer.ui.HomeScreen
 import com.prathyasha.prayer.ui.PrayerDetailScreen
 import com.prathyasha.prayer.ui.PrayerNotesScreen
 import com.prathyasha.prayer.ui.PrayersScreen
+import com.prathyasha.prayer.ui.SanctuaryMotion
 import com.prathyasha.prayer.ui.RosaryScreen
 import com.prathyasha.prayer.ui.SettingsScreen
 import com.prathyasha.prayer.ui.SplashScreen
@@ -265,16 +267,22 @@ private fun PrathyashaApp(prefs: AppPreferences) {
                         transitionSpec = {
                             if (targetState != null) {
                                 (slideInHorizontally(
-                                    initialOffsetX = { it / 5 },
-                                    animationSpec = tween(280, easing = FastOutSlowInEasing)
-                                ) + fadeIn(tween(240))) togetherWith
-                                    fadeOut(tween(180))
+                                    initialOffsetX = { it / 6 },
+                                    animationSpec = tween(
+                                        durationMillis = SanctuaryMotion.DurationEnter,
+                                        easing = SanctuaryMotion.EaseOut
+                                    )
+                                ) + fadeIn(tween(200, easing = SanctuaryMotion.EaseOut))) togetherWith
+                                    fadeOut(tween(SanctuaryMotion.DurationQuick, easing = SanctuaryMotion.EaseOut))
                             } else {
-                                fadeIn(tween(220)) togetherWith
+                                fadeIn(tween(190, easing = SanctuaryMotion.EaseOut)) togetherWith
                                     (slideOutHorizontally(
-                                        targetOffsetX = { it / 5 },
-                                        animationSpec = tween(240, easing = FastOutSlowInEasing)
-                                    ) + fadeOut(tween(180)))
+                                        targetOffsetX = { it / 6 },
+                                        animationSpec = tween(
+                                            durationMillis = SanctuaryMotion.DurationExit,
+                                            easing = SanctuaryMotion.EaseOut
+                                        )
+                                    ) + fadeOut(tween(140, easing = SanctuaryMotion.EaseOut)))
                             }
                         },
                         label = "prayer_detail_transition"
@@ -324,14 +332,18 @@ private fun PrathyashaApp(prefs: AppPreferences) {
                                     targetState = destination,
                                     transitionSpec = {
                                         val forward = targetState.ordinal >= initialState.ordinal
-                                        val slideSpec = tween<androidx.compose.ui.unit.IntOffset>(
-                                            durationMillis = 280,
-                                            easing = FastOutSlowInEasing
+                                        val enterSlide = tween<androidx.compose.ui.unit.IntOffset>(
+                                            durationMillis = SanctuaryMotion.DurationStandard,
+                                            easing = SanctuaryMotion.EaseOut
                                         )
-                                        (slideInHorizontally(slideSpec) { w -> if (forward) w / 14 else -w / 14 } +
-                                            fadeIn(tween(240))) togetherWith
-                                            (slideOutHorizontally(slideSpec) { w -> if (forward) -w / 14 else w / 14 } +
-                                                fadeOut(tween(180)))
+                                        val exitSlide = tween<androidx.compose.ui.unit.IntOffset>(
+                                            durationMillis = SanctuaryMotion.DurationQuick,
+                                            easing = SanctuaryMotion.EaseOut
+                                        )
+                                        (slideInHorizontally(enterSlide) { w -> if (forward) w / 18 else -w / 18 } +
+                                            fadeIn(tween(190, easing = SanctuaryMotion.EaseOut))) togetherWith
+                                            (slideOutHorizontally(exitSlide) { w -> if (forward) -w / 18 else w / 18 } +
+                                                fadeOut(tween(130, easing = SanctuaryMotion.EaseOut)))
                                     },
                                     label = "destination_transition"
                                 ) { currentDest ->
@@ -607,19 +619,20 @@ private fun AnimatedSanctuaryNavBar(
                     .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
                 val tabWidth = maxWidth / tabs.size
-                val indicatorOffset by animateDpAsState(
-                    targetValue = tabWidth * selectedIndex,
+                val tabWidthPx = with(LocalDensity.current) { tabWidth.toPx() }
+                val indicatorOffsetPx by animateFloatAsState(
+                    targetValue = tabWidthPx * selectedIndex,
                     animationSpec = spring(
                         dampingRatio = Spring.DampingRatioLowBouncy,
-                        stiffness = Spring.StiffnessMediumLow
+                        stiffness = Spring.StiffnessMedium
                     ),
                     label = "nav_sliding_pill"
                 )
 
-                // Gliding pill highlight behind active tab icon
+                // Gliding pill highlight behind active tab icon (GPU translationX — skips relayout)
                 Box(
                     modifier = Modifier
-                        .offset(x = indicatorOffset)
+                        .graphicsLayer { translationX = indicatorOffsetPx }
                         .width(tabWidth)
                         .fillMaxHeight()
                         .padding(horizontal = 6.dp, vertical = 4.dp),
@@ -641,9 +654,9 @@ private fun AnimatedSanctuaryNavBar(
                     tabs.forEachIndexed { index, tab ->
                         val isSelected = selectedIndex == index
                         val iconScale by animateFloatAsState(
-                            targetValue = if (isSelected) 1.12f else 0.96f,
+                            targetValue = if (isSelected) 1.06f else 0.96f,
                             animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                dampingRatio = Spring.DampingRatioLowBouncy,
                                 stiffness = Spring.StiffnessMedium
                             ),
                             label = "nav_icon_scale_$index"
@@ -654,7 +667,7 @@ private fun AnimatedSanctuaryNavBar(
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                            animationSpec = tween(220),
+                            animationSpec = tween(160, easing = SanctuaryMotion.EaseOut),
                             label = "nav_tint_$index"
                         )
                         val labelColor by animateColorAsState(
@@ -663,7 +676,7 @@ private fun AnimatedSanctuaryNavBar(
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                            animationSpec = tween(220),
+                            animationSpec = tween(160, easing = SanctuaryMotion.EaseOut),
                             label = "nav_label_$index"
                         )
 

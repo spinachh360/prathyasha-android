@@ -3,6 +3,7 @@ package com.prathyasha.prayer.ui
 import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -34,7 +35,25 @@ import com.prathyasha.prayer.data.AppLanguage
 import java.util.Locale
 
 /**
+ * Shared motion tokens tuned for calm, immediately responsive tactile feedback.
+ * Curves derived from strong custom cubic-bezier standards (fast start, graceful settle).
+ */
+object SanctuaryMotion {
+    /** Strong ease-out for entering, exiting, and state-change UI interactions. */
+    val EaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
+
+    /** Strong ease-in-out for continuous on-screen repositioning. */
+    val EaseInOut = CubicBezierEasing(0.77f, 0f, 0.175f, 1f)
+
+    const val DurationQuick = 150
+    const val DurationStandard = 220
+    const val DurationEnter = 240
+    const val DurationExit = 170
+}
+
+/**
  * Adds a gentle tactile spring press scale + ripple feedback for smooth, calm touch feel.
+ * Uses asymmetric timing: crisp, non-bouncy press down and calm release back to 1f.
  */
 fun Modifier.smoothClickable(
     pressedScale: Float = 0.965f,
@@ -44,10 +63,14 @@ fun Modifier.smoothClickable(
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed) pressedScale else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = if (isPressed) {
+            tween(durationMillis = 110, easing = SanctuaryMotion.EaseOut)
+        } else {
+            spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMedium
+            )
+        },
         label = "smooth_press_scale"
     )
     this
@@ -108,12 +131,12 @@ private fun LanguageChip(
 ) {
     val bgColor by animateColorAsState(
         targetValue = if (selected) activeColor else Color.Transparent,
-        animationSpec = tween(durationMillis = 200),
+        animationSpec = tween(durationMillis = 180, easing = SanctuaryMotion.EaseOut),
         label = "lang_chip_bg"
     )
     val contentColor by animateColorAsState(
         targetValue = if (selected) activeContentColor else inactiveContentColor,
-        animationSpec = tween(durationMillis = 200),
+        animationSpec = tween(durationMillis = 180, easing = SanctuaryMotion.EaseOut),
         label = "lang_chip_fg"
     )
 

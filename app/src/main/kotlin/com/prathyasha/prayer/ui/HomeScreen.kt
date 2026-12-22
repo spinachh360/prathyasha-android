@@ -1,6 +1,13 @@
 package com.prathyasha.prayer.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -234,7 +241,19 @@ fun HomeScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-                AnimatedContent(targetState = verse, label = "daily_verse") { currentVerse ->
+                AnimatedContent(
+                    targetState = verse,
+                    transitionSpec = {
+                        (slideInVertically(
+                            animationSpec = tween(SanctuaryMotion.DurationStandard, easing = SanctuaryMotion.EaseOut)
+                        ) { it / 10 } + fadeIn(tween(200, easing = SanctuaryMotion.EaseOut))) togetherWith
+                            (slideOutVertically(
+                                animationSpec = tween(SanctuaryMotion.DurationQuick, easing = SanctuaryMotion.EaseOut)
+                            ) { -it / 10 } + fadeOut(tween(130, easing = SanctuaryMotion.EaseOut))) using
+                            SizeTransform(clip = false)
+                    },
+                    label = "daily_verse"
+                ) { currentVerse ->
                     Column(modifier = Modifier.padding(20.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

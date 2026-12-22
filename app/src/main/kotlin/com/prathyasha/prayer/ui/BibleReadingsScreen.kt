@@ -2,12 +2,14 @@ package com.prathyasha.prayer.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -347,7 +349,10 @@ fun BibleReadingsScreen(
         ) { index, reading ->
             AnimatedContent(
                 targetState = reading,
-                transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) },
+                transitionSpec = {
+                    fadeIn(tween(200, easing = SanctuaryMotion.EaseOut)) togetherWith
+                        fadeOut(tween(130, easing = SanctuaryMotion.EaseOut))
+                },
                 label = "reading_card_$index"
             ) { itemReading ->
                 ReadingCard(
@@ -652,17 +657,46 @@ private fun ReadingCard(
                         )
                     }
                 }
+                val chevronRotation by animateFloatAsState(
+                    targetValue = if (expanded) 180f else 0f,
+                    animationSpec = tween(
+                        durationMillis = 200,
+                        easing = SanctuaryMotion.EaseOut
+                    ),
+                    label = "reading_chevron_rotation"
+                )
                 Icon(
-                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
                 )
             }
 
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
+                enter = expandVertically(
+                    animationSpec = tween(
+                        durationMillis = SanctuaryMotion.DurationEnter,
+                        easing = SanctuaryMotion.EaseOut
+                    )
+                ) + fadeIn(
+                    animationSpec = tween(
+                        durationMillis = 200,
+                        easing = SanctuaryMotion.EaseOut
+                    )
+                ),
+                exit = shrinkVertically(
+                    animationSpec = tween(
+                        durationMillis = SanctuaryMotion.DurationExit,
+                        easing = SanctuaryMotion.EaseOut
+                    )
+                ) + fadeOut(
+                    animationSpec = tween(
+                        durationMillis = 120,
+                        easing = SanctuaryMotion.EaseOut
+                    )
+                )
             ) {
                 Column(modifier = Modifier.padding(top = 14.dp)) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
