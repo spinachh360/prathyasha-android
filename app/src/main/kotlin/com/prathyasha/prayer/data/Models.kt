@@ -37,6 +37,56 @@ enum class PrayerCategory(val title: LocalizedText) {
     SAINTS(LocalizedText("വിശുദ്ധരോട്", "Saints & Mercy"))
 }
 
+enum class LiturgicalRite(
+    val key: String,
+    val title: LocalizedText,
+    val subtitle: LocalizedText
+) {
+    SYRO_MALABAR(
+        key = "syro_malabar",
+        title = LocalizedText("സീറോ മലബാർ", "Syro-Malabar Rite"),
+        subtitle = LocalizedText("Syro-Malabar Rite", "East Syriac Kerala Tradition")
+    ),
+    LATIN(
+        key = "latin",
+        title = LocalizedText("ലത്തീൻ", "Latin Rite"),
+        subtitle = LocalizedText("Latin Rite", "Roman Catholic Tradition")
+    );
+
+    companion object {
+        fun fromKey(key: String?): LiturgicalRite =
+            entries.firstOrNull { it.key == key } ?: SYRO_MALABAR
+    }
+}
+
+enum class ReadingType(val label: LocalizedText) {
+    FIRST_READING(LocalizedText("ഒന്നാം വായന", "First Reading")),
+    PSALM(LocalizedText("പ്രതിവചന സങ്കീർത്തനം", "Responsorial Psalm")),
+    SECOND_READING(LocalizedText("രണ്ടാം വായന", "Second Reading")),
+    GOSPEL(LocalizedText("വിശുദ്ധ സുവിശേഷം", "Holy Gospel"))
+}
+
+data class ReadingEntry(
+    val type: ReadingType,
+    val reference: LocalizedText,
+    val summary: LocalizedText,
+    val reflection: LocalizedText,
+    val prayer: LocalizedText
+)
+
+data class BibleReadingDay(
+    val dayOffset: Int, // -1 Yesterday, 0 Today, +1 Tomorrow
+    val liturgicalSeason: LocalizedText,
+    val readings: List<ReadingEntry>
+)
+
+data class PrayerNote(
+    val id: String,
+    val text: String,
+    val createdAtMillis: Long,
+    val answered: Boolean = false
+)
+
 data class Prayer(
     val id: String,
     val category: PrayerCategory,

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.Button
@@ -121,6 +122,7 @@ private fun buildRosarySteps(): List<RosaryStepItem> {
 fun RosaryScreen(
     language: AppLanguage,
     onToggleLanguage: () -> Unit,
+    onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Guided Rosary, 1 = Quick Counter
@@ -155,21 +157,29 @@ fun RosaryScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+                .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(
-                    text = if (language == AppLanguage.ML) "ജപമാല" else "Holy Rosary",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = mysterySet.title.get(language),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.IconButton(onClick = onOpenDrawer) {
+                    Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
+                        contentDescription = "Menu"
+                    )
+                }
+                Column {
+                    Text(
+                        text = if (language == AppLanguage.ML) "ജപമാല" else "Holy Rosary",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = mysterySet.title.get(language),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
             }
             LanguageTogglePill(
                 language = language,

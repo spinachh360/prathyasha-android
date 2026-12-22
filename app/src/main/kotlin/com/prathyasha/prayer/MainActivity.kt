@@ -18,6 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,54 +37,87 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Church
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
+import com.prathyasha.prayer.data.PrayerCategory
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.ThemeMode
 import com.prathyasha.prayer.notifications.ReminderReceiver
 import com.prathyasha.prayer.notifications.ReminderScheduler
+import com.prathyasha.prayer.ui.BibleReadingsScreen
 import com.prathyasha.prayer.ui.HomeScreen
 import com.prathyasha.prayer.ui.PrayerDetailScreen
+import com.prathyasha.prayer.ui.PrayerNotesScreen
 import com.prathyasha.prayer.ui.PrayersScreen
 import com.prathyasha.prayer.ui.RosaryScreen
 import com.prathyasha.prayer.ui.SettingsScreen
 import com.prathyasha.prayer.ui.SplashScreen
 import com.prathyasha.prayer.ui.theme.PrathyashaTheme
+import kotlinx.coroutines.launch
 
 private data class NavTab(
     val mlLabel: String,
     val enLabel: String,
     val icon: ImageVector
 )
+
+private enum class AppDestination {
+    HOME,
+    BIBLE,
+    PRAYERS,
+    ROSARY,
+    SETTINGS,
+    NOTES
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -104,15 +138,30 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun PrathyashaApp(prefs: AppPreferences) {
     var language by remember { mutableStateOf(prefs.getLanguage()) }
+    var selectedRite by remember { mutableStateOf(prefs.getLiturgicalRite()) }
     var themeMode by remember { mutableStateOf(prefs.getThemeMode()) }
     var fontScale by remember { mutableFloatStateOf(prefs.getFontScale()) }
     var bookmarks by remember { mutableStateOf(prefs.getBookmarks()) }
-    var selectedTab by remember { mutableIntStateOf(0) }
+
+    var destination by remember { mutableStateOf(AppDestination.HOME) }
+    var prayerInitialCategory by remember { mutableStateOf<PrayerCategory?>(null) }
+    var prayerInitialSavedOnly by remember { mutableStateOf(false) }
     var activePrayerId by remember { mutableStateOf<String?>(null) }
 
-    // Splash state: picks a random Bible quote every time the app opens
+    // Splash state: constant Holy Family image with random Bible quote on every launch
     var showSplash by remember { mutableStateOf(true) }
     val splashVerse = remember { PrathyashaContent.dailyVerses.random() }
+
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    val openDrawer: () -> Unit = { scope.launch { drawerState.open() } }
+    val closeDrawerAndRun: (() -> Unit) -> Unit = { action ->
+        scope.launch {
+            drawerState.close()
+            action()
+        }
+    }
 
     val darkTheme = when (themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -129,10 +178,20 @@ private fun PrathyashaApp(prefs: AppPreferences) {
     val tabs = remember {
         listOf(
             NavTab("ഹോം", "Home", Icons.Rounded.Home),
-            NavTab("പ്രാർത്ഥനകൾ", "Prayers", Icons.AutoMirrored.Rounded.MenuBook),
+            NavTab("വായന", "Bible", Icons.Rounded.AutoStories),
+            NavTab("പ്രാർത്ഥന", "Prayers", Icons.AutoMirrored.Rounded.MenuBook),
             NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa),
             NavTab("ക്രമീകരണം", "Settings", Icons.Rounded.Settings)
         )
+    }
+
+    val selectedBottomIndex = when (destination) {
+        AppDestination.HOME -> 0
+        AppDestination.BIBLE -> 1
+        AppDestination.PRAYERS -> 2
+        AppDestination.ROSARY -> 3
+        AppDestination.SETTINGS -> 4
+        AppDestination.NOTES -> 2
     }
 
     PrathyashaTheme(darkTheme = darkTheme) {
@@ -151,111 +210,202 @@ private fun PrathyashaApp(prefs: AppPreferences) {
                     onDismiss = { showSplash = false }
                 )
             } else {
-                AnimatedContent(
-                    targetState = activePrayerId,
-                    transitionSpec = {
-                        if (targetState != null) {
-                            (slideInHorizontally(
-                                initialOffsetX = { it / 5 },
-                                animationSpec = tween(280, easing = FastOutSlowInEasing)
-                            ) + fadeIn(tween(240))) togetherWith
-                                fadeOut(tween(180))
-                        } else {
-                            fadeIn(tween(220)) togetherWith
-                                (slideOutHorizontally(
-                                    targetOffsetX = { it / 5 },
-                                    animationSpec = tween(240, easing = FastOutSlowInEasing)
-                                ) + fadeOut(tween(180)))
-                        }
-                    },
-                    label = "prayer_detail_transition"
-                ) { currentPrayerId ->
-                    val openedPrayer = currentPrayerId?.let { PrathyashaContent.getPrayerById(it) }
-
-                    if (openedPrayer != null) {
-                        BackHandler { activePrayerId = null }
-                        PrayerDetailScreen(
-                            prayer = openedPrayer,
+                ModalNavigationDrawer(
+                    drawerState = drawerState,
+                    gesturesEnabled = activePrayerId == null,
+                    drawerContent = {
+                        PrathyashaDrawerSheet(
                             language = language,
-                            fontScale = fontScale,
-                            isBookmarked = openedPrayer.id in bookmarks,
-                            onBack = { activePrayerId = null },
-                            onToggleLanguage = toggleLanguage,
-                            onToggleBookmark = { bookmarks = prefs.toggleBookmark(openedPrayer.id) },
-                            onAdjustFontScale = { scale ->
-                                fontScale = scale
-                                prefs.setFontScale(scale)
+                            currentDestination = destination,
+                            selectedRiteTitle = selectedRite.title.get(language),
+                            onSelectHome = {
+                                closeDrawerAndRun { destination = AppDestination.HOME }
+                            },
+                            onSelectBible = {
+                                closeDrawerAndRun { destination = AppDestination.BIBLE }
+                            },
+                            onSelectRosary = {
+                                closeDrawerAndRun { destination = AppDestination.ROSARY }
+                            },
+                            onSelectPrayers = {
+                                closeDrawerAndRun {
+                                    prayerInitialCategory = null
+                                    prayerInitialSavedOnly = false
+                                    destination = AppDestination.PRAYERS
+                                }
+                            },
+                            onSelectNovenas = {
+                                closeDrawerAndRun {
+                                    prayerInitialCategory = PrayerCategory.DEVOTIONS
+                                    prayerInitialSavedOnly = false
+                                    destination = AppDestination.PRAYERS
+                                }
+                            },
+                            onSelectWayOfCross = {
+                                closeDrawerAndRun { activePrayerId = "way_of_the_cross" }
+                            },
+                            onSelectNotes = {
+                                closeDrawerAndRun { destination = AppDestination.NOTES }
+                            },
+                            onSelectSaved = {
+                                closeDrawerAndRun {
+                                    prayerInitialCategory = null
+                                    prayerInitialSavedOnly = true
+                                    destination = AppDestination.PRAYERS
+                                }
+                            },
+                            onSelectSettings = {
+                                closeDrawerAndRun { destination = AppDestination.SETTINGS }
                             }
                         )
-                    } else {
-                        Scaffold(
-                            containerColor = MaterialTheme.colorScheme.background,
-                            bottomBar = {
-                                AnimatedSanctuaryNavBar(
-                                    tabs = tabs,
-                                    selectedIndex = selectedTab,
-                                    language = language,
-                                    onSelect = { selectedTab = it }
-                                )
+                    }
+                ) {
+                    AnimatedContent(
+                        targetState = activePrayerId,
+                        transitionSpec = {
+                            if (targetState != null) {
+                                (slideInHorizontally(
+                                    initialOffsetX = { it / 5 },
+                                    animationSpec = tween(280, easing = FastOutSlowInEasing)
+                                ) + fadeIn(tween(240))) togetherWith
+                                    fadeOut(tween(180))
+                            } else {
+                                fadeIn(tween(220)) togetherWith
+                                    (slideOutHorizontally(
+                                        targetOffsetX = { it / 5 },
+                                        animationSpec = tween(240, easing = FastOutSlowInEasing)
+                                    ) + fadeOut(tween(180)))
                             }
-                        ) { innerPadding ->
-                            AnimatedContent(
-                                targetState = selectedTab,
-                                transitionSpec = {
-                                    val forward = targetState > initialState
-                                    val slideSpec = tween<androidx.compose.ui.unit.IntOffset>(
-                                        durationMillis = 280,
-                                        easing = FastOutSlowInEasing
-                                    )
-                                    (slideInHorizontally(slideSpec) { w -> if (forward) w / 12 else -w / 12 } +
-                                        fadeIn(tween(240))) togetherWith
-                                        (slideOutHorizontally(slideSpec) { w -> if (forward) -w / 12 else w / 12 } +
-                                            fadeOut(tween(180)))
-                                },
-                                label = "tab_transition"
-                            ) { tabIndex ->
-                                when (tabIndex) {
-                                    0 -> HomeScreen(
+                        },
+                        label = "prayer_detail_transition"
+                    ) { currentPrayerId ->
+                        val openedPrayer = currentPrayerId?.let { PrathyashaContent.getPrayerById(it) }
+
+                        if (openedPrayer != null) {
+                            BackHandler { activePrayerId = null }
+                            PrayerDetailScreen(
+                                prayer = openedPrayer,
+                                language = language,
+                                fontScale = fontScale,
+                                isBookmarked = openedPrayer.id in bookmarks,
+                                onBack = { activePrayerId = null },
+                                onToggleLanguage = toggleLanguage,
+                                onToggleBookmark = { bookmarks = prefs.toggleBookmark(openedPrayer.id) },
+                                onAdjustFontScale = { scale ->
+                                    fontScale = scale
+                                    prefs.setFontScale(scale)
+                                }
+                            )
+                        } else {
+                            Scaffold(
+                                containerColor = MaterialTheme.colorScheme.background,
+                                bottomBar = {
+                                    AnimatedSanctuaryNavBar(
+                                        tabs = tabs,
+                                        selectedIndex = selectedBottomIndex,
                                         language = language,
-                                        bookmarks = bookmarks,
-                                        onToggleLanguage = toggleLanguage,
-                                        onOpenPrayer = { activePrayerId = it },
-                                        onNavigateToPrayers = { selectedTab = 1 },
-                                        onNavigateToRosary = { selectedTab = 2 },
-                                        contentPadding = innerPadding
+                                        onSelect = { index ->
+                                            when (index) {
+                                                0 -> destination = AppDestination.HOME
+                                                1 -> destination = AppDestination.BIBLE
+                                                2 -> {
+                                                    prayerInitialCategory = null
+                                                    prayerInitialSavedOnly = false
+                                                    destination = AppDestination.PRAYERS
+                                                }
+                                                3 -> destination = AppDestination.ROSARY
+                                                4 -> destination = AppDestination.SETTINGS
+                                            }
+                                        }
                                     )
-                                    1 -> PrayersScreen(
-                                        language = language,
-                                        bookmarks = bookmarks,
-                                        onToggleLanguage = toggleLanguage,
-                                        onToggleBookmark = { bookmarks = prefs.toggleBookmark(it) },
-                                        onOpenPrayer = { activePrayerId = it },
-                                        contentPadding = innerPadding
-                                    )
-                                    2 -> RosaryScreen(
-                                        language = language,
-                                        onToggleLanguage = toggleLanguage,
-                                        contentPadding = innerPadding
-                                    )
-                                    3 -> SettingsScreen(
-                                        language = language,
-                                        themeMode = themeMode,
-                                        fontScale = fontScale,
-                                        prefs = prefs,
-                                        onSelectLanguage = { next ->
-                                            language = next
-                                            prefs.setLanguage(next)
-                                        },
-                                        onSelectThemeMode = { next ->
-                                            themeMode = next
-                                            prefs.setThemeMode(next)
-                                        },
-                                        onChangeFontScale = { scale ->
-                                            fontScale = scale
-                                            prefs.setFontScale(scale)
-                                        },
-                                        contentPadding = innerPadding
-                                    )
+                                }
+                            ) { innerPadding ->
+                                AnimatedContent(
+                                    targetState = destination,
+                                    transitionSpec = {
+                                        val forward = targetState.ordinal >= initialState.ordinal
+                                        val slideSpec = tween<androidx.compose.ui.unit.IntOffset>(
+                                            durationMillis = 280,
+                                            easing = FastOutSlowInEasing
+                                        )
+                                        (slideInHorizontally(slideSpec) { w -> if (forward) w / 14 else -w / 14 } +
+                                            fadeIn(tween(240))) togetherWith
+                                            (slideOutHorizontally(slideSpec) { w -> if (forward) -w / 14 else w / 14 } +
+                                                fadeOut(tween(180)))
+                                    },
+                                    label = "destination_transition"
+                                ) { currentDest ->
+                                    when (currentDest) {
+                                        AppDestination.HOME -> HomeScreen(
+                                            language = language,
+                                            bookmarks = bookmarks,
+                                            onToggleLanguage = toggleLanguage,
+                                            onOpenPrayer = { activePrayerId = it },
+                                            onNavigateToPrayers = {
+                                                prayerInitialCategory = null
+                                                prayerInitialSavedOnly = false
+                                                destination = AppDestination.PRAYERS
+                                            },
+                                            onNavigateToBible = { destination = AppDestination.BIBLE },
+                                            onNavigateToRosary = { destination = AppDestination.ROSARY },
+                                            onOpenDrawer = openDrawer,
+                                            contentPadding = innerPadding
+                                        )
+                                        AppDestination.BIBLE -> BibleReadingsScreen(
+                                            language = language,
+                                            selectedRite = selectedRite,
+                                            onSelectRite = { rite ->
+                                                selectedRite = rite
+                                                prefs.setLiturgicalRite(rite)
+                                            },
+                                            onToggleLanguage = toggleLanguage,
+                                            onOpenDrawer = openDrawer,
+                                            contentPadding = innerPadding
+                                        )
+                                        AppDestination.PRAYERS -> PrayersScreen(
+                                            language = language,
+                                            bookmarks = bookmarks,
+                                            initialCategory = prayerInitialCategory,
+                                            initialSavedOnly = prayerInitialSavedOnly,
+                                            onToggleLanguage = toggleLanguage,
+                                            onToggleBookmark = { bookmarks = prefs.toggleBookmark(it) },
+                                            onOpenPrayer = { activePrayerId = it },
+                                            onOpenDrawer = openDrawer,
+                                            contentPadding = innerPadding
+                                        )
+                                        AppDestination.ROSARY -> RosaryScreen(
+                                            language = language,
+                                            onToggleLanguage = toggleLanguage,
+                                            onOpenDrawer = openDrawer,
+                                            contentPadding = innerPadding
+                                        )
+                                        AppDestination.NOTES -> PrayerNotesScreen(
+                                            language = language,
+                                            prefs = prefs,
+                                            onOpenDrawer = openDrawer,
+                                            contentPadding = innerPadding
+                                        )
+                                        AppDestination.SETTINGS -> SettingsScreen(
+                                            language = language,
+                                            themeMode = themeMode,
+                                            fontScale = fontScale,
+                                            prefs = prefs,
+                                            onSelectLanguage = { next ->
+                                                language = next
+                                                prefs.setLanguage(next)
+                                            },
+                                            onSelectThemeMode = { next ->
+                                                themeMode = next
+                                                prefs.setThemeMode(next)
+                                            },
+                                            onChangeFontScale = { scale ->
+                                                fontScale = scale
+                                                prefs.setFontScale(scale)
+                                            },
+                                            onOpenDrawer = openDrawer,
+                                            contentPadding = innerPadding
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -264,6 +414,172 @@ private fun PrathyashaApp(prefs: AppPreferences) {
             }
         }
     }
+}
+
+@Composable
+private fun PrathyashaDrawerSheet(
+    language: AppLanguage,
+    currentDestination: AppDestination,
+    selectedRiteTitle: String,
+    onSelectHome: () -> Unit,
+    onSelectBible: () -> Unit,
+    onSelectRosary: () -> Unit,
+    onSelectPrayers: () -> Unit,
+    onSelectNovenas: () -> Unit,
+    onSelectWayOfCross: () -> Unit,
+    onSelectNotes: () -> Unit,
+    onSelectSaved: () -> Unit,
+    onSelectSettings: () -> Unit
+) {
+    ModalDrawerSheet(
+        drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.width(304.dp)
+    ) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            // Drawer Banner Header
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color(0xFF1B4332), Color(0xFF2D6A4F))
+                        )
+                    )
+                    .padding(horizontal = 20.dp, vertical = 28.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.thumb_holy_family),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(CircleShape)
+                    )
+                    Column {
+                        Text(
+                            text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = Color(0xFFFAF6EE),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "നിത്യപ്രത്യാശയുടെ കൂട്ടാളി"
+                            } else {
+                                "Ad-free Catholic companion"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFFD6EADF)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ഇന്നത്തെ വെളിച്ചം (ഹോം)" else "Today's Light (Home)",
+                icon = Icons.Rounded.AutoAwesome,
+                selected = currentDestination == AppDestination.HOME,
+                onClick = onSelectHome
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ബൈബിൾ വായന ($selectedRiteTitle)" else "Bible Readings ($selectedRiteTitle)",
+                icon = Icons.Rounded.AutoStories,
+                selected = currentDestination == AppDestination.BIBLE,
+                onClick = onSelectBible
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ജപമാലകൾ" else "Holy Rosary",
+                icon = Icons.Rounded.Spa,
+                selected = currentDestination == AppDestination.ROSARY,
+                onClick = onSelectRosary
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "എല്ലാ പ്രാർത്ഥനകളും" else "All Prayers",
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                selected = currentDestination == AppDestination.PRAYERS,
+                onClick = onSelectPrayers
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "നൊവേനകളും ഭക്തികൃത്യങ്ങളും" else "Novenas & Devotions",
+                icon = Icons.Rounded.Church,
+                selected = false,
+                onClick = onSelectNovenas
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "കുരിശിന്റെ വഴി (14 സ്ഥലങ്ങൾ)" else "Way of the Cross",
+                icon = Icons.Rounded.Favorite,
+                selected = false,
+                onClick = onSelectWayOfCross
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "പ്രാർത്ഥനാ കുറിപ്പ്" else "Prayer Intentions",
+                icon = Icons.Rounded.EditNote,
+                selected = currentDestination == AppDestination.NOTES,
+                onClick = onSelectNotes
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "പ്രിയപ്പെട്ടത്" else "Saved Prayers",
+                icon = Icons.Rounded.Bookmark,
+                selected = false,
+                onClick = onSelectSaved
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ക്രമീകരണങ്ങൾ" else "Settings",
+                icon = Icons.Rounded.Settings,
+                selected = currentDestination == AppDestination.SETTINGS,
+                onClick = onSelectSettings
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun DrawerRowItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    NavigationDrawerItem(
+        label = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        selected = selected,
+        onClick = onClick,
+        icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp)) },
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+        colors = NavigationDrawerItemDefaults.colors(
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            selectedTextColor = MaterialTheme.colorScheme.primary
+        )
+    )
 }
 
 @Composable
@@ -288,7 +604,7 @@ private fun AnimatedSanctuaryNavBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(68.dp)
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
                 val tabWidth = maxWidth / tabs.size
                 val indicatorOffset by animateDpAsState(
@@ -300,25 +616,24 @@ private fun AnimatedSanctuaryNavBar(
                     label = "nav_sliding_pill"
                 )
 
-                // Gliding pill highlight behind the active tab icon
+                // Gliding pill highlight behind active tab icon
                 Box(
                     modifier = Modifier
                         .offset(x = indicatorOffset)
                         .width(tabWidth)
                         .fillMaxHeight()
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(56.dp)
-                            .height(30.dp)
+                            .width(50.dp)
+                            .height(29.dp)
                             .clip(RoundedCornerShape(15.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer)
                     )
                 }
 
-                // Tab items
                 Row(
                     modifier = Modifier.fillMaxWidth().fillMaxHeight(),
                     verticalAlignment = Alignment.CenterVertically
@@ -369,7 +684,7 @@ private fun AnimatedSanctuaryNavBar(
                             verticalArrangement = Arrangement.Center
                         ) {
                             Box(
-                                modifier = Modifier.height(30.dp),
+                                modifier = Modifier.height(29.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -377,7 +692,7 @@ private fun AnimatedSanctuaryNavBar(
                                     contentDescription = tab.enLabel,
                                     tint = tint,
                                     modifier = Modifier
-                                        .size(22.dp)
+                                        .size(21.dp)
                                         .graphicsLayer {
                                             scaleX = iconScale
                                             scaleY = iconScale

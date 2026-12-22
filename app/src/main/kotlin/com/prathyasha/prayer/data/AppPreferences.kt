@@ -2,6 +2,8 @@ package com.prathyasha.prayer.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONObject
 
 class AppPreferences(context: Context) {
     private val prefs: SharedPreferences =
@@ -14,6 +16,14 @@ class AppPreferences(context: Context) {
 
     fun setLanguage(language: AppLanguage) {
         prefs.edit().putString(KEY_LANGUAGE, language.code).apply()
+    }
+
+    fun getLiturgicalRite(): LiturgicalRite {
+        return LiturgicalRite.fromKey(prefs.getString(KEY_RITE, LiturgicalRite.SYRO_MALABAR.key))
+    }
+
+    fun setLiturgicalRite(rite: LiturgicalRite) {
+        prefs.edit().putString(KEY_RITE, rite.key).apply()
     }
 
     fun getThemeMode(): ThemeMode {
@@ -45,6 +55,43 @@ class AppPreferences(context: Context) {
         return updated.toSet()
     }
 
+    fun getPrayerNotes(): List<PrayerNote> {
+        val raw = prefs.getString(KEY_PRAYER_NOTES, "[]") ?: "[]"
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    add(
+                        PrayerNote(
+                            id = obj.getString("id"),
+                            text = obj.getString("text"),
+                            createdAtMillis = obj.getLong("createdAt"),
+                            answered = obj.optBoolean("answered", false)
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun savePrayerNotes(notes: List<PrayerNote>) {
+        val arr = JSONArray()
+        notes.forEach { note ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", note.id)
+                    put("text", note.text)
+                    put("createdAt", note.createdAtMillis)
+                    put("answered", note.answered)
+                }
+            )
+        }
+        prefs.edit().putString(KEY_PRAYER_NOTES, arr.toString()).apply()
+    }
+
     fun isReminderEnabled(slotId: Int, defaultEnabled: Boolean): Boolean {
         return prefs.getBoolean("reminder_enabled_$slotId", defaultEnabled)
     }
@@ -68,8 +115,10 @@ class AppPreferences(context: Context) {
 
     companion object {
         private const val KEY_LANGUAGE = "language"
+        private const val KEY_RITE = "liturgical_rite"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_BOOKMARKS = "bookmarks"
+        private const val KEY_PRAYER_NOTES = "prayer_notes"
     }
 }

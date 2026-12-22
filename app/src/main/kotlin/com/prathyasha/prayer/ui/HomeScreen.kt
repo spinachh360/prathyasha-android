@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Church
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
@@ -69,7 +70,9 @@ fun HomeScreen(
     onToggleLanguage: () -> Unit,
     onOpenPrayer: (String) -> Unit,
     onNavigateToPrayers: () -> Unit,
+    onNavigateToBible: () -> Unit,
     onNavigateToRosary: () -> Unit,
+    onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
@@ -114,7 +117,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
                     .background(heroGradient)
-                    .padding(horizontal = 20.dp, vertical = 24.dp)
+                    .padding(horizontal = 16.dp, vertical = 22.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -123,21 +126,33 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
-                                style = MaterialTheme.typography.displaySmall,
-                                color = Color(0xFFFAF6EE)
-                            )
-                            Text(
-                                text = if (language == AppLanguage.ML) {
-                                    "$greeting • ദൈവാനുഗ്രഹമുണ്ടാകട്ടെ"
-                                } else {
-                                    "$greeting • Peace be with you"
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFFD6EADF)
-                            )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            IconButton(onClick = onOpenDrawer) {
+                                Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
+                                    contentDescription = "Menu",
+                                    tint = Color(0xFFFAF6EE)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
+                                    style = MaterialTheme.typography.displaySmall,
+                                    color = Color(0xFFFAF6EE)
+                                )
+                                Text(
+                                    text = if (language == AppLanguage.ML) {
+                                        "$greeting • ദൈവാനുഗ്രഹമുണ്ടാകട്ടെ"
+                                    } else {
+                                        "$greeting • Peace be with you"
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color(0xFFD6EADF)
+                                )
+                            }
                         }
                         LanguageTogglePill(
                             language = language,
@@ -321,6 +336,63 @@ fun HomeScreen(
                             )
                         }
                     }
+                }
+            }
+        }
+
+        // Bible Vayana (Daily Readings) shortcut card
+        item {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .smoothClickable { onNavigateToBible() },
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.25f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        androidx.compose.foundation.Image(
+                            painter = androidx.compose.ui.res.painterResource(id = com.prathyasha.prayer.R.drawable.thumb_bible_light),
+                            contentDescription = null,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                        )
+                        Column {
+                            Text(
+                                text = if (language == AppLanguage.ML) "ബൈബിൾ വായന" else "Daily Bible Readings",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Text(
+                                text = if (language == AppLanguage.ML) "സീറോ മലബാർ • ലത്തീൻ റീത്ത് തിരഞ്ഞെടുക്കാം" else "Syro-Malabar & Latin Rite",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
                 }
             }
         }

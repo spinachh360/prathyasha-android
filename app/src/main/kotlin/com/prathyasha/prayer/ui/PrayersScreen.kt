@@ -1,8 +1,8 @@
 package com.prathyasha.prayer.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,13 +16,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -41,26 +48,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.data.AppLanguage
-import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.Prayer
+import com.prathyasha.prayer.data.PrayerArtwork
 import com.prathyasha.prayer.data.PrayerCategory
+import com.prathyasha.prayer.data.PrathyashaContent
 
 @Composable
 fun PrayersScreen(
     language: AppLanguage,
     bookmarks: Set<String>,
+    initialCategory: PrayerCategory? = null,
+    initialSavedOnly: Boolean = false,
     onToggleLanguage: () -> Unit,
     onToggleBookmark: (String) -> Unit,
     onOpenPrayer: (String) -> Unit,
+    onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf<PrayerCategory?>(null) }
-    var onlySaved by remember { mutableStateOf(false) }
+    var selectedCategory by remember(initialCategory) { mutableStateOf(initialCategory) }
+    var onlySaved by remember(initialSavedOnly) { mutableStateOf(initialSavedOnly) }
+    var gridMode by remember { mutableStateOf(false) }
 
     val filteredPrayers = remember(searchQuery, selectedCategory, onlySaved, bookmarks) {
         PrathyashaContent.prayers.filter { prayer ->
@@ -87,30 +103,52 @@ fun PrayersScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+                .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(
-                    text = if (language == AppLanguage.ML) "പ്രാർത്ഥനകൾ" else "Prayers",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = if (language == AppLanguage.ML) "കത്തോലിക്കാ ദൈനംദിന ജപങ്ങൾ" else "Catholic bilingual collection",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onOpenDrawer) {
+                    Icon(Icons.Rounded.Menu, contentDescription = "Menu")
+                }
+                Column {
+                    Text(
+                        text = if (language == AppLanguage.ML) "പ്രാർത്ഥനകൾ" else "Prayers",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = if (language == AppLanguage.ML) {
+                            "${PrathyashaContent.prayers.size} മലയാളം & ഇംഗ്ലീഷ് ജപങ്ങൾ"
+                        } else {
+                            "${PrathyashaContent.prayers.size} visual bilingual prayers"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                IconButton(onClick = { gridMode = !gridMode }) {
+                    Icon(
+                        imageVector = if (gridMode) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
+                        contentDescription = "Toggle grid/list",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                LanguageTogglePill(
+                    language = language,
+                    onToggle = onToggleLanguage,
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    activeColor = MaterialTheme.colorScheme.primary,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            LanguageTogglePill(
-                language = language,
-                onToggle = onToggleLanguage,
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                activeColor = MaterialTheme.colorScheme.primary,
-                activeContentColor = MaterialTheme.colorScheme.onPrimary,
-                inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         // Search box
@@ -125,9 +163,7 @@ fun PrayersScreen(
                     text = if (language == AppLanguage.ML) "പ്രാർത്ഥന തിരയുക..." else "Search prayers..."
                 )
             },
-            leadingIcon = {
-                Icon(Icons.Rounded.Search, contentDescription = null)
-            },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
@@ -198,7 +234,7 @@ fun PrayersScreen(
             }
         }
 
-        // List
+        // Empty state / List / Visual Artwork Grid
         if (filteredPrayers.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -215,6 +251,29 @@ fun PrayersScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        } else if (gridMode) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 6.dp,
+                    bottom = contentPadding.calculateBottomPadding() + 24.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(filteredPrayers, key = { it.id }) { prayer ->
+                    PrayerVisualGridCard(
+                        prayer = prayer,
+                        language = language,
+                        isBookmarked = prayer.id in bookmarks,
+                        onToggleBookmark = { onToggleBookmark(prayer.id) },
+                        onClick = { onOpenPrayer(prayer.id) },
+                        modifier = Modifier.animateItem()
+                    )
+                }
             }
         } else {
             LazyColumn(
@@ -250,6 +309,10 @@ private fun PrayerListCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val thumbRes = remember(prayer.id, prayer.category) {
+        PrayerArtwork.drawableFor(prayer.id, prayer.category)
+    }
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -264,10 +327,20 @@ private fun PrayerListCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Sacred thumbnail beside every prayer
+            Image(
+                painter = painterResource(id = thumbRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(14.dp))
+            )
+
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -277,7 +350,7 @@ private fun PrayerListCard(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f))
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                            .padding(horizontal = 7.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = prayer.category.title.get(language),
@@ -291,12 +364,14 @@ private fun PrayerListCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(5.dp))
                 Text(
                     text = prayer.title.get(language),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = prayer.subtitle.get(language),
@@ -311,6 +386,85 @@ private fun PrayerListCard(
                     imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                     contentDescription = "Save prayer",
                     tint = if (isBookmarked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrayerVisualGridCard(
+    prayer: Prayer,
+    language: AppLanguage,
+    isBookmarked: Boolean,
+    onToggleBookmark: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val thumbRes = remember(prayer.id, prayer.category) {
+        PrayerArtwork.drawableFor(prayer.id, prayer.category)
+    }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(196.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .smoothClickable { onClick() },
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = thumbRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color(0x18000000),
+                            0.45f to Color(0x33000000),
+                            1.0f to Color(0xDD0D2419)
+                        )
+                    )
+            )
+            IconButton(
+                onClick = onToggleBookmark,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.28f))
+            ) {
+                Icon(
+                    imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                    contentDescription = "Save prayer",
+                    tint = if (isBookmarked) Color(0xFFE9CC87) else Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp)
+            ) {
+                Text(
+                    text = prayer.category.title.get(language),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFE9CC87)
+                )
+                Text(
+                    text = prayer.title.get(language),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
