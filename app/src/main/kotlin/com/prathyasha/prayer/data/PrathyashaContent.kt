@@ -1226,6 +1226,26 @@ object PrathyashaContent {
             durationMinutes = 3,
             tags = listOf("hope", "comfort", "darkness", "healing", "support")
         ),
+        Prayer(
+            id = "gulf_expats_prayer",
+            category = PrayerCategory.INTENTIONS,
+            title = LocalizedText("പ്രവാസികൾക്കുവേണ്ടിയുള്ള പ്രാർത്ഥന", "Prayer for Gulf Expats & Migrants"),
+            subtitle = LocalizedText("ഗൾഫിലും വിദേശത്തും ജോലി ചെയ്യുന്നവർക്കായി", "For loved ones living & working abroad"),
+            body = LocalizedText(
+                "സ്നേഹനിധിയായ സ്വർഗ്ഗസ്ഥപിതാവേ, ഉപജീവനത്തിനും കുടുംബത്തിന്റെ നന്മയ്ക്കുമായി സ്വദേശം വിട്ട് ഗൾഫ് നാടുകളിലും വിദേശ രാജ്യങ്ങളിലും ജോലി ചെയ്യുന്ന എല്ലാ പ്രവാസികളെയും അങ്ങയുടെ കരങ്ങളിൽ ഞങ്ങൾ സമർപ്പിക്കുന്നു.\n\n" +
+                    "തിരുക്കുടുംബം പ്രവാസികളായി ഈജിപ്തിലേക്ക് യാത്ര ചെയ്തപ്പോൾ അങ്ങ് അവരെ കാത്തുപരിപാലിച്ചതുപോലെ, അകലെ കഴിയുന്ന ഞങ്ങളുടെ സഹോദരങ്ങൾക്കും കാവലും തണലും ആയിരിക്കണമേ.\n\n" +
+                    "കഠിനാധ്വാനത്തിനിടയിൽ അവർക്ക് നല്ല ആരോഗ്യവും സുരക്ഷിതത്വവും നീതിയോടെയുള്ള ജോലിയും നൽകണമേ. ഏകാന്തതയിലും ഗൃഹാതുരത്വത്തിലും മനസ്സ് തളരുമ്പോൾ, അങ്ങയുടെ സമാധാനവും സാന്നിധ്യവും അവർക്ക് ആശ്വാസമാകട്ടെ.\n\n" +
+                    "ഞങ്ങൾ ജീവിക്കുന്ന ഈ നാടിനെയും അവിടുത്തെ ഭരണാധികാരികളെയും ജനങ്ങളെയും അനുഗ്രഹിക്കണമേ. നാട്ടിലുള്ള മാതാപിതാക്കളെയും ജീവിതപങ്കാളികളെയും മക്കളെയും അങ്ങയുടെ സംരക്ഷണത്തിൽ കാക്കുകയും, എല്ലാവരെയും സന്തോഷത്തോടെ വീണ്ടും ഒന്നിച്ചുകൂട്ടുകയും ചെയ്യണമേ.\n\n" +
+                    "പരിശുദ്ധ അമ്മേ, പ്രവാസികളുടെ അഭയമേ, ഞങ്ങൾക്കുവേണ്ടി പ്രാർത്ഥിക്കണമേ. വിശുദ്ധ യൗസേപ്പിതാവേ, തൊഴിലാളികളുടെ മധ്യസ്ഥാ, ഞങ്ങളെ കാത്തുകൊള്ളണമേ. ആമ്മേൻ.",
+                "Loving Heavenly Father, we place into Your gentle hands all expatriates and migrant workers living in the Gulf and across distant lands to care for their families.\n\n" +
+                    "Just as You watched over the Holy Family when Mary and Joseph journeyed as strangers into Egypt, be a steady shield and comforting refuge to every son and daughter far from home.\n\n" +
+                    "Grant them good health, safe workplaces, fair and dignified labor, and blessing upon the work of their hands. Whenever loneliness or homesickness weighs heavy, fill their hearts with Your quiet peace and remind them they are never alone.\n\n" +
+                    "Bless the host nations, leaders, and communities that welcome us each day. Watch closely over the parents, spouses, and children waiting back home, and reunite every separated family in joy and gratitude.\n\n" +
+                    "Blessed Mother, refuge of travelers, pray for us. St. Joseph, faithful guardian of workers, intercede for us. Amen."
+            ),
+            durationMinutes = 3,
+            tags = listOf("gulf", "expat", "pravasi", "migrant", "abroad", "work", "family", "bahrain", "middle east")
+        ),
 
         // NEW: HAPPY DEATH & DEPARTED
         Prayer(

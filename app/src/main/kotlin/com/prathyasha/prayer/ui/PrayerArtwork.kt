@@ -85,6 +85,7 @@ object PrayerArtwork {
         "chastity_prayer" -> R.drawable.art_chastity_prayer
         "generational_healing" -> R.drawable.art_generational_healing
         "overcoming_hopelessness" -> R.drawable.art_overcoming_hopelessness
+        "gulf_expats_prayer" -> R.drawable.art_gulf_expats
 
         // Happy Death & Departed
         "dying_today" -> R.drawable.art_dying_today

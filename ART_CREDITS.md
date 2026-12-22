@@ -71,3 +71,4 @@ All real sacred artworks used in **Prathyasha (പ്രത്യാശ)** are c
 | `happy_death` | `art_happy_death.jpg` | `Wikipedia: The Death of Socrates` | Public Domain / Wikimedia |
 | `last_sacraments` | `art_last_sacraments.jpg` | `Wikipedia: Extreme Unction (Poussin)` | Public Domain / Wikimedia |
 | `tomb_prayer` | `art_tomb_prayer.jpg` | `Wikipedia: Florentine Renaissance art` | Public Domain / Wikimedia |
+| `gulf_expats_prayer` | `art_gulf_expats.jpg` | `Wikipedia: Rest on the Flight into Egypt (Caravaggio)` | Public Domain / Wikimedia |

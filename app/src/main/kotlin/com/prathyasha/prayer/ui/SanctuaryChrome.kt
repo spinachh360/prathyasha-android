@@ -496,9 +496,9 @@ fun NotificationPromptDialog(
         title = {
             Text(
                 text = if (language == AppLanguage.ML) {
-                    "ദൈനംദിന വചനങ്ങളും ഓർമ്മപ്പെടുത്തലുകളും"
+                    "ഓരോ ദിവസവും കൂടുതൽ മനോഹരമാക്കൂ"
                 } else {
-                    "Daily Verses & Prayer Reminders"
+                    "Make Every Day More Beautiful"
                 },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
@@ -509,9 +509,9 @@ fun NotificationPromptDialog(
         text = {
             Text(
                 text = if (language == AppLanguage.ML) {
-                    "പ്രഭാതപ്രാർത്ഥന, ത്രികാലജപം, ജപമാല, നിത്യവചനം എന്നിവയ്ക്ക് ശാന്തമായ ഓർമ്മപ്പെടുത്തലുകൾ ലഭിക്കാൻ നോട്ടിഫിക്കേഷൻ അനുവദിക്കൂ. പരസ്യങ്ങളോ ശല്യങ്ങളോ ഇല്ല — എപ്പോൾ വേണമെങ്കിലും ക്രമീകരണങ്ങളിൽ മാറ്റാം."
+                    "ഒരു ശാന്തമായ നിത്യവചനത്തോടും ദൈനംദിന പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകളോടും കൂടി നിങ്ങളുടെ ദിവസം പ്രകാശപൂർണ്ണമാക്കൂ. പ്രഭാതപ്രാർത്ഥന, ത്രികാലജപം, ജപമാല എന്നിവയ്ക്കായി നോട്ടിഫിക്കേഷൻ അനുവദിക്കൂ — പരസ്യങ്ങളില്ല, എപ്പോൾ വേണമെങ്കിലും ക്രമീകരിക്കാം."
                 } else {
-                    "Enable notifications for gentle reminders of Morning Prayer, Angelus, Holy Rosary, and Daily Verses. Ad-free and customizable anytime in Settings."
+                    "Brighten each morning with a daily Bible verse and gentle prayer reminders for Morning Prayer, Angelus, and Rosary. Ad-free peace, right on your screen — customizable anytime in Settings."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -528,7 +528,7 @@ fun NotificationPromptDialog(
                 )
             ) {
                 Text(
-                    text = if (language == AppLanguage.ML) "അനുവദിക്കുക" else "Enable",
+                    text = if (language == AppLanguage.ML) "നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക" else "Allow Notifications",
                     fontWeight = FontWeight.SemiBold
                 )
             }
