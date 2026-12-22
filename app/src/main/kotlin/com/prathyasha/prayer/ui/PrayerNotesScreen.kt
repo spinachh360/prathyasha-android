@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -39,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -57,6 +59,7 @@ fun PrayerNotesScreen(
     onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
+    val context = LocalContext.current
     var notes by remember { mutableStateOf(prefs.getPrayerNotes()) }
     var draft by remember { mutableStateOf("") }
 
@@ -238,6 +241,27 @@ fun PrayerNotesScreen(
                                     text = dateStr,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            IconButton(
+                                onClick = {
+                                    val shareTitle = if (language == AppLanguage.ML) {
+                                        "പ്രാർത്ഥനാ അഭ്യർത്ഥന"
+                                    } else {
+                                        "Prayer Request"
+                                    }
+                                    val body = if (language == AppLanguage.ML) {
+                                        "പ്രിയപ്പെട്ടവരേ, താഴെ പറയുന്ന നിയോഗത്തിനായി പ്രാർത്ഥിക്കണമേ:\n\n“${note.text}”\n\nദൈവാനുഗ്രഹമുണ്ടാകട്ടെ."
+                                    } else {
+                                        "Dear friends, please keep this intention in your prayers:\n\n“${note.text}”\n\nMay God bless you."
+                                    }
+                                    shareText(context, shareTitle, body)
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Rounded.Share,
+                                    contentDescription = "Share to prayer group",
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                             IconButton(

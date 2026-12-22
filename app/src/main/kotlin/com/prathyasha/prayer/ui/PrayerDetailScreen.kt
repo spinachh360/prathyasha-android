@@ -74,6 +74,8 @@ fun PrayerDetailScreen(
     val scope = rememberCoroutineScope()
     var showBilingual by remember { mutableStateOf(false) }
 
+    KeepScreenOn()
+
     val otherLanguage = language.toggle()
 
     Scaffold(

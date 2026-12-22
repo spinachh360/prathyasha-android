@@ -151,3 +151,18 @@ fun formatTime12h(hour24: Int, minute: Int): String {
     }
     return String.format(Locale.US, "%d:%02d %s", hour12, minute, amPm)
 }
+
+/**
+ * Keeps the screen gently awake while the user is reading a prayer or praying the Rosary.
+ */
+@Composable
+fun KeepScreenOn() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(view) {
+        val previous = view.keepScreenOn
+        view.keepScreenOn = true
+        onDispose {
+            view.keepScreenOn = previous
+        }
+    }
+}

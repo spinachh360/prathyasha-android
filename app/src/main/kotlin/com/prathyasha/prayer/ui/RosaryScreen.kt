@@ -128,6 +128,8 @@ fun RosaryScreen(
     var selectedTab by remember { mutableIntStateOf(0) } // 0 = Guided Rosary, 1 = Quick Counter
     val steps = remember { buildRosarySteps() }
     var currentStepIndex by remember { mutableIntStateOf(0) }
+
+    KeepScreenOn()
     var mysterySet by remember { mutableStateOf(PrathyashaContent.getTodayMysterySet()) }
     var quickCount by remember { mutableIntStateOf(0) }
     var quickTarget by remember { mutableIntStateOf(10) }
