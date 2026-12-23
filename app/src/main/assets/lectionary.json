@@ -28,10 +28,32 @@
       ]
     },
     {
+      "date": "2026-12-01",
+      "rite": "syro_malabar",
+      "seasonMl": "മംഗളവാർത്തക്കാലം (First Tuesday of Annunciation)",
+      "seasonEn": "First Tuesday of Annunciation",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 13,
+          "verseFrom": 8,
+          "verseTo": 14
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 1,
+          "verseFrom": 18,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
       "date": "2026-12-02",
       "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
+      "seasonMl": "Bl. Mary Angela Astorch [Cap]",
+      "seasonEn": "Bl. Mary Angela Astorch [Cap]",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -89,7 +111,17 @@
           "book": "MAT",
           "chapter": 7,
           "verseFrom": 21,
-          "verseTo": 21
+          "verseTo": 27,
+          "segments": [
+            {
+              "from": 21,
+              "to": 21
+            },
+            {
+              "from": 24,
+              "to": 27
+            }
+          ]
         }
       ]
     },
@@ -118,8 +150,8 @@
     {
       "date": "2026-12-04",
       "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
+      "seasonMl": "Saint John Damascene, Priest and Doctor of the Church",
+      "seasonEn": "Saint John Damascene, Priest and Doctor of the Church",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -138,6 +170,28 @@
       ]
     },
     {
+      "date": "2026-12-04",
+      "rite": "syro_malabar",
+      "seasonMl": "മംഗളവാർത്തക്കാലം (First Friday of Annunciation)",
+      "seasonEn": "First Friday of Annunciation",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "COL",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 13,
+          "verseFrom": 12,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
       "date": "2026-12-05",
       "rite": "latin",
       "seasonMl": "ആഗമനകാലം (Advent Weekday)",
@@ -148,14 +202,38 @@
           "book": "ISA",
           "chapter": 30,
           "verseFrom": 19,
-          "verseTo": 21
+          "verseTo": 26,
+          "segments": [
+            {
+              "from": 19,
+              "to": 21
+            },
+            {
+              "from": 23,
+              "to": 26
+            }
+          ]
         },
         {
           "type": "GOSPEL",
           "book": "MAT",
           "chapter": 9,
           "verseFrom": 35,
-          "verseTo": 38
+          "verseTo": 38,
+          "segments": [
+            {
+              "from": 35,
+              "to": 38
+            },
+            {
+              "from": 5,
+              "to": 5
+            },
+            {
+              "from": 6,
+              "to": 8
+            }
+          ]
         }
       ]
     },
@@ -192,7 +270,17 @@
           "book": "ISA",
           "chapter": 40,
           "verseFrom": 1,
-          "verseTo": 5
+          "verseTo": 11,
+          "segments": [
+            {
+              "from": 1,
+              "to": 5
+            },
+            {
+              "from": 9,
+              "to": 11
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
@@ -301,14 +389,34 @@
           "book": "GEN",
           "chapter": 3,
           "verseFrom": 9,
-          "verseTo": 15
+          "verseTo": 20,
+          "segments": [
+            {
+              "from": 9,
+              "to": 15
+            },
+            {
+              "from": 20,
+              "to": 20
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
           "book": "EPH",
           "chapter": 1,
           "verseFrom": 3,
-          "verseTo": 6
+          "verseTo": 12,
+          "segments": [
+            {
+              "from": 3,
+              "to": 6
+            },
+            {
+              "from": 11,
+              "to": 12
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -344,8 +452,8 @@
     {
       "date": "2026-12-09",
       "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
+      "seasonMl": "Saint Juan Diego Cuauhtlatoatzin",
+      "seasonEn": "Saint Juan Diego Cuauhtlatoatzin",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -388,8 +496,8 @@
     {
       "date": "2026-12-10",
       "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
+      "seasonMl": "Our Lady of Loreto",
+      "seasonEn": "Our Lady of Loreto",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -432,8 +540,8 @@
     {
       "date": "2026-12-11",
       "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
+      "seasonMl": "Saint Damasus I, Pope;",
+      "seasonEn": "Saint Damasus I, Pope;",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -506,7 +614,17 @@
           "book": "ISA",
           "chapter": 61,
           "verseFrom": 1,
-          "verseTo": 2
+          "verseTo": 11,
+          "segments": [
+            {
+              "from": 1,
+              "to": 2
+            },
+            {
+              "from": 10,
+              "to": 11
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
@@ -520,7 +638,17 @@
           "book": "JHN",
           "chapter": 1,
           "verseFrom": 6,
-          "verseTo": 8
+          "verseTo": 28,
+          "segments": [
+            {
+              "from": 6,
+              "to": 8
+            },
+            {
+              "from": 19,
+              "to": 28
+            }
+          ]
         }
       ]
     },
@@ -571,7 +699,17 @@
           "book": "NUM",
           "chapter": 24,
           "verseFrom": 2,
-          "verseTo": 7
+          "verseTo": 17,
+          "segments": [
+            {
+              "from": 2,
+              "to": 7
+            },
+            {
+              "from": 15,
+              "to": 17
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -615,7 +753,17 @@
           "book": "ZEP",
           "chapter": 3,
           "verseFrom": 1,
-          "verseTo": 2
+          "verseTo": 13,
+          "segments": [
+            {
+              "from": 1,
+              "to": 2
+            },
+            {
+              "from": 9,
+              "to": 13
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -659,7 +807,21 @@
           "book": "ISA",
           "chapter": 45,
           "verseFrom": 6,
-          "verseTo": 8
+          "verseTo": 25,
+          "segments": [
+            {
+              "from": 6,
+              "to": 8
+            },
+            {
+              "from": 18,
+              "to": 18
+            },
+            {
+              "from": 21,
+              "to": 25
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -695,15 +857,25 @@
     {
       "date": "2026-12-17",
       "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
+      "seasonMl": "Saint John of Matha [OSST]",
+      "seasonEn": "Saint John of Matha [OSST]",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "GEN",
           "chapter": 49,
           "verseFrom": 2,
-          "verseTo": 2
+          "verseTo": 10,
+          "segments": [
+            {
+              "from": 2,
+              "to": 2
+            },
+            {
+              "from": 8,
+              "to": 10
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -782,6 +954,38 @@
     },
     {
       "date": "2026-12-19",
+      "rite": "latin",
+      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
+      "seasonEn": "Advent Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "JDG",
+          "chapter": 13,
+          "verseFrom": 2,
+          "verseTo": 25,
+          "segments": [
+            {
+              "from": 2,
+              "to": 7
+            },
+            {
+              "from": 24,
+              "to": 25
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 1,
+          "verseFrom": 5,
+          "verseTo": 25
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
       "rite": "syro_malabar",
       "seasonMl": "മംഗളവാർത്തക്കാലം (Third Saturday of Annunciation)",
       "seasonEn": "Third Saturday of Annunciation",
@@ -799,6 +1003,53 @@
           "chapter": 3,
           "verseFrom": 31,
           "verseTo": 36
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "rite": "latin",
+      "seasonMl": "ആഗമനകാലം (FOURTH SUNDAY OF ADVENT)",
+      "seasonEn": "FOURTH SUNDAY OF ADVENT",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2SA",
+          "chapter": 7,
+          "verseFrom": 1,
+          "verseTo": 16,
+          "segments": [
+            {
+              "from": 1,
+              "to": 5
+            },
+            {
+              "from": 8,
+              "to": 12
+            },
+            {
+              "from": 14,
+              "to": 14
+            },
+            {
+              "from": 16,
+              "to": 16
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "ROM",
+          "chapter": 16,
+          "verseFrom": 25,
+          "verseTo": 27
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 1,
+          "verseFrom": 26,
+          "verseTo": 38
         }
       ]
     },
@@ -841,15 +1092,23 @@
     {
       "date": "2026-12-21",
       "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
+      "seasonMl": "Saint Peter Canisius, Priest and Doctor of the Church",
+      "seasonEn": "Saint Peter Canisius, Priest and Doctor of the Church",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "SNG",
           "chapter": 2,
           "verseFrom": 8,
-          "verseTo": 14
+          "verseTo": 14,
+          "alternatives": [
+            {
+              "book": "ZEP",
+              "chapter": 3,
+              "verseFrom": 14,
+              "verseTo": 18
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -928,28 +1187,6 @@
     },
     {
       "date": "2026-12-23",
-      "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
-      "readings": [
-        {
-          "type": "FIRST_READING",
-          "book": "MAL",
-          "chapter": 3,
-          "verseFrom": 1,
-          "verseTo": 4
-        },
-        {
-          "type": "GOSPEL",
-          "book": "LUK",
-          "chapter": 1,
-          "verseFrom": 57,
-          "verseTo": 66
-        }
-      ]
-    },
-    {
-      "date": "2026-12-23",
       "rite": "syro_malabar",
       "seasonMl": "മംഗളവാർത്തക്കാലം (Fourth Wednesday of Annunciation)",
       "seasonEn": "Fourth Wednesday of Annunciation",
@@ -981,7 +1218,25 @@
           "book": "2SA",
           "chapter": 7,
           "verseFrom": 1,
-          "verseTo": 5
+          "verseTo": 16,
+          "segments": [
+            {
+              "from": 1,
+              "to": 5
+            },
+            {
+              "from": 8,
+              "to": 12
+            },
+            {
+              "from": 14,
+              "to": 14
+            },
+            {
+              "from": 16,
+              "to": 16
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -1017,29 +1272,29 @@
     {
       "date": "2026-12-25",
       "rite": "latin",
-      "seasonMl": "Solemnity. [Holyday of Obligation]",
-      "seasonEn": "Solemnity. [Holyday of Obligation]",
+      "seasonMl": "ക്രിസ്മസ് — കർത്താവിന്റെ പിറവി (THE NATIVITY OF THE LORD (Christmas))",
+      "seasonEn": "THE NATIVITY OF THE LORD (Christmas)",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "ISA",
-          "chapter": 62,
-          "verseFrom": 11,
-          "verseTo": 12
+          "chapter": 9,
+          "verseFrom": 1,
+          "verseTo": 6
         },
         {
           "type": "SECOND_READING",
           "book": "TIT",
-          "chapter": 3,
-          "verseFrom": 4,
-          "verseTo": 7
+          "chapter": 2,
+          "verseFrom": 11,
+          "verseTo": 14
         },
         {
           "type": "GOSPEL",
           "book": "LUK",
           "chapter": 2,
-          "verseFrom": 15,
-          "verseTo": 20
+          "verseFrom": 1,
+          "verseTo": 14
         }
       ]
     },
@@ -1082,8 +1337,8 @@
     {
       "date": "2026-12-26",
       "rite": "latin",
-      "seasonMl": "Feast",
-      "seasonEn": "Feast",
+      "seasonMl": "വിശുദ്ധ എസ്തപ്പാനോസ് (Saint Stephen, The First Martyr)",
+      "seasonEn": "Saint Stephen, The First Martyr",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1126,22 +1381,66 @@
     {
       "date": "2026-12-27",
       "rite": "latin",
-      "seasonMl": "Sir 3:2-6, 12-14/Col 3:12-21 or 3:12-17/Lk 2:22-40 or",
-      "seasonEn": "Sir 3:2-6, 12-14/Col 3:12-21 or 3:12-17/Lk 2:22-40 or",
+      "seasonMl": "തിരുക്കുടുംബം (THE HOLY FAMILY OF JESUS, MARY AND JOSEPH)",
+      "seasonEn": "THE HOLY FAMILY OF JESUS, MARY AND JOSEPH",
       "readings": [
         {
           "type": "FIRST_READING",
-          "book": "GEN",
-          "chapter": 15,
-          "verseFrom": 1,
-          "verseTo": 6
+          "book": "SIR",
+          "chapter": 3,
+          "verseFrom": 2,
+          "verseTo": 14,
+          "segments": [
+            {
+              "from": 2,
+              "to": 6
+            },
+            {
+              "from": 12,
+              "to": 14
+            }
+          ],
+          "deuterocanonical": true
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "COL",
+          "chapter": 3,
+          "verseFrom": 12,
+          "verseTo": 21,
+          "alternatives": [
+            {
+              "book": "COL",
+              "chapter": 3,
+              "verseFrom": 12,
+              "verseTo": 17
+            }
+          ]
         },
         {
           "type": "GOSPEL",
-          "book": "HEB",
-          "chapter": 11,
-          "verseFrom": 8,
-          "verseTo": 8
+          "book": "LUK",
+          "chapter": 2,
+          "verseFrom": 22,
+          "verseTo": 40,
+          "alternatives": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "verseFrom": 22,
+              "verseTo": 40,
+              "segments": [
+                {
+                  "from": 22,
+                  "to": 22
+                },
+                {
+                  "from": 39,
+                  "to": 40
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1184,8 +1483,8 @@
     {
       "date": "2026-12-28",
       "rite": "latin",
-      "seasonMl": "Feast",
-      "seasonEn": "Feast",
+      "seasonMl": "ശിശുഹത്യ തിരുനാൾ (The Holy Innocents, Martyrs)",
+      "seasonEn": "The Holy Innocents, Martyrs",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1236,7 +1535,17 @@
           "book": "ISA",
           "chapter": 63,
           "verseFrom": 16,
-          "verseTo": 17
+          "verseTo": 19,
+          "segments": [
+            {
+              "from": 16,
+              "to": 17
+            },
+            {
+              "from": 19,
+              "to": 19
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
@@ -1279,8 +1588,8 @@
     {
       "date": "2026-12-30",
       "rite": "latin",
-      "seasonMl": "Feast",
-      "seasonEn": "Feast",
+      "seasonMl": "Saint Andrew, Apostle",
+      "seasonEn": "Saint Andrew, Apostle",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1323,8 +1632,8 @@
     {
       "date": "2026-12-31",
       "rite": "latin",
-      "seasonMl": "പിറവിക്കാലം (Seventh Day within the Octave of the Nativity of the Lord)",
-      "seasonEn": "Seventh Day within the Octave of the Nativity of the Lord",
+      "seasonMl": "Saint Sylvester I, Pope",
+      "seasonEn": "Saint Sylvester I, Pope",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1367,8 +1676,8 @@
     {
       "date": "2027-01-01",
       "rite": "latin",
-      "seasonMl": "പിറവിക്കാലം (Solemnity [The Octave Day of the Nativity of the Lord])",
-      "seasonEn": "Solemnity [The Octave Day of the Nativity of the Lord]",
+      "seasonMl": "Holyday of Obligation",
+      "seasonEn": "Holyday of Obligation",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1394,10 +1703,32 @@
       ]
     },
     {
+      "date": "2027-01-01",
+      "rite": "syro_malabar",
+      "seasonMl": "പിറവിക്കാലം (First Friday of Nativity)",
+      "seasonEn": "First Friday of Nativity",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "COL",
+          "chapter": 1,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 9,
+          "verseFrom": 27,
+          "verseTo": 31
+        }
+      ]
+    },
+    {
       "date": "2027-01-02",
       "rite": "latin",
-      "seasonMl": "Saints Basil the Great and Gregory Nazianzen, Bishops",
-      "seasonEn": "Saints Basil the Great and Gregory Nazianzen, Bishops",
+      "seasonMl": "and Doctors of the Church",
+      "seasonEn": "and Doctors of the Church",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1440,8 +1771,8 @@
     {
       "date": "2027-01-03",
       "rite": "latin",
-      "seasonMl": "Solemnity",
-      "seasonEn": "Solemnity",
+      "seasonMl": "ഈശോയുടെ പരിശുദ്ധ നാമതിരുനാൾ (The most Holy Name of Jesus)",
+      "seasonEn": "The most Holy Name of Jesus",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1455,7 +1786,17 @@
           "book": "EPH",
           "chapter": 3,
           "verseFrom": 2,
-          "verseTo": 3
+          "verseTo": 6,
+          "segments": [
+            {
+              "from": 2,
+              "to": 3
+            },
+            {
+              "from": 5,
+              "to": 6
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -1520,7 +1861,17 @@
           "book": "MAT",
           "chapter": 4,
           "verseFrom": 12,
-          "verseTo": 17
+          "verseTo": 25,
+          "segments": [
+            {
+              "from": 12,
+              "to": 17
+            },
+            {
+              "from": 23,
+              "to": 25
+            }
+          ]
         }
       ]
     },
@@ -1549,8 +1900,8 @@
     {
       "date": "2027-01-05",
       "rite": "latin",
-      "seasonMl": "ക്രിസ്മസ് കാലം (Christmas Weekday)",
-      "seasonEn": "Christmas Weekday",
+      "seasonMl": "Bl. Didacus Joseph of Cadiz [Cap]",
+      "seasonEn": "Bl. Didacus Joseph of Cadiz [Cap]",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1615,8 +1966,8 @@
     {
       "date": "2027-01-07",
       "rite": "latin",
-      "seasonMl": "ക്രിസ്മസ് കാലം (Christmas Weekday)",
-      "seasonEn": "Christmas Weekday",
+      "seasonMl": "Saint Raymond of Penyafort, Priest",
+      "seasonEn": "Saint Raymond of Penyafort, Priest",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1659,8 +2010,8 @@
     {
       "date": "2027-01-08",
       "rite": "latin",
-      "seasonMl": "ക്രിസ്മസ് കാലം (Christmas Weekday)",
-      "seasonEn": "Christmas Weekday",
+      "seasonMl": "Bl. Titus Zeman [SDB]",
+      "seasonEn": "Bl. Titus Zeman [SDB]",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1761,22 +2112,46 @@
     {
       "date": "2027-01-10",
       "rite": "latin",
-      "seasonMl": "Feast",
-      "seasonEn": "Feast",
+      "seasonMl": "കർത്താവിന്റെ ജ്ഞാനസ്നാനം (THE BAPTISM OF THE LORD)",
+      "seasonEn": "THE BAPTISM OF THE LORD",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "ISA",
           "chapter": 42,
           "verseFrom": 1,
-          "verseTo": 4
+          "verseTo": 7,
+          "segments": [
+            {
+              "from": 1,
+              "to": 4
+            },
+            {
+              "from": 6,
+              "to": 7
+            }
+          ]
         },
         {
-          "type": "SECOND_READING",
+          "type": "FIRST_READING",
           "book": "ACT",
           "chapter": 10,
           "verseFrom": 34,
           "verseTo": 38
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "MRK",
+          "chapter": 1,
+          "verseFrom": 7,
+          "verseTo": 11
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "1JN",
+          "chapter": 5,
+          "verseFrom": 1,
+          "verseTo": 9
         },
         {
           "type": "GOSPEL",
@@ -1870,8 +2245,8 @@
     {
       "date": "2027-01-12",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "Bl. Bernard of Corleone [Cap]",
+      "seasonEn": "Bl. Bernard of Corleone [Cap]",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1914,8 +2289,8 @@
     {
       "date": "2027-01-13",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "Saint Hilary, Bishop and Doctor of the Church",
+      "seasonEn": "Saint Hilary, Bishop and Doctor of the Church",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -2010,7 +2385,17 @@
           "book": "HEB",
           "chapter": 4,
           "verseFrom": 1,
-          "verseTo": 5
+          "verseTo": 11,
+          "segments": [
+            {
+              "from": 1,
+              "to": 5
+            },
+            {
+              "from": 11,
+              "to": 11
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -2060,8 +2445,8 @@
     {
       "date": "2027-01-16",
       "rite": "latin",
-      "seasonMl": "AVONA: Solemnity",
-      "seasonEn": "AVONA: Solemnity",
+      "seasonMl": "OUR LADY OF ARABIA, Patroness of the Gulf",
+      "seasonEn": "OUR LADY OF ARABIA, Patroness of the Gulf",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -2071,7 +2456,7 @@
           "verseTo": 18
         },
         {
-          "type": "FIRST_READING",
+          "type": "PSALM",
           "book": "ISA",
           "chapter": 12,
           "verseFrom": 2,
@@ -2112,6 +2497,55 @@
           "chapter": 1,
           "verseFrom": 21,
           "verseTo": 28
+        }
+      ]
+    },
+    {
+      "date": "2027-01-17",
+      "rite": "latin",
+      "seasonMl": "സാധാരണ കാലം (SECOND SUNDAY IN ORDINARY TIME)",
+      "seasonEn": "SECOND SUNDAY IN ORDINARY TIME",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1SA",
+          "chapter": 3,
+          "verseFrom": 3,
+          "verseTo": 19,
+          "segments": [
+            {
+              "from": 3,
+              "to": 10
+            },
+            {
+              "from": 19,
+              "to": 19
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 6,
+          "verseFrom": 13,
+          "verseTo": 20,
+          "segments": [
+            {
+              "from": 13,
+              "to": 15
+            },
+            {
+              "from": 17,
+              "to": 20
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 1,
+          "verseFrom": 35,
+          "verseTo": 42
         }
       ]
     },
@@ -2270,15 +2704,25 @@
     {
       "date": "2027-01-20",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "Saint Fabian, Pope and Martyr; Saint Sebastian, Martyr",
+      "seasonEn": "Saint Fabian, Pope and Martyr; Saint Sebastian, Martyr",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "HEB",
           "chapter": 7,
           "verseFrom": 1,
-          "verseTo": 3
+          "verseTo": 17,
+          "segments": [
+            {
+              "from": 1,
+              "to": 3
+            },
+            {
+              "from": 15,
+              "to": 17
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -2386,8 +2830,8 @@
     {
       "date": "2027-01-22",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "Saint Vincent Pallotti",
+      "seasonEn": "Saint Vincent Pallotti",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -2444,15 +2888,25 @@
     {
       "date": "2027-01-23",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "[BVM]",
+      "seasonEn": "[BVM]",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "HEB",
           "chapter": 9,
           "verseFrom": 2,
-          "verseTo": 3
+          "verseTo": 14,
+          "segments": [
+            {
+              "from": 2,
+              "to": 3
+            },
+            {
+              "from": 11,
+              "to": 14
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -2496,7 +2950,17 @@
           "book": "JON",
           "chapter": 3,
           "verseFrom": 1,
-          "verseTo": 5
+          "verseTo": 10,
+          "segments": [
+            {
+              "from": 1,
+              "to": 5
+            },
+            {
+              "from": 10,
+              "to": 10
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
@@ -2553,15 +3017,23 @@
     {
       "date": "2027-01-25",
       "rite": "latin",
-      "seasonMl": "Feast",
-      "seasonEn": "Feast",
+      "seasonMl": "The Conversion of Saint Paul the Apostle",
+      "seasonEn": "The Conversion of Saint Paul the Apostle",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "ACT",
           "chapter": 22,
           "verseFrom": 3,
-          "verseTo": 16
+          "verseTo": 16,
+          "alternatives": [
+            {
+              "book": "ACT",
+              "chapter": 9,
+              "verseFrom": 1,
+              "verseTo": 22
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -2605,7 +3077,15 @@
           "book": "2TI",
           "chapter": 1,
           "verseFrom": 1,
-          "verseTo": 8
+          "verseTo": 8,
+          "alternatives": [
+            {
+              "book": "TIT",
+              "chapter": 1,
+              "verseFrom": 1,
+              "verseTo": 5
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -2641,8 +3121,8 @@
     {
       "date": "2027-01-27",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "Saint Angela Merici, Virgin",
+      "seasonEn": "Saint Angela Merici, Virgin",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -2729,8 +3209,8 @@
     {
       "date": "2027-01-29",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "Saint Isaac of Nineveh",
+      "seasonEn": "Saint Isaac of Nineveh",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -2787,15 +3267,25 @@
     {
       "date": "2027-01-30",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "[BVM]",
+      "seasonEn": "[BVM]",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "HEB",
           "chapter": 11,
           "verseFrom": 1,
-          "verseTo": 2
+          "verseTo": 19,
+          "segments": [
+            {
+              "from": 1,
+              "to": 2
+            },
+            {
+              "from": 8,
+              "to": 19
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -2825,6 +3315,35 @@
           "chapter": 8,
           "verseFrom": 39,
           "verseTo": 47
+        }
+      ]
+    },
+    {
+      "date": "2027-01-31",
+      "rite": "latin",
+      "seasonMl": "സാധാരണ കാലം (FOURTH SUNDAY IN ORDINARY TIME)",
+      "seasonEn": "FOURTH SUNDAY IN ORDINARY TIME",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DEU",
+          "chapter": 18,
+          "verseFrom": 15,
+          "verseTo": 20
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 7,
+          "verseFrom": 32,
+          "verseTo": 35
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 1,
+          "verseFrom": 21,
+          "verseTo": 28
         }
       ]
     },
@@ -2911,8 +3430,8 @@
     {
       "date": "2027-02-02",
       "rite": "latin",
-      "seasonMl": "Feast",
-      "seasonEn": "Feast",
+      "seasonMl": "World Day of Consecrated Life",
+      "seasonEn": "World Day of Consecrated Life",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -2933,22 +3452,83 @@
           "book": "LUK",
           "chapter": 2,
           "verseFrom": 22,
-          "verseTo": 40
+          "verseTo": 40,
+          "alternatives": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "verseFrom": 22,
+              "verseTo": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-02-02",
+      "rite": "syro_malabar",
+      "seasonMl": "ദനഹാക്കാലം (Fifth Tuesday of Epiphany)",
+      "seasonEn": "Fifth Tuesday of Epiphany",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "MRK",
+          "chapter": 3,
+          "verseFrom": 7,
+          "verseTo": 12
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "LEV",
+          "chapter": 12,
+          "verseFrom": 1,
+          "verseTo": 8
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 42,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 9,
+          "verseFrom": 30,
+          "verseTo": 33
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 2,
+          "verseFrom": 22,
+          "verseTo": 38
         }
       ]
     },
     {
       "date": "2027-02-03",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "Saint Ansgar, Bishop",
+      "seasonEn": "Saint Ansgar, Bishop",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "HEB",
           "chapter": 12,
           "verseFrom": 4,
-          "verseTo": 7
+          "verseTo": 15,
+          "segments": [
+            {
+              "from": 4,
+              "to": 7
+            },
+            {
+              "from": 11,
+              "to": 15
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -2992,7 +3572,17 @@
           "book": "HEB",
           "chapter": 12,
           "verseFrom": 18,
-          "verseTo": 19
+          "verseTo": 24,
+          "segments": [
+            {
+              "from": 18,
+              "to": 19
+            },
+            {
+              "from": 21,
+              "to": 24
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -3048,6 +3638,36 @@
       ]
     },
     {
+      "date": "2027-02-05",
+      "rite": "syro_malabar",
+      "seasonMl": "ദനഹാക്കാലം (Fifth Friday of Epiphany)",
+      "seasonEn": "Fifth Friday of Epiphany",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EZK",
+          "chapter": 37,
+          "verseFrom": 1,
+          "verseTo": 14
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "SIR",
+          "chapter": 44,
+          "verseFrom": 1,
+          "verseTo": 15,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 25,
+          "verseFrom": 31,
+          "verseTo": 40
+        }
+      ]
+    },
+    {
       "date": "2027-02-06",
       "rite": "latin",
       "seasonMl": "Saint Paul Miki and Companions, Martyrs",
@@ -3058,7 +3678,17 @@
           "book": "HEB",
           "chapter": 13,
           "verseFrom": 15,
-          "verseTo": 17
+          "verseTo": 21,
+          "segments": [
+            {
+              "from": 15,
+              "to": 17
+            },
+            {
+              "from": 20,
+              "to": 21
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -3092,10 +3722,59 @@
       ]
     },
     {
+      "date": "2027-02-07",
+      "rite": "latin",
+      "seasonMl": "സാധാരണ കാലം (FIFTH SUNDAY IN ORDINARY TIME)",
+      "seasonEn": "FIFTH SUNDAY IN ORDINARY TIME",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "JOB",
+          "chapter": 7,
+          "verseFrom": 1,
+          "verseTo": 7,
+          "segments": [
+            {
+              "from": 1,
+              "to": 4
+            },
+            {
+              "from": 6,
+              "to": 7
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 9,
+          "verseFrom": 16,
+          "verseTo": 23,
+          "segments": [
+            {
+              "from": 16,
+              "to": 19
+            },
+            {
+              "from": 22,
+              "to": 23
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 1,
+          "verseFrom": 29,
+          "verseTo": 39
+        }
+      ]
+    },
+    {
       "date": "2027-02-08",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "വിശുദ്ധ യൗസേപ്പിതാവിന്റെ തിരുനാൾ (Saint Josephine Bakhita [CMS])",
+      "seasonEn": "Saint Josephine Bakhita [CMS]",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -3152,8 +3831,8 @@
     {
       "date": "2027-02-09",
       "rite": "latin",
-      "seasonMl": "Weekday",
-      "seasonEn": "Weekday",
+      "seasonMl": "Saint Maroun [Maronites]",
+      "seasonEn": "Saint Maroun [Maronites]",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -3168,6 +3847,42 @@
           "chapter": 7,
           "verseFrom": 1,
           "verseTo": 13
+        }
+      ]
+    },
+    {
+      "date": "2027-02-09",
+      "rite": "syro_malabar",
+      "seasonMl": "വലിയ നോമ്പ് (First Tuesday of the Great Fast)",
+      "seasonEn": "First Tuesday of the Great Fast",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 1,
+          "verseFrom": 20,
+          "verseTo": 31
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "JOS",
+          "chapter": 1,
+          "verseFrom": 16,
+          "verseTo": 18
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "ROM",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 38,
+          "verseTo": 42
         }
       ]
     },
@@ -3196,7 +3911,17 @@
           "book": "MAT",
           "chapter": 6,
           "verseFrom": 1,
-          "verseTo": 6
+          "verseTo": 18,
+          "segments": [
+            {
+              "from": 1,
+              "to": 6
+            },
+            {
+              "from": 16,
+              "to": 18
+            }
+          ]
         }
       ]
     },
@@ -3239,8 +3964,8 @@
     {
       "date": "2027-02-11",
       "rite": "latin",
-      "seasonMl": "വിഭൂതി ബുധൻ (Thursday after Ash Wednesday)",
-      "seasonEn": "Thursday after Ash Wednesday",
+      "seasonMl": "Our Lady of Lourdes",
+      "seasonEn": "Our Lady of Lourdes",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -3398,6 +4123,42 @@
     },
     {
       "date": "2027-02-14",
+      "rite": "latin",
+      "seasonMl": "Mass for Enrollment of Names of Catechumens",
+      "seasonEn": "Mass for Enrollment of Names of Catechumens",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 9,
+          "verseFrom": 8,
+          "verseTo": 15
+        },
+        {
+          "type": "PSALM",
+          "book": "PSA",
+          "chapter": 25,
+          "verseFrom": 1,
+          "verseTo": 22
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1PE",
+          "chapter": 3,
+          "verseFrom": 18,
+          "verseTo": 22
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 1,
+          "verseFrom": 12,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-02-14",
       "rite": "syro_malabar",
       "seasonMl": "വലിയ നോമ്പ് (Second Sunday of the Great Fast)",
       "seasonEn": "Second Sunday of the Great Fast",
@@ -3443,7 +4204,17 @@
           "book": "LEV",
           "chapter": 19,
           "verseFrom": 1,
-          "verseTo": 2
+          "verseTo": 18,
+          "segments": [
+            {
+              "from": 1,
+              "to": 2
+            },
+            {
+              "from": 11,
+              "to": 18
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -3699,7 +4470,25 @@
           "book": "GEN",
           "chapter": 22,
           "verseFrom": 1,
-          "verseTo": 2
+          "verseTo": 18,
+          "segments": [
+            {
+              "from": 1,
+              "to": 2
+            },
+            {
+              "from": 9,
+              "to": 9
+            },
+            {
+              "from": 10,
+              "to": 13
+            },
+            {
+              "from": 15,
+              "to": 18
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
@@ -3756,7 +4545,7 @@
     {
       "date": "2027-02-22",
       "rite": "latin",
-      "seasonMl": "The Chair of Saint Peter the Apostle",
+      "seasonMl": "വിശുദ്ധ പത്രോസിന്റെ സിംഹാസനതിരുനാൾ (The Chair of Saint Peter the Apostle)",
       "seasonEn": "The Chair of Saint Peter the Apostle",
       "readings": [
         {
@@ -3800,15 +4589,25 @@
     {
       "date": "2027-02-23",
       "rite": "latin",
-      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
-      "seasonEn": "Lenten Weekday",
+      "seasonMl": "Saint Polycarp, Bishop and Martyr",
+      "seasonEn": "Saint Polycarp, Bishop and Martyr",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "ISA",
           "chapter": 1,
           "verseFrom": 10,
-          "verseTo": 10
+          "verseTo": 20,
+          "segments": [
+            {
+              "from": 10,
+              "to": 10
+            },
+            {
+              "from": 16,
+              "to": 20
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -3940,14 +4739,38 @@
           "book": "GEN",
           "chapter": 37,
           "verseFrom": 3,
-          "verseTo": 4
+          "verseTo": 28,
+          "segments": [
+            {
+              "from": 3,
+              "to": 4
+            },
+            {
+              "from": 12,
+              "to": 13
+            },
+            {
+              "from": 17,
+              "to": 28
+            }
+          ]
         },
         {
           "type": "GOSPEL",
           "book": "MAT",
           "chapter": 21,
           "verseFrom": 33,
-          "verseTo": 43
+          "verseTo": 46,
+          "segments": [
+            {
+              "from": 33,
+              "to": 43
+            },
+            {
+              "from": 45,
+              "to": 46
+            }
+          ]
         }
       ]
     },
@@ -3998,14 +4821,34 @@
           "book": "MIC",
           "chapter": 7,
           "verseFrom": 14,
-          "verseTo": 15
+          "verseTo": 20,
+          "segments": [
+            {
+              "from": 14,
+              "to": 15
+            },
+            {
+              "from": 18,
+              "to": 20
+            }
+          ]
         },
         {
           "type": "GOSPEL",
           "book": "LUK",
           "chapter": 15,
           "verseFrom": 1,
-          "verseTo": 3
+          "verseTo": 32,
+          "segments": [
+            {
+              "from": 1,
+              "to": 3
+            },
+            {
+              "from": 11,
+              "to": 32
+            }
+          ]
         }
       ]
     },
@@ -4034,29 +4877,51 @@
     {
       "date": "2027-02-28",
       "rite": "latin",
-      "seasonMl": "Ex 20:1-17 or 20:1-3, 7-8, 12-17/1 Cor 1:22-25/Jn 2:13-25 (29)",
-      "seasonEn": "Ex 20:1-17 or 20:1-3, 7-8, 12-17/1 Cor 1:22-25/Jn 2:13-25 (29)",
+      "seasonMl": "നോമ്പുകാലം (THIRD SUNDAY OF LENT)",
+      "seasonEn": "THIRD SUNDAY OF LENT",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "EXO",
-          "chapter": 17,
-          "verseFrom": 3,
-          "verseTo": 7
+          "chapter": 20,
+          "verseFrom": 1,
+          "verseTo": 17,
+          "alternatives": [
+            {
+              "book": "EXO",
+              "chapter": 20,
+              "verseFrom": 1,
+              "verseTo": 17,
+              "segments": [
+                {
+                  "from": 1,
+                  "to": 3
+                },
+                {
+                  "from": 7,
+                  "to": 8
+                },
+                {
+                  "from": 12,
+                  "to": 17
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
-          "book": "ROM",
-          "chapter": 5,
-          "verseFrom": 1,
-          "verseTo": 2
+          "book": "1CO",
+          "chapter": 1,
+          "verseFrom": 22,
+          "verseTo": 25
         },
         {
           "type": "GOSPEL",
           "book": "JHN",
-          "chapter": 4,
-          "verseFrom": 5,
-          "verseTo": 42
+          "chapter": 2,
+          "verseFrom": 13,
+          "verseTo": 25
         }
       ]
     },
@@ -4165,7 +5030,18 @@
           "book": "DAN",
           "chapter": 3,
           "verseFrom": 25,
-          "verseTo": 25
+          "verseTo": 43,
+          "segments": [
+            {
+              "from": 25,
+              "to": 25
+            },
+            {
+              "from": 34,
+              "to": 43
+            }
+          ],
+          "deuterocanonical": true
         },
         {
           "type": "GOSPEL",
@@ -4223,7 +5099,17 @@
           "book": "DEU",
           "chapter": 4,
           "verseFrom": 1,
-          "verseTo": 1
+          "verseTo": 9,
+          "segments": [
+            {
+              "from": 1,
+              "to": 1
+            },
+            {
+              "from": 5,
+              "to": 9
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -4273,8 +5159,8 @@
     {
       "date": "2027-03-04",
       "rite": "latin",
-      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
-      "seasonEn": "Lenten Weekday",
+      "seasonMl": "Saint Casimir",
+      "seasonEn": "Saint Casimir",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -4419,7 +5305,17 @@
           "book": "2CH",
           "chapter": 36,
           "verseFrom": 14,
-          "verseTo": 16
+          "verseTo": 23,
+          "segments": [
+            {
+              "from": 14,
+              "to": 16
+            },
+            {
+              "from": 19,
+              "to": 23
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
@@ -4520,15 +5416,25 @@
     {
       "date": "2027-03-09",
       "rite": "latin",
-      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
-      "seasonEn": "Lenten Weekday",
+      "seasonMl": "Saint Frances of Rome, Religious",
+      "seasonEn": "Saint Frances of Rome, Religious",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "EZK",
           "chapter": 47,
           "verseFrom": 1,
-          "verseTo": 9
+          "verseTo": 12,
+          "segments": [
+            {
+              "from": 1,
+              "to": 9
+            },
+            {
+              "from": 12,
+              "to": 12
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -4645,22 +5551,47 @@
     {
       "date": "2027-03-12",
       "rite": "latin",
-      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
-      "seasonEn": "Lenten Weekday",
+      "seasonMl": "Comm. Saint Louis Orione [IVE]",
+      "seasonEn": "Comm. Saint Louis Orione [IVE]",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "WIS",
           "chapter": 2,
           "verseFrom": 1,
-          "verseTo": 1
+          "verseTo": 22,
+          "segments": [
+            {
+              "from": 1,
+              "to": 1
+            },
+            {
+              "from": 12,
+              "to": 22
+            }
+          ],
+          "deuterocanonical": true
         },
         {
           "type": "GOSPEL",
           "book": "JHN",
           "chapter": 7,
           "verseFrom": 1,
-          "verseTo": 2
+          "verseTo": 30,
+          "segments": [
+            {
+              "from": 1,
+              "to": 2
+            },
+            {
+              "from": 10,
+              "to": 10
+            },
+            {
+              "from": 25,
+              "to": 30
+            }
+          ]
         }
       ]
     },
@@ -4811,6 +5742,56 @@
     },
     {
       "date": "2027-03-15",
+      "rite": "latin",
+      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
+      "seasonEn": "Lenten Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DAN",
+          "chapter": 13,
+          "verseFrom": 1,
+          "verseTo": 62,
+          "segments": [
+            {
+              "from": 1,
+              "to": 9
+            },
+            {
+              "from": 15,
+              "to": 17
+            },
+            {
+              "from": 19,
+              "to": 30
+            },
+            {
+              "from": 33,
+              "to": 62
+            }
+          ],
+          "deuterocanonical": true,
+          "alternatives": [
+            {
+              "book": "DAN",
+              "chapter": 13,
+              "verseFrom": 41,
+              "verseTo": 62,
+              "deuterocanonical": true
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 8,
+          "verseFrom": 1,
+          "verseTo": 11
+        }
+      ]
+    },
+    {
+      "date": "2027-03-15",
       "rite": "syro_malabar",
       "seasonMl": "വലിയ നോമ്പ് (Sixth Monday of the Great Fast)",
       "seasonEn": "Sixth Monday of the Great Fast",
@@ -4834,8 +5815,8 @@
     {
       "date": "2027-03-16",
       "rite": "latin",
-      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
-      "seasonEn": "Lenten Weekday",
+      "seasonMl": "Comm. Saint José Gabriel del Rosario Brochero [IVE]",
+      "seasonEn": "Comm. Saint José Gabriel del Rosario Brochero [IVE]",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -4877,28 +5858,6 @@
     },
     {
       "date": "2027-03-17",
-      "rite": "latin",
-      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
-      "seasonEn": "Lenten Weekday",
-      "readings": [
-        {
-          "type": "FIRST_READING",
-          "book": "DAN",
-          "chapter": 3,
-          "verseFrom": 14,
-          "verseTo": 20
-        },
-        {
-          "type": "GOSPEL",
-          "book": "JHN",
-          "chapter": 8,
-          "verseFrom": 31,
-          "verseTo": 42
-        }
-      ]
-    },
-    {
-      "date": "2027-03-17",
       "rite": "syro_malabar",
       "seasonMl": "വലിയ നോമ്പ് (Sixth Wednesday of the Great Fast)",
       "seasonEn": "Sixth Wednesday of the Great Fast",
@@ -4922,22 +5881,79 @@
     {
       "date": "2027-03-18",
       "rite": "latin",
-      "seasonMl": "MARY",
-      "seasonEn": "MARY",
+      "seasonMl": "വിശുദ്ധ യൗസേപ്പിതാവിന്റെ തിരുനാൾ (Saint Joseph, Patron [CSSJ, IVE])",
+      "seasonEn": "Saint Joseph, Patron [CSSJ, IVE]",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "2SA",
           "chapter": 7,
           "verseFrom": 4,
-          "verseTo": 5
+          "verseTo": 16,
+          "segments": [
+            {
+              "from": 4,
+              "to": 5
+            },
+            {
+              "from": 12,
+              "to": 14
+            },
+            {
+              "from": 16,
+              "to": 16
+            }
+          ]
         },
         {
-          "type": "GOSPEL",
+          "type": "SECOND_READING",
           "book": "ROM",
           "chapter": 4,
           "verseFrom": 13,
-          "verseTo": 13
+          "verseTo": 22,
+          "segments": [
+            {
+              "from": 13,
+              "to": 13
+            },
+            {
+              "from": 16,
+              "to": 18
+            },
+            {
+              "from": 22,
+              "to": 22
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 1,
+          "verseFrom": 16,
+          "verseTo": 24,
+          "segments": [
+            {
+              "from": 16,
+              "to": 16
+            },
+            {
+              "from": 18,
+              "to": 21
+            },
+            {
+              "from": 24,
+              "to": 24
+            }
+          ],
+          "alternatives": [
+            {
+              "book": "LUK",
+              "chapter": 2,
+              "verseFrom": 41,
+              "verseTo": 51
+            }
+          ]
         }
       ]
     },
@@ -5001,35 +6017,6 @@
     },
     {
       "date": "2027-03-20",
-      "rite": "latin",
-      "seasonMl": "നോമ്പുകാലം (Lenten Weekday (PALM SUNDAY MASS))",
-      "seasonEn": "Lenten Weekday (PALM SUNDAY MASS)",
-      "readings": [
-        {
-          "type": "FIRST_READING",
-          "book": "MRK",
-          "chapter": 11,
-          "verseFrom": 1,
-          "verseTo": 10
-        },
-        {
-          "type": "SECOND_READING",
-          "book": "ISA",
-          "chapter": 50,
-          "verseFrom": 4,
-          "verseTo": 7
-        },
-        {
-          "type": "GOSPEL",
-          "book": "PHP",
-          "chapter": 2,
-          "verseFrom": 6,
-          "verseTo": 11
-        }
-      ]
-    },
-    {
-      "date": "2027-03-20",
       "rite": "syro_malabar",
       "seasonMl": "വലിയ നോമ്പ് (Sixth Saturday of the Great Fast)",
       "seasonEn": "Sixth Saturday of the Great Fast",
@@ -5047,35 +6034,6 @@
           "chapter": 12,
           "verseFrom": 1,
           "verseTo": 8
-        }
-      ]
-    },
-    {
-      "date": "2027-03-21",
-      "rite": "latin",
-      "seasonMl": "ഓശാന ഞായർ (PALM SUNDAY OF THE PASSION OF THE LORD)",
-      "seasonEn": "PALM SUNDAY OF THE PASSION OF THE LORD",
-      "readings": [
-        {
-          "type": "FIRST_READING",
-          "book": "MRK",
-          "chapter": 11,
-          "verseFrom": 1,
-          "verseTo": 10
-        },
-        {
-          "type": "SECOND_READING",
-          "book": "ISA",
-          "chapter": 50,
-          "verseFrom": 4,
-          "verseTo": 7
-        },
-        {
-          "type": "GOSPEL",
-          "book": "PHP",
-          "chapter": 2,
-          "verseFrom": 6,
-          "verseTo": 11
         }
       ]
     },
@@ -5118,7 +6076,7 @@
     {
       "date": "2027-03-22",
       "rite": "latin",
-      "seasonMl": "വിശുദ്ധ വാരം (Monday of Holy Week)",
+      "seasonMl": "Monday of Holy Week",
       "seasonEn": "Monday of Holy Week",
       "readings": [
         {
@@ -5176,8 +6134,8 @@
     {
       "date": "2027-03-23",
       "rite": "latin",
-      "seasonMl": "വിശുദ്ധ വാരം (Tuesday of Holy Week)",
-      "seasonEn": "Tuesday of Holy Week",
+      "seasonMl": "Saint Turibius of Mogrovejo, Bishop",
+      "seasonEn": "Saint Turibius of Mogrovejo, Bishop",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -5191,7 +6149,17 @@
           "book": "JHN",
           "chapter": 13,
           "verseFrom": 21,
-          "verseTo": 33
+          "verseTo": 38,
+          "segments": [
+            {
+              "from": 21,
+              "to": 33
+            },
+            {
+              "from": 36,
+              "to": 38
+            }
+          ]
         }
       ]
     },
@@ -5234,7 +6202,7 @@
     {
       "date": "2027-03-24",
       "rite": "latin",
-      "seasonMl": "വിശുദ്ധ വാരം (Wednesday of Holy Week)",
+      "seasonMl": "Wednesday of Holy Week",
       "seasonEn": "Wednesday of Holy Week",
       "readings": [
         {
@@ -5291,6 +6259,45 @@
     },
     {
       "date": "2027-03-25",
+      "rite": "latin",
+      "seasonMl": "പെസഹാ വ്യാഴം (Thursday of Holy Week (Holy Thursday))",
+      "seasonEn": "Thursday of Holy Week (Holy Thursday)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EXO",
+          "chapter": 12,
+          "verseFrom": 1,
+          "verseTo": 14,
+          "segments": [
+            {
+              "from": 1,
+              "to": 8
+            },
+            {
+              "from": 11,
+              "to": 14
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 11,
+          "verseFrom": 23,
+          "verseTo": 26
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 13,
+          "verseFrom": 1,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-03-25",
       "rite": "syro_malabar",
       "seasonMl": "Peṣahā Thursday",
       "seasonEn": "Peṣahā Thursday",
@@ -5327,6 +6334,35 @@
     },
     {
       "date": "2027-03-26",
+      "rite": "latin",
+      "seasonMl": "ദുഃഖവെള്ളി (Friday of the Passion of the Lord (Good Friday))",
+      "seasonEn": "Friday of the Passion of the Lord (Good Friday)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 52,
+          "verseFrom": 13,
+          "verseTo": 15
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "HEB",
+          "chapter": 4,
+          "verseFrom": 14,
+          "verseTo": 16
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 18,
+          "verseFrom": 1,
+          "verseTo": 40
+        }
+      ]
+    },
+    {
+      "date": "2027-03-26",
       "rite": "syro_malabar",
       "seasonMl": "Passion Friday (Day of Fasting )",
       "seasonEn": "Passion Friday (Day of Fasting )",
@@ -5346,11 +6382,18 @@
           "verseTo": 15
         },
         {
-          "type": "GOSPEL",
+          "type": "SECOND_READING",
           "book": "ROM",
           "chapter": 5,
           "verseFrom": 6,
           "verseTo": 16
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 19,
+          "verseFrom": 31,
+          "verseTo": 42
         }
       ]
     },
@@ -5393,22 +6436,40 @@
     {
       "date": "2027-03-28",
       "rite": "latin",
-      "seasonMl": "Solemnity",
-      "seasonEn": "Solemnity",
+      "seasonMl": "Liturgical Weekday",
+      "seasonEn": "Liturgical Weekday",
       "readings": [
         {
           "type": "FIRST_READING",
           "book": "ACT",
           "chapter": 10,
           "verseFrom": 34,
-          "verseTo": 34
+          "verseTo": 43,
+          "segments": [
+            {
+              "from": 34,
+              "to": 34
+            },
+            {
+              "from": 37,
+              "to": 43
+            }
+          ]
         },
         {
           "type": "SECOND_READING",
           "book": "COL",
           "chapter": 3,
           "verseFrom": 1,
-          "verseTo": 4
+          "verseTo": 4,
+          "alternatives": [
+            {
+              "book": "1CO",
+              "chapter": 5,
+              "verseFrom": 6,
+              "verseTo": 8
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -5422,7 +6483,7 @@
     {
       "date": "2027-03-29",
       "rite": "latin",
-      "seasonMl": "ഉയിർപ്പുകാലം (Monday within the Octave of Easter)",
+      "seasonMl": "ഉയിർപ്പിൻ അഷ്ടമകാലം (Monday within the Octave of Easter)",
       "seasonEn": "Monday within the Octave of Easter",
       "readings": [
         {
@@ -5430,7 +6491,17 @@
           "book": "ACT",
           "chapter": 2,
           "verseFrom": 14,
-          "verseTo": 14
+          "verseTo": 33,
+          "segments": [
+            {
+              "from": 14,
+              "to": 14
+            },
+            {
+              "from": 22,
+              "to": 33
+            }
+          ]
         },
         {
           "type": "GOSPEL",
@@ -5444,7 +6515,7 @@
     {
       "date": "2027-03-30",
       "rite": "latin",
-      "seasonMl": "ഉയിർപ്പുകാലം (Tuesday within the Octave of Easter)",
+      "seasonMl": "ഉയിർപ്പിൻ അഷ്ടമകാലം (Tuesday within the Octave of Easter)",
       "seasonEn": "Tuesday within the Octave of Easter",
       "readings": [
         {
@@ -5466,7 +6537,7 @@
     {
       "date": "2027-03-31",
       "rite": "latin",
-      "seasonMl": "ഉയിർപ്പുകാലം (Wednesday within the Octave of Easter)",
+      "seasonMl": "ഉയിർപ്പിൻ അഷ്ടമകാലം (Wednesday within the Octave of Easter)",
       "seasonEn": "Wednesday within the Octave of Easter",
       "readings": [
         {

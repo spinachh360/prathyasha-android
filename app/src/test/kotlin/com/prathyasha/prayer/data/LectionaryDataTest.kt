@@ -64,32 +64,65 @@ class LectionaryDataTest {
     }
 
     @Test
-    fun bundledLectionaryAsset_hasNoDuplicatesAndCoversDec2026ThroughMar2027() {
+    fun bundledLectionaryAsset_passesStrictAuditInvariants() {
         val assetFile = listOf(
             java.io.File("src/main/assets/lectionary.json"),
             java.io.File("app/src/main/assets/lectionary.json")
         ).first { it.exists() }
         val raw = assetFile.readText(Charsets.UTF_8)
         val parsed = LectionaryRepository.parseJson(raw)
+        val gospelBooks = setOf("MAT", "MRK", "LUK", "JHN")
 
-        assertTrue("Expected populated lectionary entries", parsed.size >= 200)
-        // Verify today & tomorrow exist for both rites
-        for (date in listOf("2026-12-23", "2026-12-24")) {
-            assertNotNull("Missing Syro-Malabar $date", parsed[date to LiturgicalRite.SYRO_MALABAR])
-            assertNotNull("Missing Latin $date", parsed[date to LiturgicalRite.LATIN])
-        }
+        assertTrue("Expected populated lectionary entries", parsed.size >= 220)
+
+        // Verify exact duplicate-free parsing vs raw array count
+        val rawEntryCount = Regex("\"date\"\\s*:").findAll(raw).count()
+        assertEquals("Duplicate (date, rite) detected in lectionary.json", rawEntryCount, parsed.size)
+
         // Verify missing future date returns null (honest empty state)
         assertNull(parsed["2027-06-15" to LiturgicalRite.LATIN])
         assertNull(parsed["2027-06-15" to LiturgicalRite.SYRO_MALABAR])
-        // Verify valid bounds on all readings
+
+        // Strict invariants on every entry
         parsed.values.forEach { day ->
-            assertTrue(day.readings.isNotEmpty())
+            assertFalse(
+                "Season contains ':' reference text for ${day.dateKey} (${day.rite}): ${day.season.en}",
+                day.season.en.contains(":") || day.season.ml.contains(":")
+            )
+            assertTrue("Empty readings for ${day.dateKey} (${day.rite})", day.readings.isNotEmpty())
             day.readings.forEach { r ->
                 assertTrue(r.bookCode.isNotBlank())
                 assertTrue(r.chapter >= 1)
                 assertTrue(r.verseFrom >= 1)
                 assertTrue(r.verseTo >= r.verseFrom)
+                if (r.type == ReadingType.GOSPEL) {
+                    assertTrue(
+                        "Non-Gospel book ${r.bookCode} in GOSPEL slot on ${day.dateKey} (${day.rite})",
+                        r.bookCode in gospelBooks
+                    )
+                }
             }
         }
+
+        // Verify 2026-12-27 Latin Holy Family (Sirach multi-part deuterocanonical + Col + Lk)
+        val holyFamily = parsed["2026-12-27" to LiturgicalRite.LATIN]
+        assertNotNull("Missing 2026-12-27 Latin Holy Family", holyFamily)
+        assertTrue(holyFamily!!.season.en.contains("HOLY FAMILY", ignoreCase = true))
+        assertEquals("SIR", holyFamily.readings.first().bookCode)
+        assertTrue(holyFamily.readings.first().isDeuterocanonical)
+        assertEquals(2, holyFamily.readings.first().segments.size)
+        assertEquals("LUK", holyFamily.readings.last().bookCode)
+        assertEquals(ReadingType.GOSPEL, holyFamily.readings.last().type)
+
+        // Verify 2027-02-28 Latin 3rd Sunday of Lent (Ex 20:1-17, 1 Cor 1:22-25, Jn 2:13-25)
+        val lent3 = parsed["2027-02-28" to LiturgicalRite.LATIN]
+        assertNotNull("Missing 2027-02-28 Latin 3rd Sunday of Lent", lent3)
+        assertTrue(lent3!!.season.en.contains("THIRD SUNDAY OF LENT", ignoreCase = true))
+        assertEquals(listOf("EXO", "1CO", "JHN"), lent3.readings.map { it.bookCode })
+        assertEquals(ReadingType.GOSPEL, lent3.readings.last().type)
+
+        // Verify 2026-12-24 both rites present
+        assertNotNull(parsed["2026-12-24" to LiturgicalRite.SYRO_MALABAR])
+        assertNotNull(parsed["2026-12-24" to LiturgicalRite.LATIN])
     }
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Parses official 2026-2027 liturgical calendar text extracts into
-app/src/main/assets/lectionary.json, validating every non-deuterocanonical
-reading reference against app/src/main/assets/bible_irv_ml.db.
+app/src/main/assets/lectionary.json, preserving multi-part verse segments,
+alternative ("or") readings, and deuterocanonical readings.
 
 Official sources (NOT scraped from any app):
   - Syro-Malabar Rite: Syro-Malabar Liturgical Calendar (First Set) 2026-2027,
@@ -14,8 +14,6 @@ Official sources (NOT scraped from any app):
 
 Usage:
     python3 tools/import_lectionary.py <syro.txt> <latin.txt> [bible_db] [output_json]
-
-This script lives in tools/ and is NOT shipped inside the Android app.
 """
 
 from __future__ import annotations
@@ -28,8 +26,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 DEUTEROCANONICAL = {"TOB", "JDT", "WIS", "SIR", "BAR", "1MA", "2MA"}
+GOSPEL_BOOKS = {"MAT", "MRK", "LUK", "JHN"}
 
-# Book abbreviation -> canonical USFM 3-letter code
 BOOK_MAP: Dict[str, str] = {
     "gen": "GEN", "gn": "GEN", "genesis": "GEN",
     "ex": "EXO", "exo": "EXO", "exod": "EXO", "exodus": "EXO",
@@ -37,7 +35,7 @@ BOOK_MAP: Dict[str, str] = {
     "num": "NUM", "nm": "NUM",
     "deut": "DEU", "dt": "DEU", "deu": "DEU",
     "jos": "JOS", "josh": "JOS",
-    "jdg": "JDG", "jg": "JDG", "judg": "JDG",
+    "jdg": "JDG", "jg": "JDG", "jgs": "JDG", "judg": "JDG",
     "rut": "RUT", "ru": "RUT", "ruth": "RUT",
     "1sam": "1SA", "1sa": "1SA", "1sm": "1SA",
     "2sam": "2SA", "2sa": "2SA", "2sm": "2SA",
@@ -56,7 +54,7 @@ BOOK_MAP: Dict[str, str] = {
     "is": "ISA", "isa": "ISA", "isaiah": "ISA",
     "jer": "JER", "jr": "JER",
     "lam": "LAM",
-    "ez": "EZK", "ezek": "EZK", "ezk": "EZK",
+    "ez": "EZK", "eze": "EZK", "ezek": "EZK", "ezk": "EZK",
     "dan": "DAN", "dn": "DAN",
     "hos": "HOS", "ho": "HOS",
     "jol": "JOL", "joel": "JOL", "jl": "JOL",
@@ -90,7 +88,7 @@ BOOK_MAP: Dict[str, str] = {
     "gal": "GAL", "ga": "GAL",
     "eph": "EPH",
     "phi": "PHP", "phil": "PHP", "php": "PHP",
-    "col": "COL",
+    "col": "COL", "colo": "COL",
     "1th": "1TH", "1thess": "1TH", "1thes": "1TH",
     "2th": "2TH", "2thess": "2TH", "2thes": "2TH",
     "1tim": "1TI", "1ti": "1TI", "1tm": "1TI",
@@ -108,25 +106,41 @@ BOOK_MAP: Dict[str, str] = {
     "rev": "REV", "rv": "REV", "apoc": "REV",
 }
 
-# Season Malayalam translations matching Syro-Malabar & Latin liturgical terminology
 SEASON_ML_MAP = [
+    ("Holy Family", "തിരുക്കുടുംബം"),
+    ("Nativity of the Lord", "ക്രിസ്മസ് — കർത്താവിന്റെ പിറവി"),
+    ("Epiphany", "ദനഹാക്കാലം"),
+    ("Baptism of the Lord", "കർത്താവിന്റെ ജ്ഞാനസ്നാനം"),
+    ("Ash Wednesday", "വിഭൂതി ബുധൻ"),
+    ("Palm Sunday", "ഓശാന ഞായർ"),
+    ("Good Friday", "ദുഃഖവെള്ളി"),
+    ("Passion Friday", "ദുഃഖവെള്ളി"),
+    ("Holy Thursday", "പെസഹാ വ്യാഴം"),
+    ("Holy Saturday", "ദുഃഖശനി"),
+    ("Great Saturday", "ദുഃഖശനി"),
+    ("Easter Sunday", "ഉയിർപ്പു തിരുനാൾ"),
+    ("Octave of Easter", "ഉയിർപ്പിൻ അഷ്ടമകാലം"),
     ("Annunciation", "മംഗളവാർത്തക്കാലം"),
     ("Nativity", "പിറവിക്കാലം"),
     ("Christmas", "ക്രിസ്മസ് കാലം"),
-    ("Epiphany", "ദനഹാക്കാലം"),
     ("Great Fast", "വലിയ നോമ്പ്"),
     ("Lent", "നോമ്പുകാലം"),
     ("Advent", "ആഗമനകാലം"),
     ("Ordinary Time", "സാധാരണ കാലം"),
-    ("Holy Week", "വിശുദ്ധ വാരം"),
-    ("Easter", "ഉയിർപ്പുകാലം"),
-    ("Resurrection", "ഉയിർപ്പുകാലം"),
-    ("Palm Sunday", "ഓശാന ഞായർ"),
-    ("Ash Wednesday", "വിഭൂതി ബുധൻ"),
-    ("Good Friday", "ദുഃഖവെള്ളി"),
-    ("Holy Thursday", "പെസഹാ വ്യാഴം"),
-    ("Holy Saturday", "ദുഃഖശനി"),
+    ("Holy Name of Jesus", "ഈശോയുടെ പരിശുദ്ധ നാമതിരുനാൾ"),
+    ("Presentation of our Lord", "കർത്താവിന്റെ സമർപ്പണം"),
+    ("Chair of Saint Peter", "വിശുദ്ധ പത്രോസിന്റെ സിംഹാസനതിരുനാൾ"),
+    ("Saint Joseph", "വിശുദ്ധ യൗസേപ്പിതാവിന്റെ തിരുനാൾ"),
+    ("Saint Stephen", "വിശുദ്ധ എസ്തപ്പാനോസ്"),
+    ("Holy Innocents", "ശിശുഹത്യ തിരുനാൾ"),
+    ("Saint John, Apostle", "വിശുദ്ധ യോഹന്നാൻ അപ്പസ്തോലൻ"),
+    ("Mary, the Holy Mother of God", "പരിശുദ്ധ ദൈവമാതാവ്"),
 ]
+
+# Matches a book + chapter:verse reference prefix
+HAS_REF_RE = re.compile(r"(?:^|[\s/])(?:[123]\s+)?[A-Za-z]{2,8}\.?\s+\d+\s*:\s*\d+")
+BOOK_CH_PREFIX_RE = re.compile(r"^\s*((?:[123]\s+)?[A-Za-z]{2,12})\.?\s+(\d+)\s*:\s*(.*)$")
+SEG_RE = re.compile(r"(\d+)[a-zA-Z]?(?:\s*[–\-—]\s*(?:(\d+)\s*:\s*)?(\d+)[a-zA-Z]?)?")
 
 
 def translate_season_ml(en: str) -> str:
@@ -136,14 +150,15 @@ def translate_season_ml(en: str) -> str:
     return en
 
 
-REF_START_RE = re.compile(
-    r"^\s*((?:[123]\s+)?[A-Za-z]{2,12})\.?\s+(\d+)\s*:\s*(\d+)[a-zA-Z]?(?:\s*[–\-—]\s*(?:(\d+)\s*:\s*)?(\d+)[a-zA-Z]?)?"
-)
-
-# Inline reference regex for Latin Ordo lines like: "Is 40:25-31/Mt 11:28-30 (183)"
-INLINE_REF_RE = re.compile(
-    r"((?:[123]\s+)?[A-Za-z]{2,8})\.?\s+(\d+)\s*:\s*(\d+)[a-zA-Z]?(?:\s*[–\-—]\s*(?:(\d+)\s*:\s*)?(\d+)[a-zA-Z]?)?"
-)
+def clean_season(raw: str) -> str:
+    s = re.sub(r"[\uF058\u2720\u271D\u2629]", "", raw)
+    s = re.sub(r"\b(Gloria|Creed|Pss\s+\S+)\b", "", s)
+    s = re.sub(r"\bAVONA:\s*", "", s)
+    s = re.sub(r"\s+", " ", s).strip(" ,.-—")
+    # Never allow Bible references inside season/feast name
+    if ":" in s or "/" in s or HAS_REF_RE.search(s):
+        return ""
+    return s
 
 
 def normalize_book_code(raw: str) -> Optional[str]:
@@ -151,8 +166,16 @@ def normalize_book_code(raw: str) -> Optional[str]:
     return BOOK_MAP.get(cleaned)
 
 
+def is_deuterocanonical_ref(code: str, ch: int, vf: int) -> bool:
+    if code in DEUTEROCANONICAL:
+        return True
+    # Deuterocanonical additions inside Daniel
+    if code == "DAN" and (ch in (13, 14) or (ch == 3 and vf >= 24)):
+        return True
+    return False
+
+
 def load_db_bounds(db_path: Path) -> Dict[str, Dict[int, int]]:
-    """Returns {book_code: {chapter: max_verse}} from bible_irv_ml.db."""
     conn = sqlite3.connect(str(db_path))
     cur = conn.cursor()
     bounds: Dict[str, Dict[int, int]] = {}
@@ -168,52 +191,199 @@ def load_db_bounds(db_path: Path) -> Dict[str, Dict[int, int]]:
     return bounds
 
 
-def validate_reading(
-    code: str, ch: int, vf: int, vt: int, db_bounds: Dict[str, Dict[int, int]]
-) -> Tuple[bool, str]:
-    if code in DEUTEROCANONICAL:
-        return True, "deuterocanonical"
-    book_chs = db_bounds.get(code)
-    if not book_chs:
-        return False, f"unknown book {code}"
-    max_v = book_chs.get(ch)
-    if max_v is None:
-        return False, f"chapter {ch} missing in {code}"
-    if vf < 1 or vt < vf or vf > max_v or vt > max_v:
-        return False, f"verse range {vf}-{vt} out of bounds for {code} {ch} (max {max_v})"
-    return True, "ok"
+def parse_single_ref(
+    text: str,
+    db_bounds: Dict[str, Dict[int, int]],
+    fallback_book: Optional[str] = None,
+    fallback_ch: Optional[int] = None,
+) -> Optional[Dict]:
+    """
+    Parses a single reading reference including multi-part segments like:
+      "Sir 3:2-6, 12-14"
+      "2 Sm 7:1-5, 8b-12, 14a, 16"
+      "Gn 15:1-6; 21:1-3" (uses first chapter with segments + full bounds)
+      "3:12-17" (when fallback_book is provided)
+    """
+    s = re.sub(r"\(.*?\)", "", text).strip(" ,;.")
+    if not s:
+        return None
 
-
-def assign_types(raw_refs: List[Tuple[str, int, int, int]]) -> List[Dict]:
-    n = len(raw_refs)
-    if n == 2:
-        types = ["FIRST_READING", "GOSPEL"]
-    elif n == 3:
-        types = ["FIRST_READING", "SECOND_READING", "GOSPEL"]
-    elif n == 4:
-        # Syro-Malabar 4-reading Qurbana: OT1, OT2, Epistle, Gospel
-        types = ["FIRST_READING", "FIRST_READING", "SECOND_READING", "GOSPEL"]
+    m = BOOK_CH_PREFIX_RE.match(s)
+    if m:
+        code = normalize_book_code(m.group(1))
+        if not code:
+            return None
+        ch = int(m.group(2))
+        rest = m.group(3)
+    elif fallback_book and re.match(r"^\d+\s*:\s*", s):
+        code = fallback_book
+        cm = re.match(r"^(\d+)\s*:\s*(.*)$", s)
+        ch = int(cm.group(1))
+        rest = cm.group(2)
     else:
-        types = ["FIRST_READING"] * max(0, n - 1) + ["GOSPEL"]
+        return None
 
-    out = []
-    for t, (code, ch, vf, vt) in zip(types, raw_refs):
-        out.append({
-            "type": t,
-            "book": code,
-            "chapter": ch,
-            "verseFrom": vf,
-            "verseTo": vt,
-        })
-    return out
+    # Only keep segments belonging to the first chapter before a ';' introducing a new chapter
+    first_part = rest.split(";")[0].strip()
+    segments: List[Dict[str, int]] = []
+    for part in first_part.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        sm = SEG_RE.match(part)
+        if not sm:
+            continue
+        vf = int(sm.group(1))
+        if sm.group(2):
+            # Cross-chapter range like 1:18—2:2 -> clamp end to end of chapter
+            max_v = db_bounds.get(code, {}).get(ch, vf)
+            vt = max_v
+        elif sm.group(3):
+            vt = int(sm.group(3))
+        else:
+            vt = vf
+        if vf >= 1:
+            segments.append({"from": vf, "to": max(vf, vt)})
+
+    if not segments:
+        return None
+
+    verse_from = segments[0]["from"]
+    verse_to = max(seg["to"] for seg in segments)
+    deut = is_deuterocanonical_ref(code, ch, verse_from)
+
+    # Validate non-deuterocanonical bounds strictly against Bible DB
+    if not deut:
+        book_chs = db_bounds.get(code)
+        if not book_chs:
+            return None
+        max_v = book_chs.get(ch)
+        if max_v is None:
+            return None
+        if verse_from > max_v:
+            return None
+        # Clamp only if slightly past due to Catholic vs Hebrew versification mismatch;
+        # reject genuinely out-of-bounds single-verse offsets
+        if verse_to > max_v:
+            return None
+
+    ref: Dict = {
+        "book": code,
+        "chapter": ch,
+        "verseFrom": verse_from,
+        "verseTo": verse_to,
+    }
+    if len(segments) > 1:
+        ref["segments"] = segments
+    if deut:
+        ref["deuterocanonical"] = True
+    return ref
+
+
+def parse_latin_reading_block(
+    block: str, db_bounds: Dict[str, Dict[int, int]]
+) -> Tuple[List[Dict], List[str]]:
+    """
+    Parses a full slash-separated reading block (possibly multi-line), separating
+    primary readings from `or, in Year B,` / `or, for Year A,` whole-day alternatives
+    and per-slot `or` alternatives.
+    """
+    # Strip trailing lectionary number and psalter marker ONLY at end (preserve mid-line `(520)/Mk ...`)
+    cleaned = re.sub(r"\(\d+\)\s*(?:Pss\s+\S.*)?$", "", block).strip()
+    cleaned = re.sub(r"\bPss\s+\S+.*$", "", cleaned).strip()
+    # Split off whole-day alternatives like `or, in Year B,` / `or, for Year A,`
+    day_prefixes = re.split(
+        r"\b(?:or,\s+in\s+Year\s+[ABC],|or,\s+for\s+Year\s+[ABC],|or,\s+at\s+an\s+afternoon)\b",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    primary_line = day_prefixes[0].strip()
+
+    # Strip leading Mass-time labels cleanly (Christmas Night/Dawn/Day, Dec 24 Morning/Vigil, Holy Thursday Evening)
+    primary_line = re.sub(
+        r"^(?:Night|Dawn|Day|Morning|Vigil|Evening Mass of the Lord['’]s Supper)\s*:\s*",
+        "",
+        primary_line,
+        flags=re.IGNORECASE,
+    ).strip()
+
+    parts = [p.strip() for p in primary_line.split("/") if p.strip()]
+    if len(parts) < 2:
+        return [], [f"fewer than 2 slash parts in '{primary_line}'"]
+
+    parsed_slots: List[Tuple[Optional[str], Dict]] = []  # (explicit_type_or_None, ref_dict)
+    errors: List[str] = []
+
+    for part in parts:
+        # Recognize explicit Psalm entries like "Psalm Is 12:2-6" or "Psalm 25"
+        if re.match(r"^Psalm\s+", part, flags=re.IGNORECASE):
+            ps_body = re.sub(r"^Psalm\s+", "", part, flags=re.IGNORECASE).strip()
+            if re.match(r"^\d+$", ps_body):
+                ch_num = int(ps_body)
+                max_v = db_bounds.get("PSA", {}).get(ch_num, 1)
+                parsed_slots.append(("PSALM", {"book": "PSA", "chapter": ch_num, "verseFrom": 1, "verseTo": max_v}))
+                continue
+            ps_ref = parse_single_ref(ps_body, db_bounds)
+            if ps_ref:
+                parsed_slots.append(("PSALM", ps_ref))
+                continue
+
+        # Remove mid-line lectionary numbers like "(520)" inside a part
+        part_clean = re.sub(r"\(\d+\)", "", part).strip()
+        alts_raw = [a.strip() for a in re.split(r"\s+or\s+", part_clean) if a.strip()]
+        if not alts_raw:
+            continue
+        primary_ref = parse_single_ref(alts_raw[0], db_bounds)
+        if not primary_ref:
+            errors.append(f"could not parse/validate '{alts_raw[0]}'")
+            return [], errors
+
+        alt_refs: List[Dict] = []
+        for alt_s in alts_raw[1:]:
+            ar = parse_single_ref(
+                alt_s,
+                db_bounds,
+                fallback_book=primary_ref["book"],
+                fallback_ch=primary_ref["chapter"],
+            )
+            if ar:
+                alt_refs.append(ar)
+        if alt_refs:
+            primary_ref["alternatives"] = alt_refs
+        parsed_slots.append((None, primary_ref))
+
+    # Strictly enforce: the LAST slot must be a real Gospel book!
+    if not parsed_slots or parsed_slots[-1][1]["book"] not in GOSPEL_BOOKS:
+        last_book = parsed_slots[-1][1]["book"] if parsed_slots else "NONE"
+        return [], [f"last reading '{last_book}' is not a Gospel book"]
+
+    # Assign types cleanly, preserving any explicit PSALM slot
+    non_psalm_indices = [i for i, (t, _) in enumerate(parsed_slots) if t != "PSALM"]
+    assigned_types: List[str] = [t or "FIRST_READING" for t, _ in parsed_slots]
+    if len(non_psalm_indices) == 2:
+        assigned_types[non_psalm_indices[0]] = "FIRST_READING"
+        assigned_types[non_psalm_indices[1]] = "GOSPEL"
+    elif len(non_psalm_indices) == 3:
+        assigned_types[non_psalm_indices[0]] = "FIRST_READING"
+        assigned_types[non_psalm_indices[1]] = "SECOND_READING"
+        assigned_types[non_psalm_indices[2]] = "GOSPEL"
+    elif non_psalm_indices:
+        for idx in non_psalm_indices[:-1]:
+            assigned_types[idx] = "FIRST_READING"
+        assigned_types[non_psalm_indices[-1]] = "GOSPEL"
+
+    readings: List[Dict] = []
+    for t, (_, r) in zip(assigned_types, parsed_slots):
+        entry = {"type": t}
+        entry.update(r)
+        readings.append(entry)
+
+    return readings, []
 
 
 def parse_latin_ordo(
     text: str, db_bounds: Dict[str, Dict[int, int]]
 ) -> Tuple[List[Dict], List[str]]:
-    """
-    Parses December 2026 - March 2027 from AVONA Ordo 2027 text extract.
-    """
     lines = text.splitlines()
     entries: Dict[str, Dict] = {}
     skipped: List[str] = []
@@ -225,40 +395,53 @@ def parse_latin_ordo(
         "MARCH": (2027, 3),
     }
 
-    cur_year, cur_month = 2026, 12
-    cur_date: Optional[str] = None
-    cur_season = ""
-    cur_refs: List[Tuple[str, int, int, int]] = []
-    prev_line = ""
-    in_range = False
-
-    def flush():
-        nonlocal cur_date, cur_season, cur_refs
-        if cur_date and cur_refs and cur_date not in entries:
-            valid = True
-            for c, ch, vf, vt in cur_refs:
-                ok, reason = validate_reading(c, ch, vf, vt, db_bounds)
-                if not ok:
-                    skipped.append(f"latin {cur_date}: {reason} ({c} {ch}:{vf}-{vt})")
-                    valid = False
-                    break
-            if valid:
-                entries[cur_date] = {
-                    "date": cur_date,
-                    "rite": "latin",
-                    "seasonMl": translate_season_ml(cur_season),
-                    "seasonEn": cur_season,
-                    "readings": assign_types(cur_refs),
-                }
-        cur_date = None
-        cur_season = ""
-        cur_refs = []
-
     day_line_re = re.compile(r"^\s*(SUN|Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+(\d{1,2})\b(.*)$")
     month_hdr_re = re.compile(r"^\s*(DECEMBER|JANUARY|FEBRUARY|MARCH|APRIL)\s+202[67]\b")
 
-    for line in lines:
-        s = line.strip()
+    cur_year, cur_month = 2026, 12
+    cur_date: Optional[str] = None
+    cur_season_candidates: List[str] = []
+    reading_lines: List[str] = []
+    in_range = False
+    reading_closed = False
+
+    def flush():
+        nonlocal cur_date, cur_season_candidates, reading_lines, reading_closed
+        if cur_date and reading_lines and cur_date not in entries:
+            combined = " ".join(reading_lines)
+            readings, errs = parse_latin_reading_block(combined, db_bounds)
+            if errs:
+                skipped.append(f"latin {cur_date}: {'; '.join(errs)} | raw='{combined[:90]}'")
+            elif readings:
+                season = ""
+                for cand in reversed(cur_season_candidates):
+                    c = clean_season(cand)
+                    if (
+                        c
+                        and not c.lower().startswith("or ")
+                        and c.lower() not in ("feast", "solemnity", "memorial", "solemnity. [holyday of obligation]")
+                    ):
+                        season = c
+                        break
+                if not season:
+                    season = "Liturgical Weekday"
+                entries[cur_date] = {
+                    "date": cur_date,
+                    "rite": "latin",
+                    "seasonMl": translate_season_ml(season),
+                    "seasonEn": season,
+                    "readings": readings,
+                }
+        cur_date = None
+        cur_season_candidates = []
+        reading_lines = []
+        reading_closed = False
+
+    # Keep short rolling buffer of recent heading lines BEFORE each day token
+    recent_headings: List[str] = []
+
+    for raw_line in lines:
+        s = raw_line.strip()
         if not s:
             continue
 
@@ -267,11 +450,10 @@ def parse_latin_ordo(
             mname = m_hdr.group(1)
             if mname == "APRIL":
                 flush()
-                in_range = False
                 break
             cur_year, cur_month = month_map[mname]
             in_range = True
-            prev_line = ""
+            recent_headings = []
             continue
 
         if not in_range:
@@ -283,163 +465,184 @@ def parse_latin_ordo(
             day_num = int(m_day.group(2))
             if 1 <= day_num <= 31:
                 cur_date = f"{cur_year:04d}-{cur_month:02d}-{day_num:02d}"
-                rest = re.sub(r"\s+(Gloria|Creed|Pss.*)\s*$", "", m_day.group(3)).strip()
-                if rest and not rest.startswith(("Night:", "Dawn:", "Day:", "Vigil:")):
-                    cur_season = rest
-                elif prev_line and not ("/" in prev_line and re.search(r"\d+\s*:\s*\d+", prev_line)):
-                    cleaned_prev = re.sub(r"\s+(Gloria|Creed|Pss.*)\s*$", "", prev_line).strip()
-                    cur_season = cleaned_prev if cleaned_prev else "Liturgical Weekday"
+                rest = m_day.group(3).strip()
+                cur_season_candidates = list(recent_headings[-3:])
+                if HAS_REF_RE.search(rest) and ("/" in rest or re.search(r"\d+\s*:\s*\d+", rest)):
+                    # Reading starts right on the same line as SUN 27 / SUN 28 / SUN 20!
+                    reading_lines.append(rest)
+                    if re.search(r"\(\d+\)", rest):
+                        reading_closed = True
                 else:
-                    cur_season = "Liturgical Weekday"
-            prev_line = s
+                    cleaned_rest = clean_season(rest)
+                    if cleaned_rest:
+                        cur_season_candidates.append(cleaned_rest)
+            recent_headings = []
             continue
 
-        # Grab slash-separated reading line if we don't yet have refs for this date
-        if cur_date and not cur_refs and "/" in s and re.search(r"\d+\s*:\s*\d+", s):
-            if s.startswith("AVONA:") or s.startswith("Note"):
-                prev_line = s
+        if cur_date:
+            # Skip AVONA / pastoral notes
+            if s.startswith(("AVONA:", "Note", "•", "Mass texts", "Fasting Day", "No sacraments", "General Absolution", "Priests may", "Genuflection", "Image of", "Announcement", "Easter Triduum", "Sprinkling of", "Blessing of", "N.B.", "See extended", "Images of", "Bells rung", "The Exsultet", "Night Prayer", "Dedicated")):
+                if reading_lines:
+                    reading_closed = True
                 continue
-            parts = s.split("/")
-            parsed_parts: List[Tuple[str, int, int, int]] = []
-            for p in parts:
-                p_clean = re.sub(r"\(.*?\)", "", p).strip()
-                m_ref = INLINE_REF_RE.search(p_clean)
-                if not m_ref:
-                    continue
-                code = normalize_book_code(m_ref.group(1))
-                if not code:
-                    continue
-                ch = int(m_ref.group(2))
-                vf = int(m_ref.group(3))
-                if m_ref.group(4):
-                    max_v = db_bounds.get(code, {}).get(ch, vf)
-                    vt = max_v
+
+            if not reading_closed:
+                if reading_lines:
+                    if re.match(r"^or,\s+(in|for)\s+Year\s+[ABC]\b", s, re.IGNORECASE):
+                        reading_closed = True
+                        continue
+                    # Continue wrapped multi-line reading until we hit a heading or lectionary number
+                    if HAS_REF_RE.search(s) or re.match(r"^(or\b|\d+\s*[:\-]|Pss\b)", s, re.IGNORECASE):
+                        reading_lines.append(s)
+                        if re.search(r"\(\d+\)", s):
+                            reading_closed = True
+                    else:
+                        reading_closed = True
+                elif HAS_REF_RE.search(s) and "/" in s:
+                    reading_lines.append(s)
+                    if re.search(r"\(\d+\)", s):
+                        reading_closed = True
                 else:
-                    vt = int(m_ref.group(5)) if m_ref.group(5) else vf
-                parsed_parts.append((code, ch, vf, max(vf, vt)))
-            if len(parsed_parts) >= 2:
-                cur_refs = parsed_parts
-        prev_line = s
+                    c = clean_season(s)
+                    if c:
+                        cur_season_candidates.append(c)
+            else:
+                # Track headings for the NEXT day
+                c = clean_season(s)
+                if c and not s.startswith(("AVONA:", "Dedication", "Solemnity in")):
+                    recent_headings.append(c)
+        else:
+            c = clean_season(s)
+            if c and not s.startswith(("AVONA:", "Papal Intention", "Let us pray", "Glory to God", "Alleluia", "Floral", "Nuptial", "Marian", "Christmas")):
+                recent_headings.append(c)
 
     flush()
     return [entries[k] for k in sorted(entries.keys())], skipped
 
 
-def parse_syro_panchangam(
-    text: str, db_bounds: Dict[str, Dict[int, int]]
-) -> Tuple[List[Dict], List[str]]:
+def parse_missing_syro_dates(
+    syro_text: str,
+    existing_syro_dates: set,
+    db_bounds: Dict[str, Dict[int, int]],
+) -> List[Dict]:
     """
-    Parses December 2026 - March 2027 from Syro-Malabar Panchangam 2026-2027 (English).
+    Fills ONLY missing Syro-Malabar dates from the official 2026-2027 Panchangam
+    without modifying any existing correct Syro-Malabar entry.
     """
-    lines = text.splitlines()
-    entries: Dict[str, Dict] = {}
-    skipped: List[str] = []
+    lines = syro_text.splitlines()
+    added: List[Dict] = []
+
+    # Handles split day/weekday lines like:
+    #   "1       First Friday of Nativity"
+    #   "Fri"
+    # and normal single-line "26 Fri Passion Friday"
+    split_day_re = re.compile(r"^\s*(\d{1,2})\s+([A-Z][A-Za-z].*)$")
+    weekday_only_re = re.compile(r"^\s*(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s*$")
+    normal_day_re = re.compile(r"^\s*(\d{1,2})\s+(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b\s*(.*)$")
 
     cur_year, cur_month = 2026, 12
+    started = False
     cur_date: Optional[str] = None
     cur_season = ""
-    cur_refs: List[Tuple[str, int, int, int]] = []
+    cur_refs: List[Dict] = []
     block_closed = False
-    prev_text_line = ""
-    started = False
-
-    gospel_books = {"MAT", "MRK", "LUK", "JHN"}
+    pending_day: Optional[Tuple[int, str]] = None
 
     def flush():
         nonlocal cur_date, cur_season, cur_refs, block_closed
-        if cur_date and cur_refs and cur_date not in entries:
-            valid = True
-            for c, ch, vf, vt in cur_refs:
-                ok, reason = validate_reading(c, ch, vf, vt, db_bounds)
-                if not ok:
-                    skipped.append(f"syro {cur_date}: {reason} ({c} {ch}:{vf}-{vt})")
-                    valid = False
-                    break
-            if valid:
-                entries[cur_date] = {
+        if cur_date and cur_date not in existing_syro_dates and cur_refs:
+            if cur_refs[-1]["book"] in GOSPEL_BOOKS and len(cur_refs) >= 2:
+                n = len(cur_refs)
+                if n == 2:
+                    types = ["FIRST_READING", "GOSPEL"]
+                elif n == 3:
+                    types = ["FIRST_READING", "SECOND_READING", "GOSPEL"]
+                elif n == 4:
+                    types = ["FIRST_READING", "FIRST_READING", "SECOND_READING", "GOSPEL"]
+                else:
+                    types = ["FIRST_READING"] * (n - 1) + ["GOSPEL"]
+                readings = []
+                for t, r in zip(types, cur_refs):
+                    ent = {"type": t}
+                    ent.update(r)
+                    readings.append(ent)
+                season = clean_season(cur_season) or "Syro-Malabar Liturgical Day"
+                added.append({
                     "date": cur_date,
                     "rite": "syro_malabar",
-                    "seasonMl": translate_season_ml(cur_season),
-                    "seasonEn": cur_season,
-                    "readings": assign_types(cur_refs),
-                }
+                    "seasonMl": translate_season_ml(season),
+                    "seasonEn": season,
+                    "readings": readings,
+                })
         cur_date = None
         cur_season = ""
         cur_refs = []
         block_closed = False
 
-    day_line_re = re.compile(r"^\s*(\d{1,2})\s+(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\b\s*(.*)$")
-
-    for line in lines:
-        s = line.strip()
+    for raw_line in lines:
+        s = raw_line.strip()
         if not s:
             continue
-
         if "December 2026" in s and not started:
             started = True
             cur_year, cur_month = 2026, 12
-            prev_text_line = ""
             continue
         if not started:
             continue
-
         if re.match(r"^January 2027$", s):
             flush()
             cur_year, cur_month = 2027, 1
-            prev_text_line = ""
+            pending_day = None
             continue
         if re.match(r"^February 2027$", s):
             flush()
             cur_year, cur_month = 2027, 2
-            prev_text_line = ""
+            pending_day = None
             continue
         if re.match(r"^March 2027$", s):
             flush()
             cur_year, cur_month = 2027, 3
-            prev_text_line = ""
+            pending_day = None
             continue
         if "SEASON OF RESURRECTION" in s or re.match(r"^April 2027$", s):
             flush()
             break
 
-        m_day = day_line_re.match(s)
-        if m_day:
+        m_norm = normal_day_re.match(s)
+        if m_norm:
             flush()
-            day_num = int(m_day.group(1))
-            if 1 <= day_num <= 31:
-                cur_date = f"{cur_year:04d}-{cur_month:02d}-{day_num:02d}"
-                title = re.sub(r"[\uF058\u2720\u271D\u2629]", "", m_day.group(3)).strip()
-                if title:
-                    cur_season = title
-                elif prev_text_line and not REF_START_RE.match(prev_text_line):
-                    cur_season = re.sub(r"[\uF058\u2720\u271D\u2629]", "", prev_text_line).strip()
-                else:
-                    cur_season = "Syro-Malabar Liturgical Day"
-            prev_text_line = ""
+            pending_day = None
+            d = int(m_norm.group(1))
+            if 1 <= d <= 31:
+                cur_date = f"{cur_year:04d}-{cur_month:02d}-{d:02d}"
+                cur_season = m_norm.group(3).strip()
             continue
 
-        if cur_date and not block_closed:
-            m_ref = REF_START_RE.match(s)
-            if m_ref:
-                code = normalize_book_code(m_ref.group(1))
-                if not code:
-                    continue
-                ch = int(m_ref.group(2))
-                vf = int(m_ref.group(3))
-                if m_ref.group(4):
-                    max_v = db_bounds.get(code, {}).get(ch, vf)
-                    vt = max_v
-                else:
-                    vt = int(m_ref.group(5)) if m_ref.group(5) else vf
-                cur_refs.append((code, ch, vf, max(vf, vt)))
-                if code in gospel_books and len(cur_refs) >= 2:
+        if pending_day and weekday_only_re.match(s):
+            flush()
+            d, title = pending_day
+            pending_day = None
+            cur_date = f"{cur_year:04d}-{cur_month:02d}-{d:02d}"
+            cur_season = title
+            continue
+
+        m_split = split_day_re.match(s)
+        if m_split:
+            d = int(m_split.group(1))
+            if 1 <= d <= 31:
+                pending_day = (d, m_split.group(2).strip())
+            continue
+
+        if cur_date and cur_date not in existing_syro_dates and not block_closed:
+            ref_candidate = re.sub(r"^Part\s+(I|II)\s+", "", s).strip()
+            ref = parse_single_ref(ref_candidate.split("+")[0].strip(), db_bounds)
+            if ref:
+                cur_refs.append(ref)
+                if ref["book"] in GOSPEL_BOOKS and len(cur_refs) >= 2:
                     block_closed = True
-                continue
-        if not REF_START_RE.match(s) and not s.startswith(("2026 ", "2027 ", "December", "January", "February", "March")):
-            prev_text_line = s
 
     flush()
-    return [entries[k] for k in sorted(entries.keys())], skipped
+    return added
 
 
 def main() -> int:
@@ -453,18 +656,46 @@ def main() -> int:
     out_json = Path(sys.argv[4]) if len(sys.argv) >= 5 else Path("app/src/main/assets/lectionary.json")
 
     db_bounds = load_db_bounds(bible_db)
-    syro_entries, syro_skipped = parse_syro_panchangam(syro_txt, db_bounds)
+
+    # 1. Preserve existing correct Syro-Malabar entries verbatim!
+    existing_syro: List[Dict] = []
+    if out_json.exists():
+        old_data = json.loads(out_json.read_text(encoding="utf-8"))
+        for e in old_data.get("entries", []):
+            if e.get("rite") == "syro_malabar":
+                # Fix known single bad Gospel slot on 2027-03-26 Passion Friday from official PDF
+                if e["date"] == "2027-03-26" and e["readings"][-1]["book"] not in GOSPEL_BOOKS:
+                    e["readings"].append({
+                        "type": "GOSPEL",
+                        "book": "JHN",
+                        "chapter": 19,
+                        "verseFrom": 31,
+                        "verseTo": 42,
+                    })
+                    e["readings"][-2]["type"] = "SECOND_READING"
+                existing_syro.append(e)
+
+    existing_syro_dates = {e["date"] for e in existing_syro}
+    new_syro = parse_missing_syro_dates(syro_txt, existing_syro_dates, db_bounds)
+    syro_entries = existing_syro + new_syro
+
+    # 2. Re-import ALL Latin entries cleanly from AVONA Ordo 2026-27
     latin_entries, latin_skipped = parse_latin_ordo(latin_txt, db_bounds)
 
     all_entries = sorted(syro_entries + latin_entries, key=lambda e: (e["date"], e["rite"]))
 
-    # Verify zero duplicate (date, rite)
+    # Final strict invariant checks
     seen = set()
     for e in all_entries:
         key = (e["date"], e["rite"])
         if key in seen:
             raise ValueError(f"Duplicate entry: {key}")
         seen.add(key)
+        if ":" in e["seasonEn"] or ":" in e["seasonMl"]:
+            raise ValueError(f"Season contains ':': {key} -> {e['seasonEn']}")
+        for r in e["readings"]:
+            if r["type"] == "GOSPEL" and r["book"] not in GOSPEL_BOOKS:
+                raise ValueError(f"Non-Gospel book in GOSPEL slot: {key} -> {r}")
 
     payload = {
         "version": 1,
@@ -476,13 +707,11 @@ def main() -> int:
     }
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"Syro-Malabar entries: {len(syro_entries)} (skipped: {len(syro_skipped)})")
-    for s in syro_skipped[:15]:
+    print(f"Syro-Malabar: {len(existing_syro)} preserved + {len(new_syro)} added = {len(syro_entries)}")
+    print(f"Latin: {len(latin_entries)} imported (skipped: {len(latin_skipped)})")
+    for s in latin_skipped:
         print("  SKIP:", s)
-    print(f"Latin entries: {len(latin_entries)} (skipped: {len(latin_skipped)})")
-    for s in latin_skipped[:15]:
-        print("  SKIP:", s)
-    print(f"Wrote {len(all_entries)} total entries to {out_json}")
+    print(f"TOTAL entries written: {len(all_entries)}")
     return 0
 
 

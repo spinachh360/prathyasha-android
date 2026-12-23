@@ -5,15 +5,23 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+data class VerseSegment(
+    val from: Int,
+    val to: Int
+)
+
 data class LectionaryReading(
     val type: ReadingType,
     val bookCode: String,
     val chapter: Int,
     val verseFrom: Int,
-    val verseTo: Int
+    val verseTo: Int,
+    val segments: List<VerseSegment> = emptyList(),
+    val deuterocanonicalFlag: Boolean = false,
+    val alternatives: List<LectionaryReading> = emptyList()
 ) {
     val isDeuterocanonical: Boolean
-        get() = bookCode.uppercase(Locale.US) in DEUTEROCANONICAL_BOOKS
+        get() = deuterocanonicalFlag || bookCode.uppercase(Locale.US) in DEUTEROCANONICAL_BOOKS
 
     fun formatReference(
         language: AppLanguage,
@@ -24,10 +32,12 @@ data class LectionaryReading(
             if (language == AppLanguage.ML) it.nameMl else it.nameEn
         } ?: DEUTEROCANONICAL_BOOKS[code]?.get(language) ?: code
 
-        val versePart = if (verseFrom == verseTo) {
-            "$verseFrom"
-        } else {
-            "$verseFrom-$verseTo"
+        val versePart = when {
+            segments.isNotEmpty() -> segments.joinToString(", ") { seg ->
+                if (seg.from == seg.to) "${seg.from}" else "${seg.from}-${seg.to}"
+            }
+            verseFrom == verseTo -> "$verseFrom"
+            else -> "$verseFrom-$verseTo"
         }
         return "$bookName $chapter:$versePart"
     }
@@ -146,13 +156,35 @@ class LectionaryRepository(context: Context) {
                         val verseFrom = (rObj["verseFrom"] as? Number)?.toInt() ?: -1
                         val verseTo = (rObj["verseTo"] as? Number)?.toInt() ?: verseFrom
                         if (bookCode.isEmpty() || chapter <= 0 || verseFrom <= 0) continue
+                        val segments = parseSegments(rObj["segments"])
+                        val deutFlag = (rObj["deuterocanonical"] as? Boolean) ?: false
+                        val alts = (rObj["alternatives"] as? List<*>)?.mapNotNull { altItem ->
+                            val aObj = altItem as? Map<*, *> ?: return@mapNotNull null
+                            val aCode = (aObj["book"] as? String)?.trim()?.uppercase(Locale.US).orEmpty()
+                            val aCh = (aObj["chapter"] as? Number)?.toInt() ?: -1
+                            val aVf = (aObj["verseFrom"] as? Number)?.toInt() ?: -1
+                            val aVt = (aObj["verseTo"] as? Number)?.toInt() ?: aVf
+                            if (aCode.isEmpty() || aCh <= 0 || aVf <= 0) return@mapNotNull null
+                            LectionaryReading(
+                                type = type,
+                                bookCode = aCode,
+                                chapter = aCh,
+                                verseFrom = aVf,
+                                verseTo = aVt.coerceAtLeast(aVf),
+                                segments = parseSegments(aObj["segments"]),
+                                deuterocanonicalFlag = (aObj["deuterocanonical"] as? Boolean) ?: false
+                            )
+                        } ?: emptyList()
                         add(
                             LectionaryReading(
                                 type = type,
                                 bookCode = bookCode,
                                 chapter = chapter,
                                 verseFrom = verseFrom,
-                                verseTo = verseTo.coerceAtLeast(verseFrom)
+                                verseTo = verseTo.coerceAtLeast(verseFrom),
+                                segments = segments,
+                                deuterocanonicalFlag = deutFlag,
+                                alternatives = alts
                             )
                         )
                     }
@@ -168,6 +200,16 @@ class LectionaryRepository(context: Context) {
                 }
             }
             return result
+        }
+
+        private fun parseSegments(raw: Any?): List<VerseSegment> {
+            val list = raw as? List<*> ?: return emptyList()
+            return list.mapNotNull { item ->
+                val obj = item as? Map<*, *> ?: return@mapNotNull null
+                val f = (obj["from"] as? Number)?.toInt() ?: return@mapNotNull null
+                val t = (obj["to"] as? Number)?.toInt() ?: f
+                if (f <= 0) null else VerseSegment(f, t.coerceAtLeast(f))
+            }
         }
     }
 }
