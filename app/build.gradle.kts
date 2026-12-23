@@ -19,8 +19,14 @@ android {
     val ksPassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
     val keyAliasEnv = System.getenv("RELEASE_KEY_ALIAS")
     val keyPasswordEnv = System.getenv("RELEASE_KEY_PASSWORD")
-    val isReleaseTaskRequested = gradle.startParameter.taskNames.any {
-      it.contains("Release", ignoreCase = true)
+    // Detect release tasks including Gradle camel-case abbreviations
+    // (e.g. `aR`, `asR`, `bR` for assembleRelease/bundleRelease), where the
+    // capital R is the abbreviated "Release" word. A plain
+    // contains("Release") check would let `aR` produce an unsigned APK.
+    val isReleaseTaskRequested = gradle.startParameter.taskNames.any { task ->
+      val segment = task.substringAfterLast(':')
+      segment.contains("Release", ignoreCase = true) ||
+        segment.matches(Regex("^[a-z]+R[a-z]*$"))
     }
 
     if (!ksPath.isNullOrBlank()) {
