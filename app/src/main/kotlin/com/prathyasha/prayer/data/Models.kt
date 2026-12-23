@@ -78,9 +78,11 @@ data class ReadingEntry(
 )
 
 data class BibleReadingDay(
-    val dayOffset: Int, // -1 Yesterday, 0 Today, +1 Tomorrow
+    val dayOffset: Int, // 0, 1, 2 for sample entries
     val liturgicalSeason: LocalizedText,
-    val readings: List<ReadingEntry>
+    val readings: List<ReadingEntry>,
+    val dateKey: String? = null, // ISO "YYYY-MM-DD" when tied to a real calendar date
+    val isSample: Boolean = dateKey == null
 )
 
 data class PrayerNote(

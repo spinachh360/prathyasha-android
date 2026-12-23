@@ -164,7 +164,7 @@ fun PrathyashaDrawerSheet(
                 onClick = onSelectHome
             )
             DrawerRowItem(
-                label = if (language == AppLanguage.ML) "ബൈബിൾ വായന ($selectedRiteTitle)" else "Bible Readings ($selectedRiteTitle)",
+                label = if (language == AppLanguage.ML) "ബൈബിൾ വായന (മാതൃക)" else "Bible Readings (Sample)",
                 icon = Icons.Rounded.AutoStories,
                 selected = currentDestination == AppDestination.BIBLE,
                 onClick = onSelectBible

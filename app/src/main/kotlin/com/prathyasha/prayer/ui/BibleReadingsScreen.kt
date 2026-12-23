@@ -91,15 +91,24 @@ fun BibleReadingsScreen(
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
-    var dayOffset by remember { mutableIntStateOf(0) } // -1, 0, +1
+    var sampleIndex by remember { mutableIntStateOf(0) } // 0 = Mon, 1 = Tue, 2 = Wed sample
     var showRiteSheet by remember { mutableStateOf(false) }
-    var expandedIndex by remember(dayOffset, selectedRite) { mutableIntStateOf(0) }
+    var expandedIndex by remember(sampleIndex, selectedRite) { mutableIntStateOf(0) }
 
-    val readingDay = remember(selectedRite, dayOffset) {
-        BibleReadingsData.getReadingDay(selectedRite, dayOffset)
+    val todayIsoKey = remember { BibleReadingsData.todayIsoDateKey() }
+    val todayLabel = remember(language) { BibleReadingsData.formattedTodayLabel(language) }
+    val todayReading = remember(selectedRite, todayIsoKey) {
+        BibleReadingsData.getReadingForDate(selectedRite, todayIsoKey)
     }
-    val dateLabel = remember(dayOffset, language) {
-        BibleReadingsData.formattedDateForOffset(dayOffset, language)
+
+    val activeReadingDay = remember(selectedRite, sampleIndex, todayReading) {
+        todayReading ?: BibleReadingsData.getSampleReadingDay(selectedRite, sampleIndex)
+    }
+
+    val sampleDayTitle = when (sampleIndex) {
+        0 -> if (language == AppLanguage.ML) "മാതൃക 1 — തിങ്കൾ" else "Sample 1 — Monday"
+        1 -> if (language == AppLanguage.ML) "മാതൃക 2 — ചൊവ്വ" else "Sample 2 — Tuesday"
+        else -> if (language == AppLanguage.ML) "മാതൃക 3 — ബുധൻ" else "Sample 3 — Wednesday"
     }
 
     LazyColumn(
@@ -109,7 +118,7 @@ fun BibleReadingsScreen(
         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Hero banner with Rite selector + Day selector
+        // Hero banner with Rite selector + Sample switcher
         item {
             Box(
                 modifier = Modifier
@@ -152,7 +161,10 @@ fun BibleReadingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
                             IconButton(onClick = onOpenDrawer) {
                                 Icon(
                                     imageVector = Icons.Rounded.Menu,
@@ -161,10 +173,15 @@ fun BibleReadingsScreen(
                                 )
                             }
                             Text(
-                                text = if (language == AppLanguage.ML) "ബൈബിൾ വായന" else "Bible Readings",
-                                style = MaterialTheme.typography.titleLarge,
+                                text = if (language == AppLanguage.ML) {
+                                    "ബൈബിൾ വായന (മാതൃക)"
+                                } else {
+                                    "Bible Readings (Sample)"
+                                },
+                                style = MaterialTheme.typography.titleMedium,
                                 color = Color(0xFFFAF6EE),
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
                             )
                         }
 
@@ -205,10 +222,10 @@ fun BibleReadingsScreen(
                         }
                     }
 
-                    // Date + Liturgical Season + Selected Rite badge
+                    // Sample day label (or real date only when date-keyed reading exists) + Season + Rite
                     Column(modifier = Modifier.padding(horizontal = 6.dp)) {
                         Text(
-                            text = dateLabel,
+                            text = if (todayReading != null) todayLabel else sampleDayTitle,
                             style = MaterialTheme.typography.headlineSmall,
                             color = Color(0xFFFAF6EE),
                             fontWeight = FontWeight.SemiBold
@@ -225,54 +242,117 @@ fun BibleReadingsScreen(
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
-                                text = readingDay.liturgicalSeason.get(language),
+                                text = activeReadingDay.liturgicalSeason.get(language),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFFF6E8C8)
                             )
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = selectedRite.title.get(language),
+                            text = "${selectedRite.title.get(language)} • " + if (todayReading == null) {
+                                if (language == AppLanguage.ML) "പ്രതിദിന വായനകൾ ഉടൻ വരുന്നു" else "Daily readings coming soon"
+                            } else {
+                                if (language == AppLanguage.ML) "തിരുവെഴുത്ത് വായനകൾ" else "Liturgy of the Word"
+                            },
                             style = MaterialTheme.typography.labelMedium,
                             color = Color(0xFFD6EADF),
                             modifier = Modifier.clickable { showRiteSheet = true }
                         )
                     }
 
-                    // Day switcher pills: < | Yesterday | Today | Tomorrow | >
+                    // Sample switcher pills: < | Sample 1 | Sample 2 | Sample 3 | >
+                    if (todayReading == null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            DayArrowButton(
+                                icon = Icons.Rounded.ChevronLeft,
+                                enabled = sampleIndex > 0,
+                                onClick = { if (sampleIndex > 0) sampleIndex-- }
+                            )
+                            DayPill(
+                                label = if (language == AppLanguage.ML) "മാതൃക 1" else "Sample 1",
+                                selected = sampleIndex == 0,
+                                onClick = { sampleIndex = 0 },
+                                modifier = Modifier.weight(1f)
+                            )
+                            DayPill(
+                                label = if (language == AppLanguage.ML) "മാതൃക 2" else "Sample 2",
+                                selected = sampleIndex == 1,
+                                onClick = { sampleIndex = 1 },
+                                modifier = Modifier.weight(1f)
+                            )
+                            DayPill(
+                                label = if (language == AppLanguage.ML) "മാതൃക 3" else "Sample 3",
+                                selected = sampleIndex == 2,
+                                onClick = { sampleIndex = 2 },
+                                modifier = Modifier.weight(1f)
+                            )
+                            DayArrowButton(
+                                icon = Icons.Rounded.ChevronRight,
+                                enabled = sampleIndex < 2,
+                                onClick = { if (sampleIndex < 2) sampleIndex++ }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Honest empty-state notice when no real calendar-date reading exists for today
+        if (todayReading == null) {
+            item {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        DayArrowButton(
-                            icon = Icons.Rounded.ChevronLeft,
-                            enabled = dayOffset > -1,
-                            onClick = { if (dayOffset > -1) dayOffset-- }
-                        )
-                        DayPill(
-                            label = if (language == AppLanguage.ML) "ഇന്നലെ" else "Yesterday",
-                            selected = dayOffset == -1,
-                            onClick = { dayOffset = -1 },
-                            modifier = Modifier.weight(1f)
-                        )
-                        DayPill(
-                            label = if (language == AppLanguage.ML) "ഇന്ന്" else "Today",
-                            selected = dayOffset == 0,
-                            onClick = { dayOffset = 0 },
-                            modifier = Modifier.weight(1f)
-                        )
-                        DayPill(
-                            label = if (language == AppLanguage.ML) "നാളെ" else "Tomorrow",
-                            selected = dayOffset == 1,
-                            onClick = { dayOffset = 1 },
-                            modifier = Modifier.weight(1f)
-                        )
-                        DayArrowButton(
-                            icon = Icons.Rounded.ChevronRight,
-                            enabled = dayOffset < 1,
-                            onClick = { if (dayOffset < 1) dayOffset++ }
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "പ്രതിദിന വായനകൾ ഉടൻ വരുന്നു"
+                                } else {
+                                    "Daily readings coming soon"
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "$todayLabel-നുള്ള പൂർണ്ണ വായന ഇപ്പോൾ ലഭ്യമല്ല. താഴെ 3 മാതൃകാ ദിവസങ്ങളിലെ വായനകൾ കാണാം."
+                                } else {
+                                    "No reading is loaded for $todayLabel yet. Below are 3 sample days to preview the format."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -287,15 +367,19 @@ fun BibleReadingsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (language == AppLanguage.ML) "ഇന്നത്തെ തിരുവെഴുത്ത് വായനകൾ" else "Liturgy of the Word",
+                        text = if (todayReading == null) {
+                            if (language == AppLanguage.ML) "മാതൃകാ തിരുവെഴുത്ത് വായനകൾ" else "Sample Readings"
+                        } else {
+                            if (language == AppLanguage.ML) "തിരുവെഴുത്ത് വായനകൾ" else "Liturgy of the Word"
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "${selectedRite.title.get(language)} • ${readingDay.readings.size} readings",
+                        text = "${selectedRite.title.get(language)} • ${activeReadingDay.readings.size} readings",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -307,16 +391,23 @@ fun BibleReadingsScreen(
                         .clip(RoundedCornerShape(50))
                         .smoothClickable {
                             val summary = buildString {
-                                append("${readingDay.liturgicalSeason.get(language)} (${selectedRite.title.get(language)})\n")
-                                append("$dateLabel\n\n")
-                                readingDay.readings.forEach { r ->
+                                append("${activeReadingDay.liturgicalSeason.get(language)} (${selectedRite.title.get(language)})\n")
+                                if (todayReading != null) {
+                                    append("$todayLabel\n")
+                                }
+                                append("\n")
+                                activeReadingDay.readings.forEach { r ->
                                     append("${r.type.label.get(language)}: ${r.reference.get(language)}\n")
                                     append("${r.summary.get(language)}\n\n")
                                 }
                             }
                             shareText(
                                 context,
-                                if (language == AppLanguage.ML) "ബൈബിൾ വായന" else "Daily Bible Readings",
+                                if (todayReading == null) {
+                                    if (language == AppLanguage.ML) "ബൈബിൾ വായന (മാതൃക)" else "Bible Readings (Sample)"
+                                } else {
+                                    if (language == AppLanguage.ML) "ബൈബിൾ വായന" else "Bible Readings"
+                                },
                                 summary
                             )
                         }
@@ -344,8 +435,8 @@ fun BibleReadingsScreen(
 
         // Animated readings list
         itemsIndexed(
-            items = readingDay.readings,
-            key = { index, r -> "${selectedRite.key}_${dayOffset}_${index}_${r.reference.en}" }
+            items = activeReadingDay.readings,
+            key = { index, r -> "${selectedRite.key}_${todayReading?.dateKey ?: "sample_$sampleIndex"}_${index}_${r.reference.en}" }
         ) { index, reading ->
             AnimatedContent(
                 targetState = reading,

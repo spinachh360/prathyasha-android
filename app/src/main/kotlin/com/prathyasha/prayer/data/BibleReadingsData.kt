@@ -5,22 +5,77 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * Curated daily Bible reading guide (Liturgy of the Word) supporting both
+ * Offline Bible reading guide (Liturgy of the Word) supporting both
  * Syro-Malabar and Latin rite calendars with Malayalam & English reflections.
  *
- * Readings use concise original summaries & devotional reflections paired with
- * exact scripture citations so the app works completely offline.
+ * Currently includes 3 clearly-labelled sample days per rite. Real calendar-date
+ * lectionary entries should be added to [readingsByDate] (keyed by ISO "YYYY-MM-DD").
+ * [getReadingForDate] intentionally returns null when no real reading exists for a date.
  */
 object BibleReadingsData {
 
-    fun getReadingDay(rite: LiturgicalRite, dayOffset: Int): BibleReadingDay {
+    /**
+     * Real calendar-date keyed lectionary data: Pair(rite, "YYYY-MM-DD") -> BibleReadingDay.
+     * Keep empty until verified full-year lectionary data is added.
+     */
+    private val readingsByDate: Map<Pair<LiturgicalRite, String>, BibleReadingDay> = emptyMap()
+
+    /**
+     * Looks up a real reading for the given [rite] and calendar date ([year], [month] 1-12, [day] 1-31).
+     * Returns null when no verified reading exists for that date (never substitutes sample data).
+     */
+    fun getReadingForDate(rite: LiturgicalRite, year: Int, month: Int, day: Int): BibleReadingDay? {
+        val dateKey = String.format(Locale.US, "%04d-%02d-%02d", year, month, day)
+        return getReadingForDate(rite, dateKey)
+    }
+
+    /**
+     * Looks up a real reading for the given [rite] and ISO date key ("YYYY-MM-DD").
+     * Returns null when no verified reading exists for that date.
+     */
+    fun getReadingForDate(rite: LiturgicalRite, dateKey: String): BibleReadingDay? {
+        return readingsByDate[rite to dateKey]
+    }
+
+    /** Returns today's ISO date key ("YYYY-MM-DD") using the device calendar (API 24+ safe). */
+    fun todayIsoDateKey(): String {
+        val cal = Calendar.getInstance()
+        return String.format(
+            Locale.US,
+            "%04d-%02d-%02d",
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH)
+        )
+    }
+
+    /** Returns a human-readable label for today's date (used only in the empty-state notice). */
+    fun formattedTodayLabel(language: AppLanguage): String {
+        val cal = Calendar.getInstance()
+        val pattern = if (language == AppLanguage.ML) "d MMM yyyy, EEEE" else "EEEE, d MMMM yyyy"
+        return SimpleDateFormat(pattern, Locale.getDefault()).format(cal.time)
+    }
+
+    /**
+     * Returns the 3 clearly-labelled sample reading days for [rite].
+     * Indices: 0 = Monday sample, 1 = Tuesday sample, 2 = Wednesday sample.
+     */
+    fun getSampleReadings(rite: LiturgicalRite): List<BibleReadingDay> {
+        return listOf(
+            getSampleReadingDay(rite, 0),
+            getSampleReadingDay(rite, 1),
+            getSampleReadingDay(rite, 2)
+        )
+    }
+
+    fun getSampleReadingDay(rite: LiturgicalRite, sampleIndex: Int): BibleReadingDay {
         return when (rite) {
-            LiturgicalRite.SYRO_MALABAR -> when (dayOffset) {
-                -1 -> BibleReadingDay(
-                    dayOffset = -1,
+            LiturgicalRite.SYRO_MALABAR -> when (sampleIndex) {
+                0 -> BibleReadingDay(
+                    dayOffset = 0,
                     liturgicalSeason = LocalizedText(
-                        "മംഗളവാർത്തക്കാലം — തിങ്കൾ",
-                        "Season of Annunciation — Monday"
+                        "മാതൃക — മംഗളവാർത്തക്കാലം (തിങ്കൾ)",
+                        "Sample — Season of Annunciation (Monday)"
                     ),
                     readings = listOf(
                         ReadingEntry(
@@ -73,11 +128,11 @@ object BibleReadingsData {
                         )
                     )
                 )
-                1 -> BibleReadingDay(
-                    dayOffset = 1,
+                2 -> BibleReadingDay(
+                    dayOffset = 2,
                     liturgicalSeason = LocalizedText(
-                        "മംഗളവാർത്തക്കാലം — ബുധൻ",
-                        "Season of Annunciation — Wednesday"
+                        "മാതൃക — മംഗളവാർത്തക്കാലം (ബുധൻ)",
+                        "Sample — Season of Annunciation (Wednesday)"
                     ),
                     readings = listOf(
                         ReadingEntry(
@@ -131,10 +186,10 @@ object BibleReadingsData {
                     )
                 )
                 else -> BibleReadingDay(
-                    dayOffset = 0,
+                    dayOffset = 1,
                     liturgicalSeason = LocalizedText(
-                        "മംഗളവാർത്തക്കാലം — ഇന്നത്തെ വായന",
-                        "Season of Annunciation — Today"
+                        "മാതൃക — മംഗളവാർത്തക്കാലം (ചൊവ്വ)",
+                        "Sample — Season of Annunciation (Tuesday)"
                     ),
                     readings = listOf(
                         ReadingEntry(
@@ -189,12 +244,12 @@ object BibleReadingsData {
                 )
             }
 
-            LiturgicalRite.LATIN -> when (dayOffset) {
-                -1 -> BibleReadingDay(
-                    dayOffset = -1,
+            LiturgicalRite.LATIN -> when (sampleIndex) {
+                0 -> BibleReadingDay(
+                    dayOffset = 0,
                     liturgicalSeason = LocalizedText(
-                        "ആഗമനകാലം — തിങ്കൾ",
-                        "Season of Advent — Monday"
+                        "മാതൃക — ആഗമനകാലം (തിങ്കൾ)",
+                        "Sample — Season of Advent (Monday)"
                     ),
                     readings = listOf(
                         ReadingEntry(
@@ -247,11 +302,11 @@ object BibleReadingsData {
                         )
                     )
                 )
-                1 -> BibleReadingDay(
-                    dayOffset = 1,
+                2 -> BibleReadingDay(
+                    dayOffset = 2,
                     liturgicalSeason = LocalizedText(
-                        "ആഗമനകാലം — ബുധൻ",
-                        "Season of Advent — Wednesday"
+                        "മാതൃക — ആഗമനകാലം (ബുധൻ)",
+                        "Sample — Season of Advent (Wednesday)"
                     ),
                     readings = listOf(
                         ReadingEntry(
@@ -305,10 +360,10 @@ object BibleReadingsData {
                     )
                 )
                 else -> BibleReadingDay(
-                    dayOffset = 0,
+                    dayOffset = 1,
                     liturgicalSeason = LocalizedText(
-                        "ആഗമനകാലം — ഇന്നത്തെ വായന",
-                        "Season of Advent — Today"
+                        "മാതൃക — ആഗമനകാലം (ചൊവ്വ)",
+                        "Sample — Season of Advent (Tuesday)"
                     ),
                     readings = listOf(
                         ReadingEntry(
@@ -363,11 +418,5 @@ object BibleReadingsData {
                 )
             }
         }
-    }
-
-    fun formattedDateForOffset(dayOffset: Int, language: AppLanguage): String {
-        val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, dayOffset) }
-        val pattern = if (language == AppLanguage.ML) "d MMM yyyy, EEEE" else "EEEE, d MMMM yyyy"
-        return SimpleDateFormat(pattern, Locale.getDefault()).format(cal.time)
     }
 }

@@ -10,7 +10,7 @@ Ready-to-paste details for **Samsung Galaxy Store** (and Google Play Store).
 *(Alternative bilingual title if preferred: `Prathyasha പ്രത്യാശ Prayers`)*
 
 ## Short Description *(max 80 characters)*
-`Ad-free Malayalam & English Catholic prayers, Bible readings & Rosary.`
+`Ad-free Malayalam & English Catholic prayers, Rosary & Bible reading samples.`
 
 ## Category & Rating
 - **Category:** Books & Reference *(or Lifestyle)*
@@ -28,13 +28,13 @@ No banner ads. No pop-up interruptions after saying Amen. Just quiet prayer.
 
 ### Key Features
 - **Bilingual (Malayalam ↔ English):** Switch instantly between Malayalam and English on any screen, or read prayers side-by-side in **Both** mode with adjustable text size.
-- **70+ Catholic Prayers with Unique Sacred Art:** Essential prayers, Morning & Night prayers, Marian devotions, Novenas, Way of the Cross, Healing, Saints, Special Intentions (including a **Prayer for Gulf Expats & Migrants**), and Prayers for the Departed — each paired with its own unique church-recognized artwork.
+- **70 Catholic Prayers with Unique Sacred Art:** Essential prayers, Morning & Night prayers, Marian devotions, Novenas, Way of the Cross, Healing, Saints, Special Intentions (including a **Prayer for Gulf Expats & Migrants**), and Prayers for the Departed — each paired with its own unique church-recognized artwork.
 - **Interactive Holy Rosary Hub:**
   - Today's Mystery hero card with sacred art and **Weekly Streak Tracker** (`S M T W T F S`, stored privately offline).
   - Clean **Begin · 1 · 2 · 3 · 4 · 5 · End** guided stepper.
   - **Full-Screen Meditative Bead Ring Mode** — tap anywhere to pray through glowing golden beads with gentle haptics.
   - **How to Use Rosary Properly** zoomable visual guide + **Quick Counter** tab.
-- **Daily Bible Readings (Bible Vayana):** Switch seamlessly between **Syro-Malabar** and **Latin** rites with expandable First Reading, Psalm, and Gospel cards.
+- **Bible Readings (Sample):** Preview 3 sample reading days each for **Syro-Malabar** and **Latin** rites with expandable First Reading, Psalm, and Gospel cards *(full calendar-date daily readings coming soon)*.
 - **Private Prayer Intentions:** Keep offline prayer notes, mark answered prayers, and share intentions to your WhatsApp prayer group in one tap.
 - **Daily Prayer Reminders:** Optional gentle reminders for Morning Prayer, Angelus, Rosary, and Night Prayer — customizable anytime in Settings.
 - **Dark Mode & Screen Awake:** Comfortable Pine Night dark mode for evening prayer, and keeps the screen awake while reading prayers or praying the Rosary.
@@ -50,7 +50,7 @@ Prathyasha collects **zero personal data** and works **100% offline**. All bookm
 - **Phone Screenshots (upload at least 4):**
   1. Home screen (`ഇന്നത്തെ വചനം` / Daily Reflection)
   2. Prayers library (2-column visual grid with sacred art)
-  3. Bible Readings (Syro-Malabar / Latin rite selector)
+  3. Bible Readings (Sample — Syro-Malabar / Latin rite selector)
   4. Meditative Rosary Ring Mode
   5. Prayer Detail (bilingual reading mode)
 - **Signed Release APK:** Run release workflow after adding signing secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) in GitHub Settings → Secrets and variables → Actions, then tag `v1.1.0`.

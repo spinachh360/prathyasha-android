@@ -397,13 +397,17 @@ fun HomeScreen(
                         )
                         Column {
                             Text(
-                                text = if (language == AppLanguage.ML) "ബൈബിൾ വായന" else "Daily Bible Readings",
+                                text = if (language == AppLanguage.ML) "ബൈബിൾ വായന (മാതൃക)" else "Bible Readings (Sample)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = if (language == AppLanguage.ML) "സീറോ മലബാർ • ലത്തീൻ റീത്ത് തിരഞ്ഞെടുക്കാം" else "Syro-Malabar & Latin Rite",
+                                text = if (language == AppLanguage.ML) {
+                                    "സീറോ മലബാർ • ലത്തീൻ • പ്രതിദിന വായനകൾ ഉടൻ വരുന്നു"
+                                } else {
+                                    "Syro-Malabar & Latin • Daily readings coming soon"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
                             )
