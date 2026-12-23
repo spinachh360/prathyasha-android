@@ -53,4 +53,22 @@ class ReminderSchedulerTest {
         assertEquals(12, trigger.get(Calendar.HOUR_OF_DAY))
         assertEquals(0, trigger.get(Calendar.MINUTE))
     }
+
+    @Test
+    fun allReminderSlots_defaultDisabledOnFreshInstall() {
+        com.prathyasha.prayer.data.PrathyashaContent.reminderSlots.forEach { slot ->
+            org.junit.Assert.assertFalse(
+                "Slot ${slot.id} must default to disabled",
+                slot.defaultEnabled
+            )
+        }
+    }
+
+    @Test
+    fun shouldScheduleSlot_requiresBothOptInAndSlotEnabled() {
+        org.junit.Assert.assertFalse(ReminderScheduler.shouldScheduleSlot(optedIn = false, slotEnabled = false))
+        org.junit.Assert.assertFalse(ReminderScheduler.shouldScheduleSlot(optedIn = false, slotEnabled = true))
+        org.junit.Assert.assertFalse(ReminderScheduler.shouldScheduleSlot(optedIn = true, slotEnabled = false))
+        org.junit.Assert.assertTrue(ReminderScheduler.shouldScheduleSlot(optedIn = true, slotEnabled = true))
+    }
 }

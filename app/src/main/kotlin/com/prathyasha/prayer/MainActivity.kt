@@ -85,10 +85,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        ReminderReceiver.ensureChannel(this)
-        ReminderScheduler.syncAll(this)
-
         val prefs = AppPreferences(this)
+        ReminderReceiver.ensureChannel(this)
+        if (prefs.hasRemindersOptedIn()) {
+            ReminderScheduler.syncAll(this)
+        }
 
         setContent {
             PrathyashaApp(
@@ -159,31 +160,24 @@ private fun PrathyashaApp(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            ReminderScheduler.syncAll(context)
+            ReminderScheduler.optInAndEnableDefaults(context)
             val msg = if (language == AppLanguage.ML) {
                 "പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകൾ സജീവമാക്കി"
             } else {
                 "Daily prayer reminders enabled"
             }
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        } else {
+            prefs.setRemindersOptedIn(false)
+            ReminderScheduler.cancelAll(context)
         }
     }
 
     LaunchedEffect(showSplash) {
-        if (!showSplash && !prefs.hasAskedNotificationPrompt()) {
-            val alreadyGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
-            } else {
-                NotificationManagerCompat.from(context).areNotificationsEnabled()
-            }
-            if (!alreadyGranted) {
-                delay(5_000L)
-                if (!prefs.hasAskedNotificationPrompt()) {
-                    showNotificationPrompt = true
-                }
+        if (!showSplash && !prefs.hasAskedNotificationPrompt() && !prefs.hasRemindersOptedIn()) {
+            delay(5_000L)
+            if (!prefs.hasAskedNotificationPrompt() && !prefs.hasRemindersOptedIn()) {
+                showNotificationPrompt = true
             }
         }
     }
@@ -555,10 +549,10 @@ private fun PrathyashaApp(
                         if (!granted) {
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         } else {
-                            ReminderScheduler.syncAll(context)
+                            ReminderScheduler.optInAndEnableDefaults(context)
                         }
                     } else {
-                        ReminderScheduler.syncAll(context)
+                        ReminderScheduler.optInAndEnableDefaults(context)
                         val msg = if (language == AppLanguage.ML) {
                             "പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകൾ സജീവമാക്കി"
                         } else {
@@ -570,6 +564,8 @@ private fun PrathyashaApp(
                 onDismiss = {
                     showNotificationPrompt = false
                     prefs.setNotificationPromptHandled(true)
+                    prefs.setRemindersOptedIn(false)
+                    ReminderScheduler.cancelAll(context)
                 }
             )
         }

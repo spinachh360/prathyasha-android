@@ -367,7 +367,10 @@ fun SettingsScreen(
                                     enabledStates[slot.id] = checked
                                     prefs.setReminderEnabled(slot.id, checked)
                                     if (checked) {
-                                        ReminderScheduler.scheduleDaily(context, slot.id, hour, minute)
+                                        prefs.setRemindersOptedIn(true)
+                                        if (hasNotificationPermission || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                            ReminderScheduler.scheduleDaily(context, slot.id, hour, minute)
+                                        }
                                     } else {
                                         ReminderScheduler.cancel(context, slot.id)
                                     }

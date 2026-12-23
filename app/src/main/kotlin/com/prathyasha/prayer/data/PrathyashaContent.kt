@@ -14,7 +14,7 @@ object PrathyashaContent {
             ),
             defaultHour = 6,
             defaultMinute = 30,
-            defaultEnabled = true
+            defaultEnabled = false
         ),
         ReminderSlot(
             id = 1002,
@@ -25,7 +25,7 @@ object PrathyashaContent {
             ),
             defaultHour = 12,
             defaultMinute = 0,
-            defaultEnabled = true
+            defaultEnabled = false
         ),
         ReminderSlot(
             id = 1003,
@@ -36,7 +36,7 @@ object PrathyashaContent {
             ),
             defaultHour = 18,
             defaultMinute = 30,
-            defaultEnabled = true
+            defaultEnabled = false
         ),
         ReminderSlot(
             id = 1004,

@@ -34,8 +34,12 @@ class ReminderReceiver : BroadcastReceiver() {
 
         showNotification(context, if (isTest) 9999 else slot.id, title, message)
 
-        // Reschedule for the next day automatically
-        if (!isTest && prefs.isReminderEnabled(slot.id, slot.defaultEnabled)) {
+        // Reschedule for the next day only if user opted in and slot remains enabled
+        if (!isTest && ReminderScheduler.shouldScheduleSlot(
+                optedIn = prefs.hasRemindersOptedIn(),
+                slotEnabled = prefs.isReminderEnabled(slot.id, slot.defaultEnabled)
+            )
+        ) {
             val (hour, minute) = prefs.getReminderTime(slot.id, slot.defaultHour, slot.defaultMinute)
             ReminderScheduler.scheduleDaily(context, slot.id, hour, minute)
         }

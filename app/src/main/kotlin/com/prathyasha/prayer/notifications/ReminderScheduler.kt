@@ -64,10 +64,37 @@ object ReminderScheduler {
         alarmManager.cancel(pendingIntent)
     }
 
+    fun cancelAll(context: Context) {
+        PrathyashaContent.reminderSlots.forEach { slot ->
+            cancel(context, slot.id)
+        }
+    }
+
+    fun optInAndEnableDefaults(context: Context) {
+        val prefs = AppPreferences(context)
+        prefs.setRemindersOptedIn(true)
+        val anyEnabled = PrathyashaContent.reminderSlots.any {
+            prefs.isReminderEnabled(it.id, false)
+        }
+        if (!anyEnabled) {
+            // Enable the three primary daytime prayer reminders once the user opts in
+            listOf(1001, 1002, 1003).forEach { slotId ->
+                prefs.setReminderEnabled(slotId, true)
+            }
+        }
+        syncAll(context)
+    }
+
+    internal fun shouldScheduleSlot(optedIn: Boolean, slotEnabled: Boolean): Boolean {
+        return optedIn && slotEnabled
+    }
+
     fun syncAll(context: Context) {
         val prefs = AppPreferences(context)
+        val optedIn = prefs.hasRemindersOptedIn()
         PrathyashaContent.reminderSlots.forEach { slot ->
-            if (prefs.isReminderEnabled(slot.id, slot.defaultEnabled)) {
+            val enabled = prefs.isReminderEnabled(slot.id, slot.defaultEnabled)
+            if (shouldScheduleSlot(optedIn, enabled)) {
                 val (hour, minute) = prefs.getReminderTime(slot.id, slot.defaultHour, slot.defaultMinute)
                 scheduleDaily(context, slot.id, hour, minute)
             } else {

@@ -22,6 +22,7 @@ class AppPreferences(context: Context) {
 
     init {
         migrateLegacyNotesIfNeeded()
+        migrateReminderOptInIfNeeded()
     }
 
     private fun migrateLegacyNotesIfNeeded() {
@@ -32,6 +33,19 @@ class AppPreferences(context: Context) {
             }
             prefs.edit().remove(KEY_PRAYER_NOTES).apply()
         }
+    }
+
+    /**
+     * Preserves reminders for existing users who explicitly enabled a slot
+     * before reminders became strictly opt-in. Fresh installs stay opted out.
+     */
+    private fun migrateReminderOptInIfNeeded() {
+        if (prefs.contains(KEY_REMINDERS_OPTED_IN)) return
+        val hasExplicitEnabledSlot = PrathyashaContent.reminderSlots.any { slot ->
+            prefs.contains("reminder_enabled_${slot.id}") &&
+                prefs.getBoolean("reminder_enabled_${slot.id}", false)
+        }
+        prefs.edit().putBoolean(KEY_REMINDERS_OPTED_IN, hasExplicitEnabledSlot).apply()
     }
 
     fun getLanguage(): AppLanguage {
@@ -117,7 +131,15 @@ class AppPreferences(context: Context) {
         notesPrefs.edit().putString(KEY_PRAYER_NOTES, arr.toString()).apply()
     }
 
-    fun isReminderEnabled(slotId: Int, defaultEnabled: Boolean): Boolean {
+    fun hasRemindersOptedIn(): Boolean {
+        return prefs.getBoolean(KEY_REMINDERS_OPTED_IN, false)
+    }
+
+    fun setRemindersOptedIn(optedIn: Boolean) {
+        prefs.edit().putBoolean(KEY_REMINDERS_OPTED_IN, optedIn).apply()
+    }
+
+    fun isReminderEnabled(slotId: Int, defaultEnabled: Boolean = false): Boolean {
         return prefs.getBoolean("reminder_enabled_$slotId", defaultEnabled)
     }
 
@@ -280,6 +302,7 @@ class AppPreferences(context: Context) {
         private const val KEY_PRAYERS_GRID_MODE = "prayers_grid_mode"
         private const val KEY_SPLASH_ENABLED = "splash_enabled"
         private const val KEY_NOTIFICATION_PROMPT_HANDLED = "notification_prompt_handled"
+        private const val KEY_REMINDERS_OPTED_IN = "reminders_opted_in"
         private const val KEY_ROSARY_COMPLETED_DATES = "rosary_completed_dates"
         private const val KEY_ROSARY_LAST_DATE = "rosary_last_date"
         private const val KEY_ROSARY_LAST_TIME = "rosary_last_time"
