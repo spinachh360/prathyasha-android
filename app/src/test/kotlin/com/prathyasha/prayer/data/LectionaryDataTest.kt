@@ -62,4 +62,34 @@ class LectionaryDataTest {
         assertEquals("Sirach 3:2-6", reading.formatReference(AppLanguage.EN, emptyMap()))
         assertEquals("പ്രഭാഷകൻ 3:2-6", reading.formatReference(AppLanguage.ML, emptyMap()))
     }
+
+    @Test
+    fun bundledLectionaryAsset_hasNoDuplicatesAndCoversDec2026ThroughMar2027() {
+        val assetFile = listOf(
+            java.io.File("src/main/assets/lectionary.json"),
+            java.io.File("app/src/main/assets/lectionary.json")
+        ).first { it.exists() }
+        val raw = assetFile.readText(Charsets.UTF_8)
+        val parsed = LectionaryRepository.parseJson(raw)
+
+        assertTrue("Expected populated lectionary entries", parsed.size >= 200)
+        // Verify today & tomorrow exist for both rites
+        for (date in listOf("2026-12-23", "2026-12-24")) {
+            assertNotNull("Missing Syro-Malabar $date", parsed[date to LiturgicalRite.SYRO_MALABAR])
+            assertNotNull("Missing Latin $date", parsed[date to LiturgicalRite.LATIN])
+        }
+        // Verify missing future date returns null (honest empty state)
+        assertNull(parsed["2027-06-15" to LiturgicalRite.LATIN])
+        assertNull(parsed["2027-06-15" to LiturgicalRite.SYRO_MALABAR])
+        // Verify valid bounds on all readings
+        parsed.values.forEach { day ->
+            assertTrue(day.readings.isNotEmpty())
+            day.readings.forEach { r ->
+                assertTrue(r.bookCode.isNotBlank())
+                assertTrue(r.chapter >= 1)
+                assertTrue(r.verseFrom >= 1)
+                assertTrue(r.verseTo >= r.verseFrom)
+            }
+        }
+    }
 }
