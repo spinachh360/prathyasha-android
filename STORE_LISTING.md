@@ -34,7 +34,8 @@ No banner ads. No pop-up interruptions after saying Amen. Just quiet prayer.
   - Clean **Begin · 1 · 2 · 3 · 4 · 5 · End** guided stepper.
   - **Full-Screen Meditative Bead Ring Mode** — tap anywhere to pray through glowing golden beads with gentle haptics.
   - **How to Use Rosary Properly** zoomable visual guide + **Quick Counter** tab.
-- **Offline Malayalam Bible (IRV) & Daily Readings:** Read all 66 books of the **Indian Revised Version (IRV) – Malayalam** (CC BY-SA 4.0, © Bridge Connectivity Solutions) fully offline with book/verse search, font-size control, and optional Malayalam Text-to-Speech. The **Daily Readings** screen supports **Syro-Malabar** and **Latin** rites with day switching, verse highlighting in the reader, and honest empty states for dates without calendar entries.
+- **Offline Malayalam Bible (IRV) — 66 Books:** Read the **Indian Revised Version (IRV) – Malayalam** (CC BY-SA 4.0, © Bridge Connectivity Solutions Pvt. Ltd., sourced from ebible.org/mal) fully offline with Old & New Testament browsing, instant book & debounced verse search, adjustable text size, and a **Listen** mode powered by your device's Malayalam (`ml-IN`) Text-to-Speech voice. *(This IRV edition contains the 66-book canon and does not include deuterocanonical books.)*
+- **Daily Bible Readings (Syro-Malabar & Latin):** Switch between **Syro-Malabar** and **Latin** rites with Yesterday / Today / Tomorrow controls, verse previews from the local IRV database, and tap-to-open highlighted passage reading. Current calendar data covers **Dec 2026 – Mar 2027** from official liturgical calendars, with honest empty states for dates not yet added and notes where a reading references a deuterocanonical book.
 - **Private Prayer Intentions:** Keep offline prayer notes, mark answered prayers, and share intentions to your WhatsApp prayer group in one tap.
 - **Daily Prayer Reminders:** Optional gentle reminders for Morning Prayer, Angelus, Rosary, and Night Prayer — customizable anytime in Settings.
 - **Dark Mode & Screen Awake:** Comfortable Pine Night dark mode for evening prayer, and keeps the screen awake while reading prayers or praying the Rosary.
@@ -53,4 +54,4 @@ Prathyasha collects **zero personal data** and works **100% offline**. All bookm
   3. Offline Malayalam IRV Bible & Daily Readings (Syro-Malabar / Latin rite selector)
   4. Meditative Rosary Ring Mode
   5. Prayer Detail (bilingual reading mode)
-- **Signed Release APK:** Run release workflow after adding signing secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) in GitHub Settings → Secrets and variables → Actions, then tag `v1.1.0`.
+- **Signed Release APK:** Run release workflow after adding signing secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) in GitHub Settings → Secrets and variables → Actions, then tag `v1.2.0`.

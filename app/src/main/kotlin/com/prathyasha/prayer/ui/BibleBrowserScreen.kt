@@ -1388,6 +1388,24 @@ private fun BibleVerseSearchSheet(
         }
     }
 
+    // Debounced auto-search so low-end phones stay responsive while typing
+    LaunchedEffect(query) {
+        val trimmed = query.trim()
+        if (trimmed.length >= 2) {
+            kotlinx.coroutines.delay(280L)
+            isSearching = true
+            hasSearched = true
+            results = withContext(Dispatchers.IO) {
+                repository.searchVerses(trimmed, limit = 80)
+            }
+            isSearching = false
+        } else if (trimmed.isEmpty()) {
+            results = emptyList()
+            hasSearched = false
+            isSearching = false
+        }
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,

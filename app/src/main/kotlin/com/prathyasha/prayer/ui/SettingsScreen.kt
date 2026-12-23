@@ -413,16 +413,20 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (language == AppLanguage.ML) "ചിത്രങ്ങളുടെ കടപ്പാട്" else "Art Credits",
+                            text = if (language == AppLanguage.ML) {
+                                "ബൈബിളും ചിത്രങ്ങളുടെ കടപ്പാടും"
+                            } else {
+                                "Bible & Art Credits"
+                            },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (language == AppLanguage.ML) {
-                                "തിരുച്ചിത്രങ്ങളുടെ ഉറവിടങ്ങളും ലൈസൻസുകളും"
+                                "മലയാളം IRV ബൈബിൾ, തിരുച്ചിത്രങ്ങളുടെ ഉറവിടങ്ങളും ലൈസൻസുകളും"
                             } else {
-                                "Sources & Creative Commons licences"
+                                "Malayalam IRV Bible & artwork Creative Commons licences"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

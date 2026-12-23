@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Copyright
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Card
@@ -49,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.ArtCreditEntry
 import com.prathyasha.prayer.data.ArtCreditsData
+import com.prathyasha.prayer.data.BibleAttributions
 
 @Composable
 fun ArtCreditsScreen(
@@ -104,18 +106,18 @@ fun ArtCreditsScreen(
                     Column {
                         Text(
                             text = if (language == AppLanguage.ML) {
-                                "ചിത്രങ്ങളുടെ കടപ്പാട്"
+                                "ബൈബിളും ചിത്രങ്ങളുടെ കടപ്പാടും"
                             } else {
-                                "Art Credits"
+                                "Bible & Art Credits"
                             },
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
                             text = if (language == AppLanguage.ML) {
-                                "Art Credits & Licences (${ArtCreditsData.entries.size})"
+                                "Bible & Art Credits (${ArtCreditsData.entries.size} artworks)"
                             } else {
-                                "ചിത്രങ്ങളുടെ കടപ്പാട് (${ArtCreditsData.entries.size})"
+                                "ബൈബിളും ചിത്രങ്ങളുടെ കടപ്പാടും (${ArtCreditsData.entries.size})"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -130,6 +132,88 @@ fun ArtCreditsScreen(
                     activeContentColor = MaterialTheme.colorScheme.onPrimary,
                     inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+
+        // Malayalam IRV Bible Text Attribution Card
+        item(key = "bible_irv_attribution") {
+            val attr = BibleAttributions.MALAYALAM_IRV
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.48f)
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoStories,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "ബൈബിൾ പാഠ്യ കടപ്പാട്"
+                            } else {
+                                "Bible Text Attribution"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = attr.translationNameMl,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = attr.translationNameEn,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = attr.copyrightHolder,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = attr.licenceName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = if (language == AppLanguage.ML) {
+                            "തിരുവചന പാഠത്തിൽ മാറ്റങ്ങൾ വരുത്തിയിട്ടില്ല; ഓഫ്‌ലൈൻ വായനയ്ക്കായി USFM ഫോർമാറ്റിൽ നിന്ന് ആപ്പ് ഡാറ്റാബേസിലേക്ക് മാറ്റിയിരിക്കുകയാണ്. (ആവർത്തനനിയമപുസ്തകങ്ങൾ ഈ IRV പതിപ്പിൽ ഉൾപ്പെട്ടിട്ടില്ല.)"
+                        } else {
+                            "Scripture wording is unchanged; USFM source files were converted into the offline app database format (footnotes and inline styling markers removed). Deuterocanonical books are not included in this IRV edition."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LinkChip(
+                            label = "CC BY-SA 4.0",
+                            onClick = { openExternalUrl(context, attr.licenceUrl, language) }
+                        )
+                        LinkChip(
+                            label = "ebible.org/mal",
+                            onClick = { openExternalUrl(context, attr.sourceUrl, language) }
+                        )
+                    }
+                }
             }
         }
 

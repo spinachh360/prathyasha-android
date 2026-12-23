@@ -132,8 +132,7 @@ class BibleRepository(context: Context) : Closeable {
     }
 
     fun verseRange(book: Int, chapter: Int, from: Int, to: Int): List<BibleVerse> {
-        val start = minOf(from, to)
-        val end = maxOf(from, to)
+        val (start, end) = normalizeVerseRangeBounds(from, to)
         val db = openReadOnly()
         val result = mutableListOf<BibleVerse>()
         db.rawQuery(
@@ -204,6 +203,35 @@ class BibleRepository(context: Context) : Closeable {
     companion object {
         const val ASSET_DB_NAME = "bible_irv_ml.db"
         private const val DB_SCHEMA_VERSION = "1"
+
+        internal fun normalizeVerseRangeBounds(from: Int, to: Int): Pair<Int, Int> {
+            return minOf(from, to) to maxOf(from, to)
+        }
+
+        internal fun filterVerseRange(
+            verses: List<BibleVerse>,
+            bookId: Int,
+            chapter: Int,
+            from: Int,
+            to: Int
+        ): List<BibleVerse> {
+            val (start, end) = normalizeVerseRangeBounds(from, to)
+            return verses
+                .filter { it.bookId == bookId && it.chapter == chapter && it.verse in start..end }
+                .sortedBy { it.verse }
+        }
+
+        internal fun filterSearchResults(
+            verses: List<BibleVerse>,
+            query: String,
+            limit: Int
+        ): List<BibleVerse> {
+            val trimmed = query.trim()
+            if (trimmed.isEmpty() || limit <= 0) return emptyList()
+            return verses
+                .filter { it.text.contains(trimmed, ignoreCase = true) }
+                .take(limit)
+        }
 
         internal fun escapeLikePattern(raw: String): String {
             return raw
