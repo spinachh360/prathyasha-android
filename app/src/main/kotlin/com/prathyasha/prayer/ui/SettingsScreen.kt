@@ -2,8 +2,11 @@ package com.prathyasha.prayer.ui
 
 import android.Manifest
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -464,6 +467,64 @@ fun SettingsScreen(
             }
         }
 
+        // Check for Updates Card (zero-permission browser link)
+        item {
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .smoothClickable(pressedScale = 0.98f) {
+                        val releasesUrl = "https://github.com/spinachh360/prathyasha-android/releases/latest"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(releasesUrl))
+                        try {
+                            context.startActivity(intent)
+                        } catch (_: Exception) {
+                            Toast.makeText(
+                                context,
+                                if (language == AppLanguage.ML) "ബ്രൗസർ തുറക്കാനായില്ല" else "Could not open browser",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+            ) {
+                Row(
+                    modifier = Modifier.padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "അപ്ഡേറ്റുകൾ പരിശോധിക്കുക"
+                            } else {
+                                "Check for Updates"
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "ഏറ്റവും പുതിയ പതിപ്പ് ബ്രൗസറിൽ തുറന്ന് ഡൗൺലോഡ് ചെയ്യുക"
+                            } else {
+                                "Open the latest release page in your browser"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = if (language == AppLanguage.ML) "തുറക്കുക →" else "Open →",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
         // About Card
         item {
             Card(
@@ -483,7 +544,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(
-                            text = if (language == AppLanguage.ML) "പ്രത്യാശ (Prathyasha) v1.0" else "Prathyasha (പ്രത്യാശ) v1.0",
+                            text = if (language == AppLanguage.ML) "പ്രത്യാശ (Prathyasha) v1.2.0" else "Prathyasha (പ്രത്യാശ) v1.2.0",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
