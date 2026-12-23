@@ -34,11 +34,17 @@ class ArtCreditsDataTest {
     }
 
     @Test
-    fun sourcesToVerify_isEmpty_allAssetsCreditedOrReplaced() {
-        // The 8 previously uncredited assets (splash, Bible banner, rosary
-        // guide, launcher art, rosary-hands icon, prayer art) were replaced
-        // with credited artwork or original vector/text on 2026-12-23, so
-        // nothing may remain pending source verification.
-        assertTrue(ArtCreditsData.sourcesToVerify.isEmpty())
+    fun sourcesToVerify_listsRestoredOriginalIconAssets() {
+        // Owner restored the original launcher icon, splash and Bible
+        // banner artwork on 2026-12-23; those three assets remain pending
+        // source verification and must stay honestly listed.
+        assertEquals(
+            listOf(
+                "holy_family_splash.jpg",
+                "banner_bible_vayana.jpg",
+                "ic_launcher_art.png"
+            ),
+            ArtCreditsData.sourcesToVerify
+        )
     }
 }

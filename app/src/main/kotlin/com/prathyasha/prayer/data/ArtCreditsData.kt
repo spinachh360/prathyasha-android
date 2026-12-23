@@ -100,5 +100,11 @@ object ArtCreditsData {
      * until deleted from the repo; resource shrinking excludes them from
      * release builds.
      */
-    val sourcesToVerify: List<String> = emptyList()
+    // Restored at owner's request (2026-12-23): original launcher icon,
+    // splash and Bible banner artwork. Sources still to verify.
+    val sourcesToVerify: List<String> = listOf(
+        "holy_family_splash.jpg",
+        "banner_bible_vayana.jpg",
+        "ic_launcher_art.png"
+    )
 }
