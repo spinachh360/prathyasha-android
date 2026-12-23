@@ -441,6 +441,7 @@ private fun PrathyashaApp(
                                             )
                                             AppDestination.ROSARY -> RosaryScreen(
                                                 language = language,
+                                                prefs = prefs,
                                                 onToggleLanguage = toggleLanguage,
                                                 onOpenDrawer = openDrawer,
                                                 contentPadding = innerPadding

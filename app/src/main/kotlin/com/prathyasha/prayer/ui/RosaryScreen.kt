@@ -11,11 +11,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,19 +32,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -57,9 +60,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,39 +72,48 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.prathyasha.prayer.R
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.prathyasha.prayer.data.AppLanguage
+import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.LocalizedText
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.RosaryMysterySet
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 private data class RosaryStepItem(
     val sectionLabel: LocalizedText,
     val beadLabel: LocalizedText,
     val prayerId: String,
-    val decadeNumber: Int = 0, // 0 = intro/closing, 1..5 = decade
-    val beadInDecade: Int = 0 // 1..10 for Hail Mary
+    val decadeNumber: Int = 0, // 0 = Opening/Closing, 1..5 = Decade
+    val beadInDecade: Int = 0  // 1..10 for Hail Mary beads
 )
 
 private fun buildRosarySteps(): List<RosaryStepItem> {
     val steps = mutableListOf<RosaryStepItem>()
-    // Opening
     steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("കുരിശടയാളം", "Sign of the Cross"), "sign_of_cross"))
     steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("വിശ്വാസപ്രമാണം", "Apostles' Creed"), "creed"))
     steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("സ്വർഗ്ഗസ്ഥനായ പിതാവേ", "Our Father"), "our_father"))
@@ -116,18 +128,17 @@ private fun buildRosarySteps(): List<RosaryStepItem> {
     }
     steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("ത്രിത്വസ്തുതി", "Glory Be"), "glory_be"))
 
-    // 5 Decades
     for (decade in 1..5) {
-        val label = LocalizedText("ദശകം $decade", "Decade $decade")
+        val label = LocalizedText("രഹസ്യം $decade", "Decade $decade")
         steps.add(RosaryStepItem(label, LocalizedText("സ്വർഗ്ഗസ്ഥനായ പിതാവേ", "Our Father"), "our_father", decade, 0))
-        for (hm in 1..10) {
+        for (bead in 1..10) {
             steps.add(
                 RosaryStepItem(
                     label,
-                    LocalizedText("നന്മ നിറഞ്ഞ മറിയമേ ($hm/10)", "Hail Mary ($hm/10)"),
+                    LocalizedText("നന്മ നിറഞ്ഞ മറിയമേ ($bead/10)", "Hail Mary ($bead/10)"),
                     "hail_mary",
                     decade,
-                    hm
+                    bead
                 )
             )
         }
@@ -135,7 +146,6 @@ private fun buildRosarySteps(): List<RosaryStepItem> {
         steps.add(RosaryStepItem(label, LocalizedText("ഫാത്തിമ ജപം", "Fatima Prayer"), "fatima_prayer", decade, 10))
     }
 
-    // Closing
     steps.add(RosaryStepItem(LocalizedText("സമാപനം", "Closing"), LocalizedText("പരിശുദ്ധ രാജ്ഞീ", "Hail, Holy Queen"), "hail_holy_queen"))
     steps.add(RosaryStepItem(LocalizedText("സമാപനം", "Closing"), LocalizedText("കുരിശടയാളം", "Sign of the Cross"), "sign_of_cross"))
     return steps
@@ -146,35 +156,54 @@ fun RosaryScreen(
     language: AppLanguage,
     onToggleLanguage: () -> Unit,
     onOpenDrawer: () -> Unit,
-    contentPadding: PaddingValues = PaddingValues(0.dp)
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    prefs: AppPreferences? = null
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Guided Rosary, 1 = Quick Counter
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    val resolvedPrefs = remember(prefs, context) { prefs ?: AppPreferences(context) }
+
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Rosary Hub/Guided, 1 = Quick Counter
+    var inGuidedReader by remember { mutableStateOf(false) }
+    var showMeditativeOverlay by remember { mutableStateOf(false) }
+    var showGuidePopup by remember { mutableStateOf(false) }
+    var showCompletedDialog by remember { mutableStateOf(false) }
+
+    val todayMystery = remember { PrathyashaContent.getTodayMysterySet() }
+    var mysterySet by remember { mutableStateOf(todayMystery) }
     val steps = remember { buildRosarySteps() }
     var currentStepIndex by remember { mutableIntStateOf(0) }
 
-    KeepScreenOn()
-    var mysterySet by remember { mutableStateOf(PrathyashaContent.getTodayMysterySet()) }
+    // Streak & completion state
+    var completedToday by remember { mutableStateOf(resolvedPrefs.isRosaryCompletedToday()) }
+    var lastCompletedTime by remember { mutableStateOf(resolvedPrefs.getRosaryLastCompletedTime()) }
+    var weekCompletion by remember { mutableStateOf(resolvedPrefs.getCurrentWeekRosaryCompletion()) }
+    var streakDays by remember { mutableIntStateOf(resolvedPrefs.getRosaryStreakDays()) }
+
     var quickCount by remember { mutableIntStateOf(0) }
     var quickTarget by remember { mutableIntStateOf(10) }
-    var showGuidePopup by remember { mutableStateOf(false) }
 
-    val haptics = LocalHapticFeedback.current
-    val currentStep = steps[currentStepIndex]
-    val activePrayer = remember(currentStep.prayerId) {
-        PrathyashaContent.getPrayerById(currentStep.prayerId)
+    KeepScreenOn()
+
+    val markCompletedAndCelebrate: () -> Unit = {
+        val timeText = resolvedPrefs.markRosaryCompletedToday()
+        completedToday = true
+        lastCompletedTime = timeText
+        weekCompletion = resolvedPrefs.getCurrentWeekRosaryCompletion()
+        streakDays = resolvedPrefs.getRosaryStreakDays()
+        showMeditativeOverlay = false
+        showCompletedDialog = true
     }
-    val activeMystery = if (currentStep.decadeNumber in 1..5) {
-        mysterySet.mysteries[currentStep.decadeNumber - 1]
-    } else null
 
-    val animatedProgress by animateFloatAsState(
-        targetValue = (currentStepIndex + 1).toFloat() / steps.size.toFloat(),
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "rosary_progress"
-    )
+    val jumpToSection: (Int) -> Unit = { section ->
+        // 0 = Begin, 1..5 = Decade, 6 = End
+        val targetIndex = when (section) {
+            0 -> 0
+            in 1..5 -> steps.indexOfFirst { it.decadeNumber == section }.coerceAtLeast(0)
+            else -> steps.indexOfFirst { it.prayerId == "hail_holy_queen" }.coerceAtLeast(0)
+        }
+        currentStepIndex = targetIndex
+    }
 
     Column(
         modifier = Modifier
@@ -191,11 +220,20 @@ fun RosaryScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.IconButton(onClick = onOpenDrawer) {
-                    Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
-                        contentDescription = "Menu"
-                    )
+                if (selectedTab == 0 && inGuidedReader) {
+                    IconButton(onClick = { inGuidedReader = false }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back to Rosary Hub"
+                        )
+                    }
+                } else {
+                    IconButton(onClick = onOpenDrawer) {
+                        Icon(
+                            imageVector = Icons.Rounded.Menu,
+                            contentDescription = "Menu"
+                        )
+                    }
                 }
                 Column {
                     Text(
@@ -220,25 +258,37 @@ fun RosaryScreen(
             )
         }
 
-        // Tabs
-        PrimaryTabRow(
-            selectedTabIndex = selectedTab,
-            containerColor = MaterialTheme.colorScheme.background,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        ) {
-            Tab(
-                selected = selectedTab == 0,
-                onClick = { selectedTab = 0 },
-                text = { Text(if (language == AppLanguage.ML) "ജപമാല" else "Guided Rosary") }
-            )
-            Tab(
-                selected = selectedTab == 1,
-                onClick = { selectedTab = 1 },
-                text = { Text(if (language == AppLanguage.ML) "കൗണ്ടർ" else "Quick Counter") }
-            )
+        // Tabs (hidden only while reading inside guided stepper so reader has maximum calm space)
+        if (!inGuidedReader) {
+            PrimaryTabRow(
+                selectedTabIndex = selectedTab,
+                containerColor = MaterialTheme.colorScheme.background,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            ) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text(if (language == AppLanguage.ML) "ജപമാല" else "Guided Rosary") }
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text(if (language == AppLanguage.ML) "കൗണ്ടർ" else "Quick Counter") }
+                )
+            }
         }
 
-        if (selectedTab == 0) {
+        if (selectedTab == 0 && !inGuidedReader) {
+            // ===== ROSARY HUB =====
+            val todayDateLabel = remember(language) {
+                val pattern = if (language == AppLanguage.ML) "EEEE, dd MMM" else "EEEE, MMM d"
+                SimpleDateFormat(pattern, Locale.ENGLISH).format(Date())
+            }
+            val weekDoneCount = weekCompletion.count { it }
+            val todayWeekdayIndex = remember {
+                (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY).coerceIn(0, 6)
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -249,32 +299,298 @@ fun RosaryScreen(
                         top = 12.dp,
                         bottom = contentPadding.calculateBottomPadding() + 24.dp
                     ),
-                horizontalAlignment = Alignment.CenterHorizontally
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Mystery set picker
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
+                // Today's Mystery Hero Card
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    items(RosaryMysterySet.entries) { set ->
-                        FilterChip(
-                            selected = set == mysterySet,
-                            onClick = { mysterySet = set },
-                            label = {
-                                Text(
-                                    text = "${set.title.get(language)} (${set.recommendedDays.get(language)})",
-                                    maxLines = 1
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    Column {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(186.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = todayMystery.artworkRes()),
+                                contentDescription = todayMystery.title.get(language),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
                             )
-                        )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color.Black.copy(alpha = 0.25f),
+                                                Color.Transparent,
+                                                Color(0xFF0D2219).copy(alpha = 0.65f)
+                                            )
+                                        )
+                                    )
+                            )
+
+                            // Status pill (top-left)
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (completedToday) Color(0xFF2D6A4F) else Color.Black.copy(alpha = 0.55f),
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(12.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    if (completedToday) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = if (completedToday) {
+                                            val suffix = lastCompletedTime?.let { " • $it" }.orEmpty()
+                                            if (language == AppLanguage.ML) "ചൊല്ലി$suffix" else "Prayed$suffix"
+                                        } else {
+                                            if (language == AppLanguage.ML) "ഇന്ന് ചൊല്ലിയിട്ടില്ല" else "Not prayed yet"
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+
+                            // Streak badge (top-right)
+                            if (streakDays > 0) {
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = Color.Black.copy(alpha = 0.55f),
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(12.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.LocalFireDepartment,
+                                            contentDescription = null,
+                                            tint = Color(0xFFF3B55B),
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Text(
+                                            text = "$streakDays",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = todayDateLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color(0xFFFAF6EE).copy(alpha = 0.92f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(14.dp)
+                            )
+                        }
+
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = if (language == AppLanguage.ML) "ഇന്നത്തെ രഹസ്യങ്ങൾ" else "Today's Mysteries",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.tertiary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = todayMystery.title.get(language),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Button(
+                                    onClick = {
+                                        mysterySet = todayMystery
+                                        currentStepIndex = 0
+                                        inGuidedReader = true
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(
+                                        text = if (language == AppLanguage.ML) {
+                                            if (completedToday) "വീണ്ടും ചൊല്ലുക" else "ജപമാല ചൊല്ലുക"
+                                        } else {
+                                            if (completedToday) "Pray Again" else "Pray Rosary"
+                                        },
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        mysterySet = todayMystery
+                                        showMeditativeOverlay = true
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = if (language == AppLanguage.ML) "ധ്യാന മോഡ്" else "Focus Mode",
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                // Weekly Rosary Streak Tracker Card
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "ഈ ആഴ്ച: $weekDoneCount / 7"
+                                } else {
+                                    "This week: $weekDoneCount of 7"
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (language == AppLanguage.ML) "ദൈനംദിന പതിവ്" else "Weekly Tracker",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        val dayLetters = listOf("S", "M", "T", "W", "T", "F", "S")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            dayLetters.forEachIndexed { idx, letter ->
+                                val done = weekCompletion.getOrElse(idx) { false }
+                                val isToday = idx == todayWeekdayIndex
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = letter,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (done) MaterialTheme.colorScheme.primary else Color.Transparent
+                                            )
+                                            .border(
+                                                width = if (isToday) 2.dp else 1.2.dp,
+                                                color = when {
+                                                    done -> MaterialTheme.colorScheme.primary
+                                                    isToday -> MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                                                    else -> MaterialTheme.colorScheme.outlineVariant
+                                                },
+                                                shape = CircleShape
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (done) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 2x2 Sacred Artwork Mystery Grid
+                Text(
+                    text = if (language == AppLanguage.ML) "രഹസ്യങ്ങൾ തിരഞ്ഞെടുക്കുക" else "Choose Mysteries",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+
+                val sets = RosaryMysterySet.entries
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for (row in 0..1) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            for (col in 0..1) {
+                                val set = sets[row * 2 + col]
+                                val isTodaySet = set == todayMystery
+                                MysteryGridCard(
+                                    mysterySet = set,
+                                    language = language,
+                                    isToday = isTodaySet,
+                                    completedToday = isTodaySet && completedToday,
+                                    onClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        mysterySet = set
+                                        currentStepIndex = 0
+                                        inGuidedReader = true
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
 
                 // Compact tap card: How to use Rosary / Japamala properly
                 Surface(
@@ -354,67 +670,149 @@ fun RosaryScreen(
                         }
                     }
                 }
+            }
+        } else if (selectedTab == 0 && inGuidedReader) {
+            // ===== GUIDED ROSARY READER WITH BEGIN · 1–5 · END STEPPER =====
+            val currentStep = steps[currentStepIndex]
+            val activePrayer = remember(currentStep.prayerId) {
+                PrathyashaContent.getPrayerById(currentStep.prayerId)
+            }
+            val activeMystery = if (currentStep.decadeNumber in 1..5) {
+                mysterySet.mysteries[currentStep.decadeNumber - 1]
+            } else null
 
-                Spacer(modifier = Modifier.height(14.dp))
+            val activeSectionIndex = when {
+                currentStep.prayerId == "hail_holy_queen" || (currentStepIndex == steps.lastIndex) -> 6
+                currentStep.decadeNumber in 1..5 -> currentStep.decadeNumber
+                else -> 0
+            }
 
-                // Decade indicator dots (GPU scale + color crossfade)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+            val animatedProgress by animateFloatAsState(
+                targetValue = (currentStepIndex + 1).toFloat() / steps.size.toFloat(),
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "rosary_progress"
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 6.dp,
+                        bottom = contentPadding.calculateBottomPadding() + 24.dp
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Begin · 1 · 2 · 3 · 4 · 5 · End pill stepper
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    for (d in 1..5) {
-                        val completed = currentStep.decadeNumber > d || currentStepIndex == steps.lastIndex
-                        val active = currentStep.decadeNumber == d
-                        val dotScale by animateFloatAsState(
-                            targetValue = if (active) 1.25f else 0.94f,
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                stiffness = Spring.StiffnessMedium
+                    val items = listOf(
+                        0 to (if (language == AppLanguage.ML) "ആരംഭം" else "Begin"),
+                        1 to "1",
+                        2 to "2",
+                        3 to "3",
+                        4 to "4",
+                        5 to "5",
+                        6 to (if (language == AppLanguage.ML) "സമാപനം" else "End")
+                    )
+                    items(items.size) { i ->
+                        val (secId, label) = items[i]
+                        val selected = activeSectionIndex == secId
+                        val bgColor by animateColorAsState(
+                            targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLowest,
+                            animationSpec = tween(180, easing = SanctuaryMotion.EaseOut),
+                            label = "stepper_bg_$secId"
+                        )
+                        val fgColor by animateColorAsState(
+                            targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            animationSpec = tween(180, easing = SanctuaryMotion.EaseOut),
+                            label = "stepper_fg_$secId"
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = bgColor,
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
                             ),
-                            label = "decade_dot_scale_$d"
-                        )
-                        val dotColor by animateColorAsState(
-                            targetValue = when {
-                                active -> MaterialTheme.colorScheme.primary
-                                completed -> MaterialTheme.colorScheme.tertiary
-                                else -> MaterialTheme.colorScheme.surfaceVariant
-                            },
-                            animationSpec = tween(200, easing = SanctuaryMotion.EaseOut),
-                            label = "decade_dot_color_$d"
-                        )
-                        val dotTextColor by animateColorAsState(
-                            targetValue = if (active || completed) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            animationSpec = tween(200, easing = SanctuaryMotion.EaseOut),
-                            label = "decade_dot_text_$d"
-                        )
-                        Box(
                             modifier = Modifier
-                                .size(26.dp)
-                                .graphicsLayer {
-                                    scaleX = dotScale
-                                    scaleY = dotScale
+                                .clip(RoundedCornerShape(50))
+                                .smoothClickable(pressedScale = 0.94f) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    jumpToSection(secId)
                                 }
-                                .clip(CircleShape)
-                                .background(dotColor),
-                            contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "$d",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = dotTextColor
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = fgColor,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
                             )
                         }
                     }
                 }
 
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Focus / Meditative Mode banner button
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(0xFF143527),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .smoothClickable(pressedScale = 0.975f) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            showMeditativeOverlay = true
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = Color(0xFFE9CC87),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "ധ്യാനാത്മകമായി ജപമാല പ്രാർത്ഥിക്കുക"
+                                } else {
+                                    "Open Meditative Bead Ring Mode"
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Color(0xFFFAF6EE),
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.OpenInFull,
+                            contentDescription = null,
+                            tint = Color(0xFFE9CC87),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(18.dp))
 
-                // Tactile Bead Circle
+                // Tactile Bead Circle with custom praying-hands rosary icon
                 val primaryColor = MaterialTheme.colorScheme.primary
                 val trackColor = MaterialTheme.colorScheme.surfaceVariant
                 val goldColor = MaterialTheme.colorScheme.tertiary
@@ -427,6 +825,8 @@ fun RosaryScreen(
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             if (currentStepIndex < steps.lastIndex) {
                                 currentStepIndex++
+                            } else {
+                                markCompletedAndCelebrate()
                             }
                         },
                     contentAlignment = Alignment.Center
@@ -446,9 +846,7 @@ fun RosaryScreen(
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
-                            painter = androidx.compose.ui.res.painterResource(
-                                id = com.prathyasha.prayer.R.drawable.ic_rosary_hands
-                            ),
+                            painter = painterResource(id = R.drawable.ic_rosary_hands),
                             contentDescription = null,
                             tint = goldColor,
                             modifier = Modifier.size(42.dp)
@@ -476,21 +874,21 @@ fun RosaryScreen(
                             text = currentStep.beadLabel.get(language),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = if (language == AppLanguage.ML) "മുന്നോട്ട് തൊടുക" else "Tap to advance",
+                            text = if (language == AppLanguage.ML) "മുന്നോട്ട് പോകാൻ തൊടുക" else "Tap bead to continue",
                             style = MaterialTheme.typography.labelSmall,
-                            color = goldColor
+                            color = MaterialTheme.colorScheme.tertiary
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Prev / Reset / Next controls
+                // Prev / Reset / Next or Amen controls
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -504,75 +902,94 @@ fun RosaryScreen(
                         },
                         enabled = currentStepIndex > 0
                     ) {
-                        Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous bead")
+                        Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous")
                     }
-                    OutlinedButton(
-                        onClick = { currentStepIndex = 0 }
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                    OutlinedButton(onClick = { currentStepIndex = 0 }) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (language == AppLanguage.ML) "ആദ്യം മുതൽ" else "Reset")
+                        Text(if (language == AppLanguage.ML) "പുനരാരംഭം" else "Restart")
                     }
-                    Button(
-                        onClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            if (currentStepIndex < steps.lastIndex) {
+                    if (currentStepIndex == steps.lastIndex) {
+                        Button(
+                            onClick = markCompletedAndCelebrate,
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary
+                            )
+                        ) {
+                            Text(
+                                text = if (language == AppLanguage.ML) "ആമ്മേൻ" else "Amen",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    } else {
+                        FilledTonalIconButton(
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 currentStepIndex++
                             }
-                        },
-                        enabled = currentStepIndex < steps.lastIndex,
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                    ) {
-                        Text(if (language == AppLanguage.ML) "അടുത്തത്" else "Next")
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, modifier = Modifier.size(18.dp))
+                        ) {
+                            Icon(Icons.Rounded.ChevronRight, contentDescription = "Next")
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Active Mystery card
+                // Active mystery reflection card
                 if (activeMystery != null) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
-                        )
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = "${currentStep.sectionLabel.get(language)} • ${activeMystery.title.get(language)}",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                painter = painterResource(id = mysterySet.artworkRes()),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(RoundedCornerShape(14.dp))
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = activeMystery.reflection.get(language),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = activeMystery.fruit.get(language),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.tertiary
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${activeMystery.number}. ${activeMystery.title.get(language)}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = activeMystery.reflection.get(language),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "${if (language == AppLanguage.ML) "ഫലം:" else "Fruit:"} ${activeMystery.fruit.get(language)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontStyle = FontStyle.Italic,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
-                // Current Bead Prayer Text
+                // Current bead prayer card
                 if (activePrayer != null) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
@@ -593,72 +1010,77 @@ fun RosaryScreen(
                 }
             }
         } else {
-            // Quick tactile prayer counter (for Novenas, Divine Mercy, etc.)
+            // ===== QUICK COUNTER TAB =====
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 24.dp,
+                        bottom = contentPadding.calculateBottomPadding() + 24.dp
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = if (language == AppLanguage.ML) "പ്രാർത്ഥനാ കൗണ്ടർ" else "Prayer Counter",
+                    text = if (language == AppLanguage.ML) "ലളിതമായ ജപ കൗണ്ടർ" else "Simple Prayer Counter",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = if (language == AppLanguage.ML) {
                         "ദൈവകരുണ ജപമാല, നൊവേന, അല്ലെങ്കിൽ സ്തുതികൾക്കായി"
                     } else {
-                        "Great for Divine Mercy, Novenas, or short aspirations"
+                        "Ideal for Divine Mercy Chaplet, litanies, or daily aspirations"
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(18.dp))
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(10, 33, 50, 100).forEach { target ->
                         FilterChip(
                             selected = quickTarget == target,
                             onClick = { quickTarget = target },
-                            label = { Text("$target") }
+                            label = { Text("$target") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            )
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(28.dp))
 
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary,
-                    tonalElevation = 6.dp,
+                Box(
                     modifier = Modifier
                         .size(210.dp)
                         .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
                         .smoothClickable(pressedScale = 0.92f) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             quickCount++
-                        }
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = "$quickCount",
-                            style = MaterialTheme.typography.displaySmall.copy(fontSize = 52.sp),
+                            style = MaterialTheme.typography.displayLarge.copy(fontSize = 54.sp),
                             color = MaterialTheme.colorScheme.onPrimary,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "/ $quickTarget",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f)
+                            color = MaterialTheme.colorScheme.tertiaryContainer
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Icon(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = "Count",
@@ -679,11 +1101,132 @@ fun RosaryScreen(
         }
     }
 
+    if (showMeditativeOverlay) {
+        val currentDecade = if (inGuidedReader) {
+            (steps[currentStepIndex].decadeNumber - 1).coerceIn(0, 4)
+        } else 0
+        RosaryMeditativeOverlay(
+            mysterySet = mysterySet,
+            language = language,
+            initialDecadeIndex = currentDecade,
+            onClose = { showMeditativeOverlay = false },
+            onCompleteRosary = markCompletedAndCelebrate
+        )
+    }
+
+    if (showCompletedDialog) {
+        RosaryCompletedDialog(
+            language = language,
+            streakDays = streakDays,
+            onShareBlessing = {
+                shareText(
+                    context = context,
+                    title = if (language == AppLanguage.ML) "ജപമാല പൂർത്തിയായി" else "Holy Rosary Completed",
+                    text = if (language == AppLanguage.ML) {
+                        "ഇന്ന് പ്രത്യാശ ആപ്പിൽ ${mysterySet.title.ml} ചൊല്ലി പ്രാർത്ഥിച്ചു. ദൈവാനുഗ്രഹം എല്ലാവർക്കും ഉണ്ടാകട്ടെ."
+                    } else {
+                        "I just prayed the ${mysterySet.title.en} in Prathyasha. May God bless you and your family with peace."
+                    }
+                )
+            },
+            onDismiss = {
+                showCompletedDialog = false
+                inGuidedReader = false
+            }
+        )
+    }
+
     if (showGuidePopup) {
         RosaryGuidePopupDialog(
             language = language,
             onDismiss = { showGuidePopup = false }
         )
+    }
+}
+
+@Composable
+private fun MysteryGridCard(
+    mysterySet: RosaryMysterySet,
+    language: AppLanguage,
+    isToday: Boolean,
+    completedToday: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .height(148.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .smoothClickable(pressedScale = 0.96f, onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        border = if (isToday) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary)
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        }
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = mysterySet.artworkRes()),
+                contentDescription = mysterySet.title.get(language),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = 0.08f),
+                                Color.Transparent,
+                                Color(0xFF0A1D15).copy(alpha = 0.88f)
+                            )
+                        )
+                    )
+            )
+            if (isToday) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (completedToday) Color(0xFF2D6A4F) else Color(0xFFE2C07A),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(8.dp)
+                ) {
+                    Text(
+                        text = if (completedToday) {
+                            if (language == AppLanguage.ML) "ചൊല്ലി" else "Prayed"
+                        } else {
+                            if (language == AppLanguage.ML) "ഇന്ന്" else "Today"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (completedToday) Color.White else Color(0xFF1B2E22),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(10.dp)
+            ) {
+                Text(
+                    text = mysterySet.title.get(language),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = mysterySet.recommendedDays.get(language),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFD6EADF),
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 
@@ -749,7 +1292,7 @@ private fun RosaryGuidePopupDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(androidx.compose.ui.graphics.Color(0xFFFAF6EE))
+                        .background(Color(0xFFFAF6EE))
                         .pointerInput(Unit) {
                             detectTransformGestures { _, pan, zoom, _ ->
                                 val nextScale = (scale * zoom).coerceIn(1f, 3.2f)
@@ -803,4 +1346,3 @@ private fun RosaryGuidePopupDialog(
         }
     }
 }
-

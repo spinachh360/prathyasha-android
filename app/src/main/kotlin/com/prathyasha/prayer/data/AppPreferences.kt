@@ -137,6 +137,69 @@ class AppPreferences(context: Context) {
         prefs.edit().putBoolean(KEY_NOTIFICATION_PROMPT_HANDLED, handled).apply()
     }
 
+    private fun todayDateKey(): String {
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        return fmt.format(java.util.Date())
+    }
+
+    fun getCompletedRosaryDates(): Set<String> {
+        return prefs.getStringSet(KEY_ROSARY_COMPLETED_DATES, emptySet())?.toSet() ?: emptySet()
+    }
+
+    fun isRosaryCompletedToday(): Boolean {
+        return todayDateKey() in getCompletedRosaryDates()
+    }
+
+    fun getRosaryLastCompletedTime(): String? {
+        val savedDate = prefs.getString(KEY_ROSARY_LAST_DATE, null)
+        return if (savedDate == todayDateKey()) {
+            prefs.getString(KEY_ROSARY_LAST_TIME, null)
+        } else {
+            null
+        }
+    }
+
+    fun markRosaryCompletedToday(): String {
+        val today = todayDateKey()
+        val timeText = java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(java.util.Date())
+        val updated = getCompletedRosaryDates().toMutableSet().apply { add(today) }
+        prefs.edit()
+            .putStringSet(KEY_ROSARY_COMPLETED_DATES, updated)
+            .putString(KEY_ROSARY_LAST_DATE, today)
+            .putString(KEY_ROSARY_LAST_TIME, timeText)
+            .apply()
+        return timeText
+    }
+
+    fun getCurrentWeekRosaryCompletion(): List<Boolean> {
+        val completed = getCompletedRosaryDates()
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        val cal = java.util.Calendar.getInstance()
+        cal.set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.SUNDAY)
+        return (0..6).map { offset ->
+            val key = fmt.format(cal.time)
+            cal.add(java.util.Calendar.DAY_OF_YEAR, 1)
+            key in completed
+        }
+    }
+
+    fun getRosaryStreakDays(): Int {
+        val completed = getCompletedRosaryDates()
+        if (completed.isEmpty()) return 0
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        val cal = java.util.Calendar.getInstance()
+        // If not prayed yet today, count streak ending yesterday
+        if (fmt.format(cal.time) !in completed) {
+            cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
+        }
+        var streak = 0
+        while (fmt.format(cal.time) in completed) {
+            streak++
+            cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
+        }
+        return streak
+    }
+
     companion object {
         private const val KEY_LANGUAGE = "language"
         private const val KEY_RITE = "liturgical_rite"
@@ -147,5 +210,8 @@ class AppPreferences(context: Context) {
         private const val KEY_PRAYERS_GRID_MODE = "prayers_grid_mode"
         private const val KEY_SPLASH_ENABLED = "splash_enabled"
         private const val KEY_NOTIFICATION_PROMPT_HANDLED = "notification_prompt_handled"
+        private const val KEY_ROSARY_COMPLETED_DATES = "rosary_completed_dates"
+        private const val KEY_ROSARY_LAST_DATE = "rosary_last_date"
+        private const val KEY_ROSARY_LAST_TIME = "rosary_last_time"
     }
 }

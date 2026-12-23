@@ -72,3 +72,7 @@ All real sacred artworks used in **Prathyasha (പ്രത്യാശ)** are c
 | `last_sacraments` | `art_last_sacraments.jpg` | `Wikipedia: Extreme Unction (Poussin)` | Public Domain / Wikimedia |
 | `tomb_prayer` | `art_tomb_prayer.jpg` | `Wikipedia: Florentine Renaissance art` | Public Domain / Wikimedia |
 | `gulf_expats_prayer` | `art_gulf_expats.jpg` | `Wikipedia: Rest on the Flight into Egypt (Caravaggio)` | Public Domain / Wikimedia |
+| `rosary_joyful` | `rosary_joyful.jpg` | `Wikipedia: Annunciation (Fra Angelico, Madrid)` | Public Domain / Wikimedia |
+| `rosary_sorrowful` | `rosary_sorrowful.jpg` | `Wikipedia: Agony in the Garden (Mantegna, London)` | Public Domain / Wikimedia |
+| `rosary_glorious` | `rosary_glorious.jpg` | `Wikipedia: The Resurrection (Piero della Francesca)` | Public Domain / Wikimedia |
+| `rosary_luminous` | `rosary_luminous.jpg` | `Wikipedia: The Baptism of Christ (Verrocchio and Leonardo)` | Public Domain / Wikimedia |
