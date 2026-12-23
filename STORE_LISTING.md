@@ -47,11 +47,11 @@ Prathyasha collects **zero personal data** and works **100% offline**. Personal 
 `Malayalam prayer`, `Catholic prayers`, `Prathyasha`, `Holy Rosary`, `Japamala`, `Syro Malabar`, `Bible reading`, `Kerala Catholic`, `ad-free prayer`, `offline devotional`, `Novena`, `Gulf expat prayer`
 
 ## Store Assets Checklist
-- **Icon (512 × 512 PNG):** `store-assets/prathyasha-icon-512.png`
-- **Phone Screenshots (upload at least 4):**
-  1. Home screen (`ഇന്നത്തെ വചനം` / Daily Reflection)
-  2. Prayers library (2-column visual grid with sacred art)
-  3. Offline Malayalam IRV Bible & Daily Readings (Syro-Malabar / Latin rite selector)
-  4. Meditative Rosary Ring Mode
-  5. Prayer Detail (bilingual reading mode)
+- **Icon (512 × 512 PNG, full-bleed, no baked-in rounded corners):** `store-assets/prathyasha-icon-512.png`
+- **Phone Screenshots (capture on device into `store-assets/` — see `store-assets/SCREENSHOT_CAPTURE_GUIDE.md`):**
+  1. `store-assets/01-home.png` — Home screen (`ഇന്നത്തെ വെളിച്ചം` / Daily Reflection)
+  2. `store-assets/02-bible.png` — Offline Malayalam IRV Bible & reader
+  3. `store-assets/03-prayers.png` — Prayers library (2-column visual grid with sacred art)
+  4. `store-assets/04-rosary-hub.png` — Holy Rosary Hub (Today's Mystery & Weekly Streak)
+  5. `store-assets/05-rosary-bead-ring.png` — Meditative Rosary Bead Ring Mode
 - **Signed Release APK:** Run release workflow after adding signing secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) in GitHub Settings → Secrets and variables → Actions, then tag `v1.2.0`.
