@@ -65,12 +65,15 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,6 +103,7 @@ import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.LocalizedText
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.RosaryMysterySet
+import com.prathyasha.prayer.data.RosaryProgress
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -165,16 +169,19 @@ fun RosaryScreen(
     val haptics = LocalHapticFeedback.current
     val resolvedPrefs = remember(prefs, context) { prefs ?: AppPreferences(context) }
 
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Rosary Hub/Guided, 1 = Quick Counter
-    var inGuidedReader by remember { mutableStateOf(false) }
-    var showMeditativeOverlay by remember { mutableStateOf(false) }
-    var showGuidePopup by remember { mutableStateOf(false) }
-    var showCompletedDialog by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Rosary Hub/Guided, 1 = Quick Counter
+    var inGuidedReader by rememberSaveable { mutableStateOf(false) }
+    var showMeditativeOverlay by rememberSaveable { mutableStateOf(false) }
+    var showGuidePopup by rememberSaveable { mutableStateOf(false) }
+    var showCompletedDialog by rememberSaveable { mutableStateOf(false) }
 
     val todayMystery = remember { PrathyashaContent.getTodayMysterySet() }
-    var mysterySet by remember { mutableStateOf(todayMystery) }
+    var mysterySet by rememberSaveable { mutableStateOf(todayMystery) }
     val steps = remember { buildRosarySteps() }
-    var currentStepIndex by remember { mutableIntStateOf(0) }
+    var currentStepIndex by rememberSaveable { mutableIntStateOf(0) }
+    var meditativeInitialDecade by rememberSaveable { mutableIntStateOf(0) }
+    var meditativeInitialPhase by rememberSaveable { mutableIntStateOf(0) }
+    var savedProgress by remember { mutableStateOf(resolvedPrefs.getRosaryProgress()) }
 
     // Streak & completion state
     var completedToday by remember { mutableStateOf(resolvedPrefs.isRosaryCompletedToday()) }
@@ -182,10 +189,32 @@ fun RosaryScreen(
     var weekCompletion by remember { mutableStateOf(resolvedPrefs.getCurrentWeekRosaryCompletion()) }
     var streakDays by remember { mutableIntStateOf(resolvedPrefs.getRosaryStreakDays()) }
 
-    var quickCount by remember { mutableIntStateOf(0) }
-    var quickTarget by remember { mutableIntStateOf(10) }
+    var quickCount by rememberSaveable { mutableIntStateOf(0) }
+    var quickTarget by rememberSaveable { mutableIntStateOf(10) }
 
     KeepScreenOn()
+
+    LaunchedEffect(inGuidedReader, currentStepIndex, mysterySet, showMeditativeOverlay) {
+        if (inGuidedReader && !showMeditativeOverlay && currentStepIndex > 0) {
+            val step = steps[currentStepIndex]
+            resolvedPrefs.saveRosaryProgress(
+                mysterySetName = mysterySet.name,
+                decadeNumber = step.decadeNumber,
+                beadInDecade = step.beadInDecade,
+                stepIndex = currentStepIndex,
+                phase = 0,
+                isMeditative = false
+            )
+            savedProgress = RosaryProgress(
+                mysterySetName = mysterySet.name,
+                decadeNumber = step.decadeNumber,
+                beadInDecade = step.beadInDecade,
+                stepIndex = currentStepIndex,
+                phase = 0,
+                isMeditative = false
+            )
+        }
+    }
 
     val markCompletedAndCelebrate: () -> Unit = {
         val timeText = resolvedPrefs.markRosaryCompletedToday()
@@ -193,6 +222,9 @@ fun RosaryScreen(
         lastCompletedTime = timeText
         weekCompletion = resolvedPrefs.getCurrentWeekRosaryCompletion()
         streakDays = resolvedPrefs.getRosaryStreakDays()
+        savedProgress = null
+        meditativeInitialDecade = 0
+        meditativeInitialPhase = 0
         showMeditativeOverlay = false
         showCompletedDialog = true
     }
@@ -303,6 +335,109 @@ fun RosaryScreen(
                     ),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                // Resume in-progress Rosary card (after process death or leaving mid-prayer)
+                val progress = savedProgress
+                if (progress != null) {
+                    val resumeSet = RosaryMysterySet.entries.firstOrNull { it.name == progress.mysterySetName }
+                    if (resumeSet != null) {
+                        val positionLabel = when {
+                            progress.decadeNumber in 1..5 && progress.beadInDecade in 1..10 -> {
+                                if (language == AppLanguage.ML) {
+                                    "രഹസ്യം ${progress.decadeNumber} • മണി ${progress.beadInDecade}/10"
+                                } else {
+                                    "Decade ${progress.decadeNumber} • Bead ${progress.beadInDecade}/10"
+                                }
+                            }
+                            progress.decadeNumber in 1..5 -> {
+                                if (language == AppLanguage.ML) {
+                                    "രഹസ്യം ${progress.decadeNumber}"
+                                } else {
+                                    "Decade ${progress.decadeNumber}"
+                                }
+                            }
+                            progress.stepIndex >= steps.indexOfFirst { it.prayerId == "hail_holy_queen" }.coerceAtLeast(0) -> {
+                                if (language == AppLanguage.ML) "സമാപന പ്രാർത്ഥനകൾ" else "Closing Prayers"
+                            }
+                            else -> {
+                                if (language == AppLanguage.ML) "ആരംഭ പ്രാർത്ഥനകൾ" else "Opening Prayers"
+                            }
+                        }
+                        Card(
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(
+                                    text = if (language == AppLanguage.ML) {
+                                        "തുടരാൻ ബാക്കിയുള്ള ജപമാല"
+                                    } else {
+                                        "Resume Rosary"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = resumeSet.title.get(language),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                                Text(
+                                    text = positionLabel,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            mysterySet = resumeSet
+                                            currentStepIndex = progress.stepIndex.coerceIn(0, steps.lastIndex)
+                                            if (progress.isMeditative) {
+                                                meditativeInitialDecade = (progress.decadeNumber - 1).coerceIn(0, 4)
+                                                meditativeInitialPhase = progress.phase.coerceIn(0, 13)
+                                                showMeditativeOverlay = true
+                                            } else {
+                                                inGuidedReader = true
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                        )
+                                    ) {
+                                        Text(
+                                            text = if (language == AppLanguage.ML) "തുടരുക" else "Resume",
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                    TextButton(
+                                        onClick = {
+                                            resolvedPrefs.clearRosaryProgress()
+                                            savedProgress = null
+                                        }
+                                    ) {
+                                        Text(
+                                            text = if (language == AppLanguage.ML) "ഒഴിവാക്കുക" else "Dismiss",
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Today's Mystery Hero Card
                 Card(
                     shape = RoundedCornerShape(24.dp),
@@ -460,6 +595,8 @@ fun RosaryScreen(
                                 OutlinedButton(
                                     onClick = {
                                         mysterySet = todayMystery
+                                        meditativeInitialDecade = 0
+                                        meditativeInitialPhase = 0
                                         showMeditativeOverlay = true
                                     },
                                     shape = RoundedCornerShape(14.dp),
@@ -783,6 +920,8 @@ fun RosaryScreen(
                         .clip(RoundedCornerShape(16.dp))
                         .smoothClickable(pressedScale = 0.975f) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            meditativeInitialDecade = (steps[currentStepIndex].decadeNumber - 1).coerceIn(0, 4)
+                            meditativeInitialPhase = 0
                             showMeditativeOverlay = true
                         }
                 ) {
@@ -946,7 +1085,15 @@ fun RosaryScreen(
                     ) {
                         Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous")
                     }
-                    OutlinedButton(onClick = { currentStepIndex = 0 }) {
+                    OutlinedButton(
+                        onClick = {
+                            currentStepIndex = 0
+                            meditativeInitialDecade = 0
+                            meditativeInitialPhase = 0
+                            resolvedPrefs.clearRosaryProgress()
+                            savedProgress = null
+                        }
+                    ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(if (language == AppLanguage.ML) "പുനരാരംഭം" else "Restart")
@@ -1144,13 +1291,37 @@ fun RosaryScreen(
     }
 
     if (showMeditativeOverlay) {
-        val currentDecade = if (inGuidedReader) {
-            (steps[currentStepIndex].decadeNumber - 1).coerceIn(0, 4)
-        } else 0
         RosaryMeditativeOverlay(
             mysterySet = mysterySet,
             language = language,
-            initialDecadeIndex = currentDecade,
+            initialDecadeIndex = meditativeInitialDecade,
+            initialPhase = meditativeInitialPhase,
+            onProgressChange = { decadeIdx, phase ->
+                meditativeInitialDecade = decadeIdx
+                meditativeInitialPhase = phase
+                val decadeNum = decadeIdx + 1
+                val beadNum = (phase - 1).coerceIn(0, 10)
+                val mappedStep = steps.indexOfFirst {
+                    it.decadeNumber == decadeNum && it.beadInDecade == beadNum
+                }.coerceAtLeast(0)
+                currentStepIndex = mappedStep
+                resolvedPrefs.saveRosaryProgress(
+                    mysterySetName = mysterySet.name,
+                    decadeNumber = decadeNum,
+                    beadInDecade = beadNum,
+                    stepIndex = mappedStep,
+                    phase = phase,
+                    isMeditative = true
+                )
+                savedProgress = RosaryProgress(
+                    mysterySetName = mysterySet.name,
+                    decadeNumber = decadeNum,
+                    beadInDecade = beadNum,
+                    stepIndex = mappedStep,
+                    phase = phase,
+                    isMeditative = true
+                )
+            },
             onClose = { showMeditativeOverlay = false },
             onCompleteRosary = markCompletedAndCelebrate
         )

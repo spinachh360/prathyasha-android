@@ -5,6 +5,15 @@ import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class RosaryProgress(
+    val mysterySetName: String,
+    val decadeNumber: Int,
+    val beadInDecade: Int,
+    val stepIndex: Int,
+    val phase: Int = 0,
+    val isMeditative: Boolean = false
+)
+
 class AppPreferences(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("prathyasha_prefs", Context.MODE_PRIVATE)
@@ -167,8 +176,55 @@ class AppPreferences(context: Context) {
             .putStringSet(KEY_ROSARY_COMPLETED_DATES, updated)
             .putString(KEY_ROSARY_LAST_DATE, today)
             .putString(KEY_ROSARY_LAST_TIME, timeText)
+            .remove(KEY_ROSARY_IN_PROGRESS_MYSTERY)
+            .remove(KEY_ROSARY_IN_PROGRESS_DECADE)
+            .remove(KEY_ROSARY_IN_PROGRESS_BEAD)
+            .remove(KEY_ROSARY_IN_PROGRESS_STEP)
+            .remove(KEY_ROSARY_IN_PROGRESS_PHASE)
+            .remove(KEY_ROSARY_IN_PROGRESS_MEDITATIVE)
             .apply()
         return timeText
+    }
+
+    fun saveRosaryProgress(
+        mysterySetName: String,
+        decadeNumber: Int,
+        beadInDecade: Int,
+        stepIndex: Int,
+        phase: Int = 0,
+        isMeditative: Boolean = false
+    ) {
+        prefs.edit()
+            .putString(KEY_ROSARY_IN_PROGRESS_MYSTERY, mysterySetName)
+            .putInt(KEY_ROSARY_IN_PROGRESS_DECADE, decadeNumber)
+            .putInt(KEY_ROSARY_IN_PROGRESS_BEAD, beadInDecade)
+            .putInt(KEY_ROSARY_IN_PROGRESS_STEP, stepIndex)
+            .putInt(KEY_ROSARY_IN_PROGRESS_PHASE, phase)
+            .putBoolean(KEY_ROSARY_IN_PROGRESS_MEDITATIVE, isMeditative)
+            .apply()
+    }
+
+    fun getRosaryProgress(): RosaryProgress? {
+        val mysteryName = prefs.getString(KEY_ROSARY_IN_PROGRESS_MYSTERY, null) ?: return null
+        return RosaryProgress(
+            mysterySetName = mysteryName,
+            decadeNumber = prefs.getInt(KEY_ROSARY_IN_PROGRESS_DECADE, 0),
+            beadInDecade = prefs.getInt(KEY_ROSARY_IN_PROGRESS_BEAD, 0),
+            stepIndex = prefs.getInt(KEY_ROSARY_IN_PROGRESS_STEP, 0),
+            phase = prefs.getInt(KEY_ROSARY_IN_PROGRESS_PHASE, 0),
+            isMeditative = prefs.getBoolean(KEY_ROSARY_IN_PROGRESS_MEDITATIVE, false)
+        )
+    }
+
+    fun clearRosaryProgress() {
+        prefs.edit()
+            .remove(KEY_ROSARY_IN_PROGRESS_MYSTERY)
+            .remove(KEY_ROSARY_IN_PROGRESS_DECADE)
+            .remove(KEY_ROSARY_IN_PROGRESS_BEAD)
+            .remove(KEY_ROSARY_IN_PROGRESS_STEP)
+            .remove(KEY_ROSARY_IN_PROGRESS_PHASE)
+            .remove(KEY_ROSARY_IN_PROGRESS_MEDITATIVE)
+            .apply()
     }
 
     fun getCurrentWeekRosaryCompletion(): List<Boolean> {
@@ -192,6 +248,12 @@ class AppPreferences(context: Context) {
         private const val KEY_ROSARY_COMPLETED_DATES = "rosary_completed_dates"
         private const val KEY_ROSARY_LAST_DATE = "rosary_last_date"
         private const val KEY_ROSARY_LAST_TIME = "rosary_last_time"
+        private const val KEY_ROSARY_IN_PROGRESS_MYSTERY = "rosary_in_progress_mystery"
+        private const val KEY_ROSARY_IN_PROGRESS_DECADE = "rosary_in_progress_decade"
+        private const val KEY_ROSARY_IN_PROGRESS_BEAD = "rosary_in_progress_bead"
+        private const val KEY_ROSARY_IN_PROGRESS_STEP = "rosary_in_progress_step"
+        private const val KEY_ROSARY_IN_PROGRESS_PHASE = "rosary_in_progress_phase"
+        private const val KEY_ROSARY_IN_PROGRESS_MEDITATIVE = "rosary_in_progress_meditative"
 
         /**
          * Returns a 7-element Sunday..Saturday completion list for the week containing [referenceTimeMillis].

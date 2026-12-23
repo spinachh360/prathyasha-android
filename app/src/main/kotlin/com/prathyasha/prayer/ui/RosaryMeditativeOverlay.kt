@@ -102,15 +102,21 @@ fun RosaryMeditativeOverlay(
     mysterySet: RosaryMysterySet,
     language: AppLanguage,
     initialDecadeIndex: Int = 0,
+    initialPhase: Int = 0,
+    onProgressChange: (decadeIndex: Int, phase: Int) -> Unit = { _, _ -> },
     onClose: () -> Unit,
     onCompleteRosary: () -> Unit
 ) {
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
 
-    var decadeIndex by remember { mutableIntStateOf(initialDecadeIndex.coerceIn(0, 4)) }
+    var decadeIndex by androidx.compose.runtime.saveable.rememberSaveable(mysterySet) {
+        mutableIntStateOf(initialDecadeIndex.coerceIn(0, 4))
+    }
     // 0 = Intro reflection, 1 = Our Father, 2..11 = Hail Mary 1..10, 12 = Glory Be & Fatima, 13 = Decade Complete
-    var phase by remember { mutableIntStateOf(0) }
+    var phase by androidx.compose.runtime.saveable.rememberSaveable(mysterySet) {
+        mutableIntStateOf(initialPhase.coerceIn(0, 13))
+    }
 
     // Tap ripple FX (screen touch + newly-prayed bead burst)
     var lastTapOffset by remember { mutableStateOf(Offset.Unspecified) }
@@ -149,9 +155,11 @@ fun RosaryMeditativeOverlay(
 
         if (phase < 13) {
             phase++
+            onProgressChange(decadeIndex, phase)
         } else if (decadeIndex < 4) {
             decadeIndex++
             phase = 0
+            onProgressChange(decadeIndex, phase)
         } else {
             onCompleteRosary()
         }
