@@ -62,6 +62,7 @@ import com.prathyasha.prayer.notifications.ReminderScheduler
 import com.prathyasha.prayer.ui.AnimatedSanctuaryNavBar
 import com.prathyasha.prayer.ui.AppDestination
 import com.prathyasha.prayer.ui.ArtCreditsScreen
+import com.prathyasha.prayer.ui.BibleBrowserScreen
 import com.prathyasha.prayer.ui.BibleReadingsScreen
 import com.prathyasha.prayer.ui.HomeScreen
 import com.prathyasha.prayer.ui.NavTab
@@ -210,10 +211,10 @@ private fun PrathyashaApp(
         scope.launch { drawerState.close() }
     }
     BackHandler(enabled = !drawerState.isOpen && activePrayerId == null && destination != AppDestination.HOME) {
-        if (destination == AppDestination.ART_CREDITS) {
-            setDestination(AppDestination.SETTINGS)
-        } else {
-            setDestination(AppDestination.HOME)
+        when (destination) {
+            AppDestination.ART_CREDITS -> setDestination(AppDestination.SETTINGS)
+            AppDestination.BIBLE_READINGS -> setDestination(AppDestination.BIBLE)
+            else -> setDestination(AppDestination.HOME)
         }
     }
 
@@ -226,7 +227,7 @@ private fun PrathyashaApp(
     val tabs = remember {
         listOf(
             NavTab("ഹോം", "Home", Icons.Rounded.Home),
-            NavTab("വായന", "Bible", Icons.Rounded.AutoStories),
+            NavTab("ബൈബിൾ", "Bible", Icons.Rounded.AutoStories),
             NavTab("പ്രാർത്ഥന", "Prayers", Icons.AutoMirrored.Rounded.MenuBook),
             NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa, iconRes = R.drawable.ic_rosary_hands),
             NavTab("ക്രമീകരണം", "Settings", Icons.Rounded.Settings)
@@ -251,6 +252,7 @@ private fun PrathyashaApp(
     val selectedBottomIndex = when (destination) {
         AppDestination.HOME -> 0
         AppDestination.BIBLE -> 1
+        AppDestination.BIBLE_READINGS -> 1
         AppDestination.PRAYERS -> 2
         AppDestination.ROSARY -> 3
         AppDestination.SETTINGS -> 4
@@ -286,6 +288,7 @@ private fun PrathyashaApp(
                             selectedRiteTitle = selectedRite.title.get(language),
                             onSelectHome = { closeDrawerAndRun { setDestination(AppDestination.HOME) } },
                             onSelectBible = { closeDrawerAndRun { setDestination(AppDestination.BIBLE) } },
+                            onSelectBibleReadings = { closeDrawerAndRun { setDestination(AppDestination.BIBLE_READINGS) } },
                             onSelectRosary = { closeDrawerAndRun { setDestination(AppDestination.ROSARY) } },
                             onSelectPrayers = {
                                 closeDrawerAndRun {
@@ -418,7 +421,22 @@ private fun PrathyashaApp(
                                                 onOpenDrawer = openDrawer,
                                                 contentPadding = innerPadding
                                             )
-                                            AppDestination.BIBLE -> BibleReadingsScreen(
+                                            AppDestination.BIBLE -> BibleBrowserScreen(
+                                                language = language,
+                                                fontScale = fontScale,
+                                                onAdjustFontScale = { scale ->
+                                                    fontScale = scale
+                                                    prefs.setFontScale(scale)
+                                                },
+                                                onToggleLanguage = toggleLanguage,
+                                                onOpenDrawer = openDrawer,
+                                                prefs = prefs,
+                                                onOpenSampleReadings = {
+                                                    setDestination(AppDestination.BIBLE_READINGS)
+                                                },
+                                                contentPadding = innerPadding
+                                            )
+                                            AppDestination.BIBLE_READINGS -> BibleReadingsScreen(
                                                 language = language,
                                                 selectedRite = selectedRite,
                                                 onSelectRite = { rite ->

@@ -235,6 +235,22 @@ class AppPreferences(context: Context) {
         return computeStreakDays(getCompletedRosaryDates())
     }
 
+    fun saveBibleLastRead(bookId: Int, chapter: Int) {
+        prefs.edit()
+            .putInt(KEY_BIBLE_LAST_BOOK_ID, bookId)
+            .putInt(KEY_BIBLE_LAST_CHAPTER, chapter)
+            .apply()
+    }
+
+    /**
+     * Returns (bookId, chapter) if the user has previously opened a chapter, or null otherwise.
+     */
+    fun getBibleLastRead(): Pair<Int, Int>? {
+        val bookId = prefs.getInt(KEY_BIBLE_LAST_BOOK_ID, -1)
+        val chapter = prefs.getInt(KEY_BIBLE_LAST_CHAPTER, -1)
+        return if (bookId > 0 && chapter > 0) bookId to chapter else null
+    }
+
     companion object {
         private const val KEY_LANGUAGE = "language"
         private const val KEY_RITE = "liturgical_rite"
@@ -254,6 +270,8 @@ class AppPreferences(context: Context) {
         private const val KEY_ROSARY_IN_PROGRESS_STEP = "rosary_in_progress_step"
         private const val KEY_ROSARY_IN_PROGRESS_PHASE = "rosary_in_progress_phase"
         private const val KEY_ROSARY_IN_PROGRESS_MEDITATIVE = "rosary_in_progress_meditative"
+        private const val KEY_BIBLE_LAST_BOOK_ID = "bible_last_book_id"
+        private const val KEY_BIBLE_LAST_CHAPTER = "bible_last_chapter"
 
         /**
          * Returns a 7-element Sunday..Saturday completion list for the week containing [referenceTimeMillis].

@@ -85,6 +85,7 @@ data class NavTab(
 enum class AppDestination {
     HOME,
     BIBLE,
+    BIBLE_READINGS,
     PRAYERS,
     ROSARY,
     SETTINGS,
@@ -99,6 +100,7 @@ fun PrathyashaDrawerSheet(
     selectedRiteTitle: String,
     onSelectHome: () -> Unit,
     onSelectBible: () -> Unit,
+    onSelectBibleReadings: () -> Unit = {},
     onSelectRosary: () -> Unit,
     onSelectPrayers: () -> Unit,
     onSelectNovenas: () -> Unit,
@@ -165,10 +167,16 @@ fun PrathyashaDrawerSheet(
                 onClick = onSelectHome
             )
             DrawerRowItem(
-                label = if (language == AppLanguage.ML) "ബൈബിൾ വായന (മാതൃക)" else "Bible Readings (Sample)",
+                label = if (language == AppLanguage.ML) "വിശുദ്ധ ബൈബിൾ" else "Holy Bible",
                 icon = Icons.Rounded.AutoStories,
                 selected = currentDestination == AppDestination.BIBLE,
                 onClick = onSelectBible
+            )
+            DrawerRowItem(
+                label = if (language == AppLanguage.ML) "ബൈബിൾ വായന (മാതൃക)" else "Bible Readings (Sample)",
+                icon = Icons.AutoMirrored.Rounded.MenuBook,
+                selected = currentDestination == AppDestination.BIBLE_READINGS,
+                onClick = onSelectBibleReadings
             )
             DrawerRowItem(
                 label = if (language == AppLanguage.ML) "ജപമാലകൾ" else "Holy Rosary",
