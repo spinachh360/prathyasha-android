@@ -51,6 +51,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import com.prathyasha.prayer.data.LocalizedText
 
 @Composable
 fun PrayerNotesScreen(
@@ -76,7 +77,7 @@ fun PrayerNotesScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onOpenDrawer) {
-                Icon(Icons.Rounded.Menu, contentDescription = "Menu")
+                Icon(Icons.Rounded.Menu, contentDescription = LocalizedText("മെനു", "Menu").get(language))
             }
             Column {
                 Text(
@@ -217,7 +218,7 @@ fun PrayerNotesScreen(
                                     } else {
                                         Icons.Rounded.RadioButtonUnchecked
                                     },
-                                    contentDescription = "Mark answered",
+                                    contentDescription = LocalizedText("പ്രാർത്ഥന കേട്ടു എന്ന് അടയാളപ്പെടുത്തുക", "Mark answered").get(language),
                                     tint = if (note.answered) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
@@ -260,7 +261,7 @@ fun PrayerNotesScreen(
                             ) {
                                 Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Rounded.Share,
-                                    contentDescription = "Share to prayer group",
+                                    contentDescription = LocalizedText("പ്രാർത്ഥനാ ഗ്രൂപ്പിൽ പങ്കുവെക്കുക", "Share to prayer group").get(language),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -273,7 +274,7 @@ fun PrayerNotesScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.DeleteOutline,
-                                    contentDescription = "Delete note",
+                                    contentDescription = LocalizedText("കുറിപ്പ് മായ്ക്കുക", "Delete note").get(language),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }

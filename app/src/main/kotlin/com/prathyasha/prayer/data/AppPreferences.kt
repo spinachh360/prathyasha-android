@@ -36,16 +36,30 @@ class AppPreferences(context: Context) {
     }
 
     /**
-     * Preserves reminders for existing users who explicitly enabled a slot
-     * before reminders became strictly opt-in. Fresh installs stay opted out.
+     * One-time migration from v1.1 (where reminders defaulted on) to strictly opt-in:
+     * - Existing user with an explicitly enabled slot: preserve reminders (`optedIn = true`).
+     * - Existing v1.1 user with stored prefs but no opt-in record: reset prompt flag once so
+     *   they are re-prompted on next launch (`optedIn = false` until they accept).
+     * - Fresh install (no prior prefs): keep default-off behavior.
      */
     private fun migrateReminderOptInIfNeeded() {
-        if (prefs.contains(KEY_REMINDERS_OPTED_IN)) return
+        if (prefs.getBoolean(KEY_REMINDER_OPT_IN_MIGRATION_DONE, false)) return
+        val hasOptInKey = prefs.contains(KEY_REMINDERS_OPTED_IN)
+        val hasAnyExistingPrefs = prefs.all.keys.any { it != KEY_REMINDER_OPT_IN_MIGRATION_DONE }
         val hasExplicitEnabledSlot = PrathyashaContent.reminderSlots.any { slot ->
             prefs.contains("reminder_enabled_${slot.id}") &&
                 prefs.getBoolean("reminder_enabled_${slot.id}", false)
         }
-        prefs.edit().putBoolean(KEY_REMINDERS_OPTED_IN, hasExplicitEnabledSlot).apply()
+        val editor = prefs.edit()
+        if (!hasOptInKey && hasExplicitEnabledSlot) {
+            editor.putBoolean(KEY_REMINDERS_OPTED_IN, true)
+        } else if (shouldRePromptUpgradedUser(hasOptInKey, hasAnyExistingPrefs, hasExplicitEnabledSlot)) {
+            editor.putBoolean(KEY_REMINDERS_OPTED_IN, false)
+            editor.putBoolean(KEY_NOTIFICATION_PROMPT_HANDLED, false)
+        } else if (!hasOptInKey) {
+            editor.putBoolean(KEY_REMINDERS_OPTED_IN, false)
+        }
+        editor.putBoolean(KEY_REMINDER_OPT_IN_MIGRATION_DONE, true).apply()
     }
 
     fun getLanguage(): AppLanguage {
@@ -303,6 +317,20 @@ class AppPreferences(context: Context) {
         private const val KEY_SPLASH_ENABLED = "splash_enabled"
         private const val KEY_NOTIFICATION_PROMPT_HANDLED = "notification_prompt_handled"
         private const val KEY_REMINDERS_OPTED_IN = "reminders_opted_in"
+        private const val KEY_REMINDER_OPT_IN_MIGRATION_DONE = "reminder_opt_in_migration_v12_done"
+
+        /**
+         * Returns true when an upgraded user from a default-on release has stored
+         * preferences but no explicit opt-in record or enabled slot, so they should
+         * be re-prompted once rather than silently losing reminders.
+         */
+        internal fun shouldRePromptUpgradedUser(
+            hasOptInKey: Boolean,
+            hasAnyExistingPrefs: Boolean,
+            hasExplicitEnabledSlot: Boolean
+        ): Boolean {
+            return !hasOptInKey && hasAnyExistingPrefs && !hasExplicitEnabledSlot
+        }
         private const val KEY_ROSARY_COMPLETED_DATES = "rosary_completed_dates"
         private const val KEY_ROSARY_LAST_DATE = "rosary_last_date"
         private const val KEY_ROSARY_LAST_TIME = "rosary_last_time"

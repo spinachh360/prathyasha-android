@@ -63,6 +63,7 @@ import com.prathyasha.prayer.ui.theme.ForestBannerScrim
 import com.prathyasha.prayer.ui.theme.GoldGlow
 import com.prathyasha.prayer.ui.theme.ScrimMedium
 import com.prathyasha.prayer.ui.theme.ScrimSoft
+import com.prathyasha.prayer.data.LocalizedText
 
 @Composable
 fun PrayersScreen(
@@ -120,7 +121,7 @@ fun PrayersScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onOpenDrawer) {
-                    Icon(Icons.Rounded.Menu, contentDescription = "Menu")
+                    Icon(Icons.Rounded.Menu, contentDescription = LocalizedText("മെനു", "Menu").get(language))
                 }
                 Column {
                     Text(
@@ -147,7 +148,7 @@ fun PrayersScreen(
                 IconButton(onClick = onToggleGridMode) {
                     Icon(
                         imageVector = if (gridMode) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
-                        contentDescription = "Toggle grid/list",
+                        contentDescription = LocalizedText("ഗ്രിഡ് / ലിസ്റ്റ് മാറ്റുക", "Toggle grid/list").get(language),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -178,7 +179,7 @@ fun PrayersScreen(
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear")
+                        Icon(Icons.Rounded.Close, contentDescription = LocalizedText("മായ്ക്കുക", "Clear").get(language))
                     }
                 }
             },
@@ -395,7 +396,7 @@ private fun PrayerListCard(
             IconButton(onClick = onToggleBookmark) {
                 Icon(
                     imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                    contentDescription = "Save prayer",
+                    contentDescription = LocalizedText("പ്രാർത്ഥന സൂക്ഷിക്കുക", "Save prayer").get(language),
                     tint = if (isBookmarked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -454,7 +455,7 @@ private fun PrayerVisualGridCard(
             ) {
                 Icon(
                     imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                    contentDescription = "Save prayer",
+                    contentDescription = LocalizedText("പ്രാർത്ഥന സൂക്ഷിക്കുക", "Save prayer").get(language),
                     tint = if (isBookmarked) GoldGlow else Color.White,
                     modifier = Modifier.size(18.dp)
                 )

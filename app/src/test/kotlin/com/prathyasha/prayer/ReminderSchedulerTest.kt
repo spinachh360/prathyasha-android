@@ -71,4 +71,40 @@ class ReminderSchedulerTest {
         org.junit.Assert.assertFalse(ReminderScheduler.shouldScheduleSlot(optedIn = true, slotEnabled = false))
         org.junit.Assert.assertTrue(ReminderScheduler.shouldScheduleSlot(optedIn = true, slotEnabled = true))
     }
+
+    @Test
+    fun shouldRePromptUpgradedUser_handlesFreshUpgradeAndOptedInCases() {
+        // Fresh install: no existing prefs -> do NOT re-prompt
+        org.junit.Assert.assertFalse(
+            com.prathyasha.prayer.data.AppPreferences.shouldRePromptUpgradedUser(
+                hasOptInKey = false,
+                hasAnyExistingPrefs = false,
+                hasExplicitEnabledSlot = false
+            )
+        )
+        // Simulated v1.1 upgrade: existing prefs, no opt-in record, no explicit slot -> re-prompt once
+        org.junit.Assert.assertTrue(
+            com.prathyasha.prayer.data.AppPreferences.shouldRePromptUpgradedUser(
+                hasOptInKey = false,
+                hasAnyExistingPrefs = true,
+                hasExplicitEnabledSlot = false
+            )
+        )
+        // Upgraded user who already explicitly enabled a slot -> keep reminders, no re-prompt
+        org.junit.Assert.assertFalse(
+            com.prathyasha.prayer.data.AppPreferences.shouldRePromptUpgradedUser(
+                hasOptInKey = false,
+                hasAnyExistingPrefs = true,
+                hasExplicitEnabledSlot = true
+            )
+        )
+        // User who already has an explicit opt-in record -> never re-prompt
+        org.junit.Assert.assertFalse(
+            com.prathyasha.prayer.data.AppPreferences.shouldRePromptUpgradedUser(
+                hasOptInKey = true,
+                hasAnyExistingPrefs = true,
+                hasExplicitEnabledSlot = false
+            )
+        )
+    }
 }

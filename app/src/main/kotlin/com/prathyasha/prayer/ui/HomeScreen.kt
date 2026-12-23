@@ -65,10 +65,21 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import com.prathyasha.prayer.data.AppLanguage
+import com.prathyasha.prayer.data.BibleBook
+import com.prathyasha.prayer.data.BibleRepository
+import com.prathyasha.prayer.data.LectionaryRepository
+import com.prathyasha.prayer.data.LiturgicalRite
+import com.prathyasha.prayer.data.LocalizedText
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.Prayer
+import com.prathyasha.prayer.data.ReadingType
 import java.util.Calendar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.prathyasha.prayer.ui.theme.CreamBackground
 import com.prathyasha.prayer.ui.theme.DarkSacredGold
 import com.prathyasha.prayer.ui.theme.ForestMid
@@ -87,6 +98,7 @@ fun HomeScreen(
     onNavigateToBible: () -> Unit,
     onNavigateToRosary: () -> Unit,
     onOpenDrawer: () -> Unit,
+    selectedRite: LiturgicalRite = LiturgicalRite.SYRO_MALABAR,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
@@ -95,6 +107,24 @@ fun HomeScreen(
     val todayMystery = remember { PrathyashaContent.getTodayMysterySet() }
     val bookmarkedPrayers = remember(bookmarks) {
         PrathyashaContent.prayers.filter { it.id in bookmarks }
+    }
+
+    val lectionaryRepo = remember(context) { LectionaryRepository(context) }
+    val bibleRepo = remember(context) { BibleRepository(context) }
+    DisposableEffect(bibleRepo) {
+        onDispose { bibleRepo.close() }
+    }
+    var bookByCode by remember { mutableStateOf<Map<String, BibleBook>>(emptyMap()) }
+    LaunchedEffect(bibleRepo) {
+        bookByCode = withContext(Dispatchers.IO) {
+            bibleRepo.listBooks().associateBy { it.code.uppercase() }
+        }
+    }
+    val todayDateKey = remember { LectionaryRepository.dateKeyForOffset(0) }
+    val todayGospelRef = remember(todayDateKey, selectedRite, language, bookByCode) {
+        val day = lectionaryRepo.getDay(todayDateKey, selectedRite)
+        val gospel = day?.readings?.firstOrNull { it.type == ReadingType.GOSPEL }
+        gospel?.formatReference(language, bookByCode)
     }
 
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
@@ -147,7 +177,7 @@ fun HomeScreen(
                             IconButton(onClick = onOpenDrawer) {
                                 Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
-                                    contentDescription = "Menu",
+                                    contentDescription = LocalizedText("മെനു", "Menu").get(language),
                                     tint = CreamBackground
                                 )
                             }
@@ -294,7 +324,7 @@ fun HomeScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Refresh,
-                                        contentDescription = "Another verse",
+                                        contentDescription = LocalizedText("മറ്റൊരു വചനം", "Another verse").get(language),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -316,7 +346,7 @@ fun HomeScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
-                                        contentDescription = "Share verse",
+                                        contentDescription = LocalizedText("വചനം പങ്കുവെക്കുക", "Share verse").get(language),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -404,19 +434,26 @@ fun HomeScreen(
                         )
                         Column {
                             Text(
-                                text = if (language == AppLanguage.ML) "ബൈബിൾ വായന (മാതൃക)" else "Bible Readings (Sample)",
+                                text = LocalizedText("പ്രതിദിന ബൈബിൾ വായനകൾ", "Daily Bible Readings").get(language),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onTertiaryContainer
                             )
                             Text(
-                                text = if (language == AppLanguage.ML) {
-                                    "സീറോ മലബാർ • ലത്തീൻ • പ്രതിദിന വായനകൾ ഉടൻ വരുന്നു"
+                                text = if (!todayGospelRef.isNullOrBlank()) {
+                                    if (language == AppLanguage.ML) {
+                                        "ഇന്നത്തെ സുവിശേഷം: $todayGospelRef"
+                                    } else {
+                                        "Today's Gospel: $todayGospelRef"
+                                    }
                                 } else {
-                                    "Syro-Malabar & Latin • Daily readings coming soon"
+                                    LocalizedText(
+                                        "സീറോ മലബാർ • ലത്തീൻ",
+                                        "Syro-Malabar & Latin rites"
+                                    ).get(language)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
+                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
                             )
                         }
                     }

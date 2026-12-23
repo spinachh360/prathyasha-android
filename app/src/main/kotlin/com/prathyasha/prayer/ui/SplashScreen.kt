@@ -56,6 +56,7 @@ import com.prathyasha.prayer.ui.theme.ForestSplashOverlayMid
 import com.prathyasha.prayer.ui.theme.ForestSplashOverlayTop
 import com.prathyasha.prayer.ui.theme.GoldGlow
 import com.prathyasha.prayer.ui.theme.MintTranslucent
+import com.prathyasha.prayer.data.LocalizedText
 
 @Composable
 fun SplashScreen(
@@ -103,7 +104,7 @@ fun SplashScreen(
         // Constant Holy Family artwork
         Image(
             painter = painterResource(id = R.drawable.holy_family_splash),
-            contentDescription = "Holy Family",
+            contentDescription = LocalizedText("തിരുക്കുടുംബം", "Holy Family").get(language),
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxSize()

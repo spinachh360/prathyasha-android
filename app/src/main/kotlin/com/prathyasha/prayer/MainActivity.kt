@@ -407,6 +407,7 @@ private fun PrathyashaApp(
                                         when (currentDest) {
                                             AppDestination.HOME -> HomeScreen(
                                                 language = language,
+                                                selectedRite = selectedRite,
                                                 bookmarks = bookmarks,
                                                 onToggleLanguage = toggleLanguage,
                                                 onOpenPrayer = { activePrayerId = it },
@@ -415,7 +416,7 @@ private fun PrathyashaApp(
                                                     prayerInitialSavedOnly = false
                                                     setDestination(AppDestination.PRAYERS)
                                                 },
-                                                onNavigateToBible = { setDestination(AppDestination.BIBLE) },
+                                                onNavigateToBible = { setDestination(AppDestination.BIBLE_READINGS) },
                                                 onNavigateToRosary = { setDestination(AppDestination.ROSARY) },
                                                 onOpenDrawer = openDrawer,
                                                 contentPadding = innerPadding

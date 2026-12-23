@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.Prayer
 import kotlinx.coroutines.launch
+import com.prathyasha.prayer.data.LocalizedText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,7 +97,7 @@ fun PrayerDetailScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = LocalizedText("തിരികെ", "Back").get(language)
                         )
                     }
                 },
@@ -104,7 +105,7 @@ fun PrayerDetailScreen(
                     IconButton(onClick = onToggleBookmark) {
                         Icon(
                             imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                            contentDescription = "Bookmark",
+                            contentDescription = LocalizedText("പ്രിയപ്പെട്ടവയിൽ ചേർക്കുക", "Bookmark").get(language),
                             tint = if (isBookmarked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -123,7 +124,7 @@ fun PrayerDetailScreen(
                             }
                         }
                     ) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy")
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = LocalizedText("പകർത്തുക", "Copy").get(language))
                     }
                     IconButton(
                         onClick = {
@@ -134,7 +135,7 @@ fun PrayerDetailScreen(
                             )
                         }
                     ) {
-                        Icon(Icons.Rounded.Share, contentDescription = "Share")
+                        Icon(Icons.Rounded.Share, contentDescription = LocalizedText("പങ്കുവെക്കുക", "Share").get(language))
                     }
                 }
             )

@@ -51,6 +51,7 @@ import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.ArtCreditEntry
 import com.prathyasha.prayer.data.ArtCreditsData
 import com.prathyasha.prayer.data.BibleAttributions
+import com.prathyasha.prayer.data.LocalizedText
 
 @Composable
 fun ArtCreditsScreen(
@@ -100,7 +101,7 @@ fun ArtCreditsScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = LocalizedText("തിരികെ", "Back").get(language)
                         )
                     }
                     Column {

@@ -56,6 +56,7 @@ import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.ThemeMode
 import com.prathyasha.prayer.notifications.ReminderScheduler
+import com.prathyasha.prayer.data.LocalizedText
 
 @Composable
 fun SettingsScreen(
@@ -129,7 +130,7 @@ fun SettingsScreen(
                 androidx.compose.material3.IconButton(onClick = onOpenDrawer) {
                     Icon(
                         imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
-                        contentDescription = "Menu"
+                        contentDescription = LocalizedText("മെനു", "Menu").get(language)
                     )
                 }
                 Column {
