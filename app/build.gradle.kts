@@ -17,13 +17,25 @@ android {
 
   signingConfigs {
     val ksPath = System.getenv("RELEASE_KEYSTORE_PATH")
+    val ksPassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+    val keyAliasEnv = System.getenv("RELEASE_KEY_ALIAS")
+    val keyPasswordEnv = System.getenv("RELEASE_KEY_PASSWORD")
+    val isReleaseTaskRequested = gradle.startParameter.taskNames.any {
+      it.contains("Release", ignoreCase = true)
+    }
+
     if (!ksPath.isNullOrBlank()) {
       create("release") {
         storeFile = file(ksPath)
-        storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
-        keyAlias = System.getenv("RELEASE_KEY_ALIAS")
-        keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+        storePassword = ksPassword
+        keyAlias = keyAliasEnv
+        keyPassword = keyPasswordEnv
       }
+    } else if (isReleaseTaskRequested) {
+      throw GradleException(
+        "Release signing is required: set RELEASE_KEYSTORE_PATH, RELEASE_KEYSTORE_PASSWORD, " +
+          "RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD. Refusing to fall back to debug signing."
+      )
     }
   }
 
@@ -32,8 +44,7 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      val hasReleaseSigning = signingConfigs.findByName("release") != null
-      signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+      signingConfig = signingConfigs.findByName("release")
     }
   }
   compileOptions {
