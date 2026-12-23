@@ -16,7 +16,23 @@ data class RosaryProgress(
 
 class AppPreferences(context: Context) {
     private val prefs: SharedPreferences =
-        context.getSharedPreferences("prathyasha_prefs", Context.MODE_PRIVATE)
+        context.getSharedPreferences(PREFS_SETTINGS_NAME, Context.MODE_PRIVATE)
+    private val notesPrefs: SharedPreferences =
+        context.getSharedPreferences(PREFS_NOTES_NAME, Context.MODE_PRIVATE)
+
+    init {
+        migrateLegacyNotesIfNeeded()
+    }
+
+    private fun migrateLegacyNotesIfNeeded() {
+        if (prefs.contains(KEY_PRAYER_NOTES)) {
+            val legacyRaw = prefs.getString(KEY_PRAYER_NOTES, null)
+            if (!legacyRaw.isNullOrEmpty() && !notesPrefs.contains(KEY_PRAYER_NOTES)) {
+                notesPrefs.edit().putString(KEY_PRAYER_NOTES, legacyRaw).apply()
+            }
+            prefs.edit().remove(KEY_PRAYER_NOTES).apply()
+        }
+    }
 
     fun getLanguage(): AppLanguage {
         val code = prefs.getString(KEY_LANGUAGE, AppLanguage.ML.code)
@@ -65,7 +81,7 @@ class AppPreferences(context: Context) {
     }
 
     fun getPrayerNotes(): List<PrayerNote> {
-        val raw = prefs.getString(KEY_PRAYER_NOTES, "[]") ?: "[]"
+        val raw = notesPrefs.getString(KEY_PRAYER_NOTES, "[]") ?: "[]"
         return try {
             val arr = JSONArray(raw)
             buildList {
@@ -98,7 +114,7 @@ class AppPreferences(context: Context) {
                 }
             )
         }
-        prefs.edit().putString(KEY_PRAYER_NOTES, arr.toString()).apply()
+        notesPrefs.edit().putString(KEY_PRAYER_NOTES, arr.toString()).apply()
     }
 
     fun isReminderEnabled(slotId: Int, defaultEnabled: Boolean): Boolean {
@@ -252,6 +268,9 @@ class AppPreferences(context: Context) {
     }
 
     companion object {
+        const val PREFS_SETTINGS_NAME = "prathyasha_prefs"
+        const val PREFS_NOTES_NAME = "prathyasha_notes_private"
+
         private const val KEY_LANGUAGE = "language"
         private const val KEY_RITE = "liturgical_rite"
         private const val KEY_THEME_MODE = "theme_mode"

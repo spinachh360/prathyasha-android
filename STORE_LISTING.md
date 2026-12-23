@@ -41,7 +41,7 @@ No banner ads. No pop-up interruptions after saying Amen. Just quiet prayer.
 - **Dark Mode & Screen Awake:** Comfortable Pine Night dark mode for evening prayer, and keeps the screen awake while reading prayers or praying the Rosary.
 
 ### Privacy & Offline-First
-Prathyasha collects **zero personal data** and works **100% offline**. All bookmarks, prayer notes, reminders, and streak history stay privately on your device.
+Prathyasha collects **zero personal data** and works **100% offline**. Personal prayer notes/intentions are stored **only on your device** and excluded from Android cloud backup and device transfer. Basic app preferences (language, rite, theme, text size, bookmarks, reminders, and streak history) are stored locally on your device.
 
 ## Search Keywords / Tags
 `Malayalam prayer`, `Catholic prayers`, `Prathyasha`, `Holy Rosary`, `Japamala`, `Syro Malabar`, `Bible reading`, `Kerala Catholic`, `ad-free prayer`, `offline devotional`, `Novena`, `Gulf expat prayer`

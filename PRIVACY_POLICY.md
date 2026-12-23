@@ -7,7 +7,7 @@
 ## Data Collection & Privacy
 * **No personal data collected:** Prathyasha does **not** collect, transmit, store on external servers, or sell any personal information.
 * **No ads or third-party tracking:** The app contains zero advertising SDKs, zero analytics trackers, and requires no user account or sign-in.
-* **Local-only storage:** Your language preference, liturgical rite choice (Syro-Malabar / Latin), theme, reading text size, bookmarked prayers, reminder times, and personal prayer intentions are stored **only on your own device** using Android's local `SharedPreferences`.
+* **Local-only storage & backup:** Your personal prayer intentions/notes are stored **only on your own device** in a dedicated preferences file (`prathyasha_notes_private`) that is **explicitly excluded** from Android cloud backup and device-to-device transfer. Basic app settings (language, liturgical rite, theme, reading text size, bookmarks, reminder times, Rosary streak/progress, and last-read Bible chapter) are stored locally on your device in `prathyasha_prefs` and may be included in Android Auto Backup if enabled on your device.
 
 ## Device Permissions
 * **`POST_NOTIFICATIONS`:** Used solely to display the daily prayer reminders you choose to enable (Morning Prayer, Angelus, Evening Rosary, Night Prayer).
