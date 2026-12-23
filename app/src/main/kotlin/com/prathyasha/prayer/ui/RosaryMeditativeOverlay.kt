@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
@@ -66,6 +67,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -75,6 +80,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
+import com.prathyasha.prayer.data.LocalizedText
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.RosaryMysterySet
 import kotlinx.coroutines.launch
@@ -165,6 +171,52 @@ fun RosaryMeditativeOverlay(
         }
     }
 
+    val canStepBack = decadeIndex > 0 || phase > 0
+    val stepBack: () -> Unit = {
+        if (canStepBack) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            if (phase > 0) {
+                phase--
+            } else if (decadeIndex > 0) {
+                decadeIndex--
+                phase = 13
+            }
+            onProgressChange(decadeIndex, phase)
+        }
+    }
+
+    val nextActionLabel = when (phase) {
+        0 -> LocalizedText(
+            "അടുത്ത മണി — സ്വർഗ്ഗസ്ഥനായ പിതാവേ",
+            "Next bead — Our Father"
+        )
+        in 1..10 -> LocalizedText(
+            "അടുത്ത മണി — നന്മ നിറഞ്ഞ മറിയമേ $phase/10",
+            "Next bead — Hail Mary $phase of 10"
+        )
+        11 -> LocalizedText(
+            "അടുത്ത മണി — ത്രിത്വസ്തുതി, ഫാത്തിമ ജപം",
+            "Next bead — Glory Be and Fatima Prayer"
+        )
+        12 -> LocalizedText(
+            "ദശകം പൂർത്തിയാക്കുക",
+            "Complete decade"
+        )
+        else -> if (decadeIndex < 4) {
+            LocalizedText(
+                "അടുത്ത രഹസ്യം ആരംഭിക്കുക",
+                "Start next mystery"
+            )
+        } else {
+            LocalizedText(
+                "ജപമാല പൂർത്തിയാക്കുക",
+                "Finish Rosary"
+            )
+        }
+    }.get(language)
+
+    val previousBeadLabel = LocalizedText("മുൻ മണി", "Previous bead").get(language)
+
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(
@@ -186,6 +238,20 @@ fun RosaryMeditativeOverlay(
                 )
                 .pointerInput(phase, decadeIndex) {
                     detectTapGestures { offset -> advanceAt(offset) }
+                }
+                .semantics {
+                    onClick(label = nextActionLabel) {
+                        advanceAt(Offset.Unspecified)
+                        true
+                    }
+                    if (canStepBack) {
+                        customActions = listOf(
+                            CustomAccessibilityAction(label = previousBeadLabel) {
+                                stepBack()
+                                true
+                            }
+                        )
+                    }
                 }
         ) {
             // Ambient aura + subtle stardust + finger-tap ripple ring
@@ -243,13 +309,13 @@ fun RosaryMeditativeOverlay(
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.10f))
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Close",
+                            contentDescription = LocalizedText("അടയ്ക്കുക", "Close").get(language),
                             tint = Color(0xFFFAF6EE),
                             modifier = Modifier.size(20.dp)
                         )
@@ -535,21 +601,41 @@ fun RosaryMeditativeOverlay(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = Color.White.copy(alpha = 0.08f)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = if (language == AppLanguage.ML) {
-                            "ഓരോ മണിയും ചൊല്ലാൻ സ്ക്രീനിൽ തൊടുക"
-                        } else {
-                            "Tap anywhere to pray the next bead"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFE9CC87).copy(alpha = 0.85f),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
-                    )
+                    IconButton(
+                        onClick = stepBack,
+                        enabled = canStepBack,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = if (canStepBack) 0.12f else 0.04f))
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ChevronLeft,
+                            contentDescription = previousBeadLabel,
+                            tint = Color(0xFFE9CC87).copy(alpha = if (canStepBack) 0.92f else 0.30f),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color.White.copy(alpha = 0.08f)
+                    ) {
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "ഓരോ മണിയും ചൊല്ലാൻ സ്ക്രീനിൽ തൊടുക"
+                            } else {
+                                "Tap anywhere to pray the next bead"
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFE9CC87).copy(alpha = 0.85f),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
+                        )
+                    }
                 }
             }
         }

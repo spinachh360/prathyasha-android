@@ -258,14 +258,14 @@ fun RosaryScreen(
                     IconButton(onClick = { inGuidedReader = false }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back to Rosary Hub"
+                            contentDescription = LocalizedText("ജപമാല ഹബ്ബിലേക്ക് മടങ്ങുക", "Back to Rosary Hub").get(language)
                         )
                     }
                 } else {
                     IconButton(onClick = onOpenDrawer) {
                         Icon(
                             imageVector = Icons.Rounded.Menu,
-                            contentDescription = "Menu"
+                            contentDescription = LocalizedText("മെനു", "Menu").get(language)
                         )
                     }
                 }
@@ -1083,7 +1083,10 @@ fun RosaryScreen(
                         },
                         enabled = currentStepIndex > 0
                     ) {
-                        Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous")
+                        Icon(
+                            Icons.Rounded.ChevronLeft,
+                            contentDescription = LocalizedText("മുൻപത്തേത്", "Previous").get(language)
+                        )
                     }
                     OutlinedButton(
                         onClick = {
@@ -1119,7 +1122,10 @@ fun RosaryScreen(
                                 currentStepIndex++
                             }
                         ) {
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = "Next")
+                            Icon(
+                                Icons.Rounded.ChevronRight,
+                                contentDescription = LocalizedText("അടുത്തത്", "Next").get(language)
+                            )
                         }
                     }
                 }
@@ -1272,7 +1278,7 @@ fun RosaryScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         Icon(
                             imageVector = Icons.Rounded.Add,
-                            contentDescription = "Count",
+                            contentDescription = LocalizedText("എണ്ണുക", "Count").get(language),
                             tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
                             modifier = Modifier.size(28.dp)
                         )
@@ -1493,7 +1499,7 @@ private fun RosaryGuidePopupDialog(
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Close",
+                            contentDescription = LocalizedText("അടയ്ക്കുക", "Close").get(language),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -1526,7 +1532,10 @@ private fun RosaryGuidePopupDialog(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.rosary_guide_holy_face),
-                        contentDescription = "How to pray the Holy Face Rosary",
+                        contentDescription = LocalizedText(
+                            "ജപമാല ശരിയായി ചൊല്ലേണ്ട വിധം",
+                            "How to pray the Holy Face Rosary"
+                        ).get(language),
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxWidth()
