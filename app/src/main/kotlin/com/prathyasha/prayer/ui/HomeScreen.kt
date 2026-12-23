@@ -233,9 +233,7 @@ fun HomeScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        painter = androidx.compose.ui.res.painterResource(
-                                            id = com.prathyasha.prayer.R.drawable.ic_rosary_hands
-                                        ),
+                                        imageVector = Icons.Rounded.Spa,
                                         contentDescription = null,
                                         tint = SacredGoldContainer,
                                         modifier = Modifier.size(26.dp)

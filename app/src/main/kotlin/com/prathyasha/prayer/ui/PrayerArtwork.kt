@@ -76,7 +76,7 @@ object PrayerArtwork {
         "financial_security" -> R.drawable.art_financial_security
         "natural_disasters" -> R.drawable.art_natural_disasters
         "peace_prayer" -> R.drawable.art_peace_prayer
-        "reparation_prayer" -> R.drawable.art_reparation_prayer
+        "reparation_prayer" -> R.drawable.art_act_of_contrition
         "vocation_prayer" -> R.drawable.art_vocation_prayer
         "childless_couples" -> R.drawable.art_childless_couples
         "unborn_children" -> R.drawable.art_unborn_children
@@ -85,7 +85,7 @@ object PrayerArtwork {
         "marriage_spouse" -> R.drawable.art_marriage_spouse
         "chastity_prayer" -> R.drawable.art_chastity_prayer
         "generational_healing" -> R.drawable.art_generational_healing
-        "overcoming_hopelessness" -> R.drawable.art_overcoming_hopelessness
+        "overcoming_hopelessness" -> R.drawable.art_prayer_of_hope
         "gulf_expats_prayer" -> R.drawable.art_gulf_expats
 
         // Happy Death & Departed
@@ -102,7 +102,7 @@ object PrayerArtwork {
             PrayerCategory.HEALING -> R.drawable.art_healing_prayer
             PrayerCategory.HAPPY_DEATH -> R.drawable.art_happy_death
             PrayerCategory.SAINTS -> R.drawable.art_st_sebastian
-            PrayerCategory.DAILY -> R.drawable.art_morning_offering
+            PrayerCategory.DAILY -> R.drawable.thumb_bible_light
             PrayerCategory.ESSENTIAL -> R.drawable.thumb_sacred_heart
         }
     }

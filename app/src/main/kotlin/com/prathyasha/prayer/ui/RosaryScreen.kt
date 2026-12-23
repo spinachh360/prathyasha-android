@@ -18,7 +18,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +48,7 @@ import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,7 +69,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,9 +82,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -777,7 +774,7 @@ fun RosaryScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                painter = painterResource(id = R.drawable.ic_rosary_hands),
+                                imageVector = Icons.Rounded.Spa,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.size(26.dp)
@@ -1037,7 +1034,7 @@ fun RosaryScreen(
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_rosary_hands),
+                            imageVector = Icons.Rounded.Spa,
                             contentDescription = null,
                             tint = goldColor,
                             modifier = Modifier.size(42.dp)
@@ -1464,9 +1461,33 @@ private fun RosaryGuidePopupDialog(
     language: AppLanguage,
     onDismiss: () -> Unit
 ) {
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
-
+    // Text guide (original wording) replacing an uncredited chart image.
+    val steps = listOf(
+        LocalizedText(
+            "കുരിശിൽ തുടങ്ങുക: കുരിശുവരച്ച് വിശ്വാസപ്രമാണം ചൊല്ലുക.",
+            "Begin at the crucifix: make the Sign of the Cross and pray the Apostles' Creed."
+        ),
+        LocalizedText(
+            "ആദ്യത്തെ വലിയ മുത്തിൽ സ്വർഗ്ഗസ്ഥനായ പിതാവേ ചൊല്ലുക.",
+            "On the first large bead, pray the Our Father."
+        ),
+        LocalizedText(
+            "അടുത്ത മൂന്ന് ചെറിയ മുത്തുകളിൽ ഓരോന്നിലും നന്മനിറഞ്ഞ മറിയമേ ചൊല്ലുക.",
+            "On the next three small beads, pray a Hail Mary on each."
+        ),
+        LocalizedText(
+            "ത്രിത്വസ്തുതി ചൊല്ലി, ആദ്യ രഹസ്യം ധ്യാനിക്കുക.",
+            "Pray the Glory Be, then announce and meditate on the first mystery."
+        ),
+        LocalizedText(
+            "ഓരോ ദശകത്തിലും: ഒരു സ്വർഗ്ഗസ്ഥനായ പിതാവേ, പത്ത് നന്മനിറഞ്ഞ മറിയമേ, ഒരു ത്രിത്വസ്തുതി.",
+            "For each decade: one Our Father, ten Hail Marys, and one Glory Be."
+        ),
+        LocalizedText(
+            "അഞ്ച് ദശകങ്ങളും പൂർത്തിയാക്കി, സലാം രാജ്ഞി ചൊല്ലി അവസാനിപ്പിക്കുക.",
+            "Complete all five decades and finish with the Hail, Holy Queen."
+        )
+    )
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -1485,27 +1506,17 @@ private fun RosaryGuidePopupDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (language == AppLanguage.ML) {
-                                "ജപമാല ചൊല്ലേണ്ട വിധം"
-                            } else {
-                                "How to Use Rosary Properly"
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = if (language == AppLanguage.ML) {
-                                "വലുതാക്കാൻ പിഞ്ച് ചെയ്യുക"
-                            } else {
-                                "Pinch to zoom • Drag to inspect"
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = if (language == AppLanguage.ML) {
+                            "ജപമാല ചൊല്ലേണ്ട വിധം"
+                        } else {
+                            "How to Pray the Rosary"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
@@ -1517,45 +1528,29 @@ private fun RosaryGuidePopupDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(CreamBackground)
-                        .pointerInput(Unit) {
-                            detectTransformGestures { _, pan, zoom, _ ->
-                                val nextScale = (scale * zoom).coerceIn(1f, 3.2f)
-                                scale = nextScale
-                                offset = if (nextScale > 1.01f) {
-                                    val maxX = (size.width * (nextScale - 1f)) / 2f
-                                    val maxY = (size.height * (nextScale - 1f)) / 2f
-                                    Offset(
-                                        x = (offset.x + pan.x).coerceIn(-maxX, maxX),
-                                        y = (offset.y + pan.y).coerceIn(-maxY, maxY)
-                                    )
-                                } else {
-                                    Offset.Zero
-                                }
-                            }
-                        },
-                    contentAlignment = Alignment.Center
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.rosary_guide_holy_face),
-                        contentDescription = LocalizedText(
-                            "ജപമാല ശരിയായി ചൊല്ലേണ്ട വിധം",
-                            "How to pray the Holy Face Rosary"
-                        ).get(language),
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                                translationX = offset.x
-                                translationY = offset.y
-                            }
-                    )
+                    steps.forEachIndexed { index, step ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = "${index + 1}.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = step.get(language),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))

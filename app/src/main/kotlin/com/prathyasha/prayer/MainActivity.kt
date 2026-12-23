@@ -228,7 +228,7 @@ private fun PrathyashaApp(
             NavTab("ഹോം", "Home", Icons.Rounded.Home),
             NavTab("ബൈബിൾ", "Bible", Icons.Rounded.AutoStories),
             NavTab("പ്രാർത്ഥന", "Prayers", Icons.AutoMirrored.Rounded.MenuBook),
-            NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa, iconRes = R.drawable.ic_rosary_hands),
+            NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa),
             NavTab("ക്രമീകരണം", "Settings", Icons.Rounded.Settings)
         )
     }

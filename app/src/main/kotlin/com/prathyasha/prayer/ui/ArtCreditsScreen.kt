@@ -302,8 +302,8 @@ fun ArtCreditsScreen(
             )
         }
 
-        // Assets awaiting source verification
-        item {
+        // Assets awaiting source verification (hidden when none)
+        if (ArtCreditsData.sourcesToVerify.isNotEmpty()) item {
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(

@@ -101,13 +101,14 @@ fun SplashScreen(
                 indication = null
             ) { onDismiss() }
     ) {
-        // Constant Holy Family artwork
+        // Prathyasha brand mark (original vector artwork) on forest green.
         Image(
-            painter = painterResource(id = R.drawable.holy_family_splash),
-            contentDescription = LocalizedText("തിരുക്കുടുംബം", "Holy Family").get(language),
-            contentScale = ContentScale.Crop,
+            painter = painterResource(id = R.drawable.ic_prathyasha_mark),
+            contentDescription = LocalizedText("പ്രത്യാശ", "Prathyasha").get(language),
             modifier = Modifier
-                .fillMaxSize()
+                .align(Alignment.Center)
+                .padding(bottom = 160.dp)
+                .size(220.dp)
                 .graphicsLayer {
                     scaleX = imageScale.value
                     scaleY = imageScale.value
@@ -143,7 +144,7 @@ fun SplashScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Image(
-                painter = painterResource(id = R.drawable.ic_launcher_art),
+                painter = painterResource(id = R.drawable.ic_prathyasha_mark),
                 contentDescription = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

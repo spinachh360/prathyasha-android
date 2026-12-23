@@ -185,7 +185,6 @@ fun PrathyashaDrawerSheet(
             DrawerRowItem(
                 label = if (language == AppLanguage.ML) "ജപമാലകൾ" else "Holy Rosary",
                 icon = Icons.Rounded.Spa,
-                iconRes = R.drawable.ic_rosary_hands,
                 selected = currentDestination == AppDestination.ROSARY,
                 onClick = onSelectRosary
             )

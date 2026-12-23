@@ -180,12 +180,26 @@ fun BibleReadingsScreen(
                     .fillMaxWidth()
                     .height(228.dp)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.banner_bible_vayana),
-                    contentDescription = if (language == AppLanguage.ML) "ബൈബിൾ വായന ബാനർ" else "Daily Bible Readings banner",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+                // Brand banner: forest gradient with the Prathyasha mark
+                // (original vector artwork; replaces an uncredited photo).
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(ForestDeep, ForestDeep.copy(alpha = 0.82f))
+                            )
+                        ),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_prathyasha_mark),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(end = 20.dp)
+                            .size(120.dp)
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prathyasha brand mark: original vector artwork created for this project
+     (gold cross within a rising sun, on the forest-green launcher background).
+     No third-party artwork. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M78.0,54.0L85.0,54.0 M74.8,66.0L80.8,69.5 M66.0,74.8L69.5,80.8 M54.0,78.0L54.0,85.0 M42.0,74.8L38.5,80.8 M33.2,66.0L27.2,69.5 M30.0,54.0L23.0,54.0 M33.2,42.0L27.2,38.5 M42.0,33.2L38.5,27.2 M54.0,30.0L54.0,23.0 M66.0,33.2L69.5,27.2 M74.8,42.0L80.8,38.5"
+        android:strokeColor="#FFC9A227"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,33a21,21 0 1,0 0.01,0"
+        android:strokeColor="#FFC9A227"
+        android:strokeWidth="3"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M54,40v28M44,50h20"
+        android:strokeColor="#FFF3E5C3"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+</vector>
