@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -75,66 +76,81 @@ fun ArtCreditsScreen(
         }
     }
 
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 32.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(top = contentPadding.calculateTopPadding())
     ) {
         // Header
-        item {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.weight(1f)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                IconButton(
+                    onClick = onBack,
+                    modifier = Modifier.size(48.dp)
                 ) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = LocalizedText("തിരികെ", "Back").get(language)
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = if (language == AppLanguage.ML) {
-                                "ബൈബിളും ചിത്രങ്ങളുടെ കടപ്പാടും"
-                            } else {
-                                "Bible & Art Credits"
-                            },
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = if (language == AppLanguage.ML) {
-                                "Bible & Art Credits (${ArtCreditsData.entries.size} artworks)"
-                            } else {
-                                "ബൈബിളും ചിത്രങ്ങളുടെ കടപ്പാടും (${ArtCreditsData.entries.size})"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = LocalizedText("തിരികെ", "Back").get(language)
+                    )
                 }
-                LanguageTogglePill(
-                    language = language,
-                    onToggle = onToggleLanguage,
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    activeColor = MaterialTheme.colorScheme.primary,
-                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
-                    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Spacer(modifier = Modifier.width(2.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (language == AppLanguage.ML) {
+                            "ബൈബിളും ചിത്രങ്ങളുടെ കടപ്പാടും"
+                        } else {
+                            "Bible & Art Credits"
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = if (language == AppLanguage.ML) {
+                            "Bible & Art Credits (${ArtCreditsData.entries.size} artworks)"
+                        } else {
+                            "ബൈബിളും ചിത്രങ്ങളുടെ കടപ്പാടും (${ArtCreditsData.entries.size})"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
             }
+            Spacer(modifier = Modifier.width(8.dp))
+            LanguageTogglePill(
+                language = language,
+                onToggle = onToggleLanguage,
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                activeColor = MaterialTheme.colorScheme.primary,
+                activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 8.dp,
+                bottom = contentPadding.calculateBottomPadding() + 32.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
 
         // Malayalam IRV Bible Text Attribution Card
         item(key = "bible_irv_attribution") {
@@ -342,6 +358,7 @@ fun ArtCreditsScreen(
                     )
                 }
             }
+        }
         }
     }
 }

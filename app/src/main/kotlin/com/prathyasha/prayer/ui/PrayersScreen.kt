@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -115,19 +117,29 @@ fun PrayersScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
+                .heightIn(min = 56.dp)
+                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onOpenDrawer) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                IconButton(
+                    onClick = onOpenDrawer,
+                    modifier = Modifier.size(48.dp)
+                ) {
                     Icon(Icons.Rounded.Menu, contentDescription = LocalizedText("മെനു", "Menu").get(language))
                 }
-                Column {
+                Spacer(modifier = Modifier.width(2.dp))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (language == AppLanguage.ML) "പ്രാർത്ഥനകൾ" else "Prayers",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Text(
                         text = if (language == AppLanguage.ML) {
@@ -136,16 +148,23 @@ fun PrayersScreen(
                             "${PrathyashaContent.prayers.size} visual bilingual prayers"
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
             }
 
+            Spacer(modifier = Modifier.width(8.dp))
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                IconButton(onClick = onToggleGridMode) {
+                IconButton(
+                    onClick = onToggleGridMode,
+                    modifier = Modifier.size(48.dp)
+                ) {
                     Icon(
                         imageVector = if (gridMode) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
                         contentDescription = LocalizedText("ഗ്രിഡ് / ലിസ്റ്റ് മാറ്റുക", "Toggle grid/list").get(language),

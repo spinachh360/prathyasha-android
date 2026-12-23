@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -161,12 +162,17 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
                     .background(heroGradient)
-                    .padding(horizontal = 16.dp, vertical = 22.dp)
+                    .padding(
+                        top = contentPadding.calculateTopPadding() + 6.dp,
+                        bottom = 20.dp
+                    )
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    Spacer(modifier = Modifier.height(8.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(start = 4.dp, end = 16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -174,18 +180,24 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.weight(1f)
                         ) {
-                            IconButton(onClick = onOpenDrawer) {
+                            IconButton(
+                                onClick = onOpenDrawer,
+                                modifier = Modifier.size(48.dp)
+                            ) {
                                 Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
                                     contentDescription = LocalizedText("മെനു", "Menu").get(language),
                                     tint = CreamBackground
                                 )
                             }
+                            Spacer(modifier = Modifier.width(2.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
-                                    style = MaterialTheme.typography.displaySmall,
-                                    color = CreamBackground
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = CreamBackground,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = if (language == AppLanguage.ML) {
@@ -193,18 +205,21 @@ fun HomeScreen(
                                     } else {
                                         "$greeting • Peace be with you"
                                     },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = ForestPrimaryContainer
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ForestPrimaryContainer,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                             }
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         LanguageTogglePill(
                             language = language,
                             onToggle = onToggleLanguage
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     // Today's Rosary Mystery chip
                     Surface(
@@ -212,6 +227,7 @@ fun HomeScreen(
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .smoothClickable { onNavigateToRosary() }
                     ) {

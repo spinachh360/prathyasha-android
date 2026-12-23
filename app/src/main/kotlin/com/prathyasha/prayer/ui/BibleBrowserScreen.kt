@@ -346,7 +346,8 @@ private fun BibleHomeView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
+                .heightIn(min = 56.dp)
+                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -360,7 +361,8 @@ private fun BibleHomeView(
                         contentDescription = if (language == AppLanguage.ML) "മെനു തുറക്കുക" else "Open menu"
                     )
                 }
-                Column {
+                Spacer(modifier = Modifier.width(2.dp))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (language == AppLanguage.ML) "വിശുദ്ധ ബൈബിൾ" else "Holy Bible",
                         style = MaterialTheme.typography.headlineSmall,
@@ -371,11 +373,14 @@ private fun BibleHomeView(
                     Text(
                         text = "Malayalam IRV • 66",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary
+                        color = MaterialTheme.colorScheme.tertiary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Spacer(modifier = Modifier.width(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 IconButton(
                     onClick = onOpenVerseSearch,
                     modifier = Modifier.size(48.dp)
@@ -808,7 +813,8 @@ private fun BibleChapterPickerView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
+                .heightIn(min = 56.dp)
+                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
@@ -820,6 +826,7 @@ private fun BibleChapterPickerView(
                     contentDescription = if (language == AppLanguage.ML) "തിരികെ" else "Back"
                 )
             }
+            Spacer(modifier = Modifier.width(2.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = book.nameMl,
@@ -836,7 +843,9 @@ private fun BibleChapterPickerView(
                         "${book.nameEn} • ${book.chapterCount} chapters"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -1082,7 +1091,8 @@ private fun BibleVerseReaderView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 8.dp),
+                .heightIn(min = 56.dp)
+                .padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
@@ -1097,6 +1107,7 @@ private fun BibleVerseReaderView(
                     contentDescription = if (language == AppLanguage.ML) "തിരികെ" else "Back to chapters"
                 )
             }
+            Spacer(modifier = Modifier.width(2.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "${book.nameMl} $chapter",
@@ -1114,6 +1125,7 @@ private fun BibleVerseReaderView(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            Spacer(modifier = Modifier.width(4.dp))
             IconButton(
                 onClick = onOpenVerseSearch,
                 modifier = Modifier.size(48.dp)

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -113,40 +114,57 @@ fun SettingsScreen(
         }
     }
 
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 28.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(top = contentPadding.calculateTopPadding())
     ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.IconButton(onClick = onOpenDrawer) {
-                    Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
-                        contentDescription = LocalizedText("മെനു", "Menu").get(language)
-                    )
-                }
-                Column {
-                    Text(
-                        text = if (language == AppLanguage.ML) "ക്രമീകരണങ്ങൾ" else "Settings",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = if (language == AppLanguage.ML) "ഭാഷ, ദൃശ്യരൂപം, ഓർമ്മപ്പെടുത്തലുകൾ" else "Language, appearance & reminders",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            androidx.compose.material3.IconButton(
+                onClick = onOpenDrawer,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
+                    contentDescription = LocalizedText("മെനു", "Menu").get(language)
+                )
+            }
+            Spacer(modifier = Modifier.width(2.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (language == AppLanguage.ML) "ക്രമീകരണങ്ങൾ" else "Settings",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+                Text(
+                    text = if (language == AppLanguage.ML) "ഭാഷ, ദൃശ്യരൂപം, ഓർമ്മപ്പെടുത്തലുകൾ" else "Language, appearance & reminders",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
             }
         }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 8.dp,
+                bottom = contentPadding.calculateBottomPadding() + 28.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
 
         // Language & Appearance Card
         item {
@@ -482,6 +500,7 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
         }
     }
 }

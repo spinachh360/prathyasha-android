@@ -205,10 +205,11 @@ fun BibleReadingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            start = 8.dp,
+                            start = 4.dp,
                             end = 16.dp,
-                            top = contentPadding.calculateTopPadding() + 8.dp
-                        ),
+                            top = contentPadding.calculateTopPadding() + 6.dp
+                        )
+                        .heightIn(min = 56.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -223,6 +224,7 @@ fun BibleReadingsScreen(
                                 tint = CreamBackground
                             )
                         }
+                        Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = if (language == AppLanguage.ML) "പ്രതിദിന വായനകൾ" else "Daily Readings",
                             style = MaterialTheme.typography.titleLarge,
@@ -232,6 +234,7 @@ fun BibleReadingsScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+                    Spacer(modifier = Modifier.width(8.dp))
                     LanguageTogglePill(language = language, onToggle = onToggleLanguage)
                 }
 
