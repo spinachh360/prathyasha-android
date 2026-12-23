@@ -557,9 +557,9 @@ private fun BibleHomeView(
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = if (language == AppLanguage.ML) {
-                                        "ബൈബിൾ വായന (മാതൃക)"
+                                        "പ്രതിദിന വായനകൾ"
                                     } else {
-                                        "Bible Readings (Sample)"
+                                        "Daily Readings"
                                     },
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onSurface

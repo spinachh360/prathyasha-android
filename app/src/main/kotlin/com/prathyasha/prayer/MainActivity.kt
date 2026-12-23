@@ -140,6 +140,11 @@ private fun PrathyashaApp(
     var prayerInitialSavedOnly by rememberSaveable { mutableStateOf(false) }
     var activePrayerId by rememberSaveable { mutableStateOf<String?>(null) }
 
+    var bibleTargetBookId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var bibleTargetChapter by rememberSaveable { mutableStateOf<Int?>(null) }
+    var bibleHighlightFrom by rememberSaveable { mutableStateOf<Int?>(null) }
+    var bibleHighlightTo by rememberSaveable { mutableStateOf<Int?>(null) }
+
     // Splash state: constant Holy Family image with random Bible quote on fresh launch
     var showSplash by rememberSaveable { mutableStateOf(prefs.isSplashEnabled()) }
     val splashVerseIndex by rememberSaveable {
@@ -431,6 +436,16 @@ private fun PrathyashaApp(
                                                 onToggleLanguage = toggleLanguage,
                                                 onOpenDrawer = openDrawer,
                                                 prefs = prefs,
+                                                initialBookId = bibleTargetBookId,
+                                                initialChapter = bibleTargetChapter,
+                                                highlightFrom = bibleHighlightFrom,
+                                                highlightTo = bibleHighlightTo,
+                                                onClearInitialTarget = {
+                                                    bibleTargetBookId = null
+                                                    bibleTargetChapter = null
+                                                    bibleHighlightFrom = null
+                                                    bibleHighlightTo = null
+                                                },
                                                 onOpenSampleReadings = {
                                                     setDestination(AppDestination.BIBLE_READINGS)
                                                 },
@@ -445,6 +460,14 @@ private fun PrathyashaApp(
                                                 },
                                                 onToggleLanguage = toggleLanguage,
                                                 onOpenDrawer = openDrawer,
+                                                onOpenBiblePassage = { bookId, chapter, verseFrom, verseTo ->
+                                                    bibleTargetBookId = bookId
+                                                    bibleTargetChapter = chapter
+                                                    bibleHighlightFrom = verseFrom
+                                                    bibleHighlightTo = verseTo
+                                                    setDestination(AppDestination.BIBLE)
+                                                },
+                                                onOpenNotes = { setDestination(AppDestination.NOTES) },
                                                 contentPadding = innerPadding
                                             )
                                             AppDestination.PRAYERS -> PrayersScreen(

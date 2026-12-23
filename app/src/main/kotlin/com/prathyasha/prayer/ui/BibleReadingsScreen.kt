@@ -1,19 +1,12 @@
 package com.prathyasha.prayer.ui
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.ui.graphics.graphicsLayer
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,27 +17,27 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Church
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,10 +50,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,15 +66,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
-import com.prathyasha.prayer.data.BibleReadingsData
+import com.prathyasha.prayer.data.BibleBook
+import com.prathyasha.prayer.data.BibleRepository
+import com.prathyasha.prayer.data.LectionaryDay
+import com.prathyasha.prayer.data.LectionaryReading
+import com.prathyasha.prayer.data.LectionaryRepository
 import com.prathyasha.prayer.data.LiturgicalRite
-import com.prathyasha.prayer.data.ReadingEntry
 import com.prathyasha.prayer.data.ReadingType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,28 +94,73 @@ fun BibleReadingsScreen(
     onSelectRite: (LiturgicalRite) -> Unit,
     onToggleLanguage: () -> Unit,
     onOpenDrawer: () -> Unit,
+    onOpenBiblePassage: (bookId: Int, chapter: Int, verseFrom: Int, verseTo: Int) -> Unit = { _, _, _, _ -> },
+    onOpenNotes: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
-    var sampleIndex by remember { mutableIntStateOf(0) } // 0 = Mon, 1 = Tue, 2 = Wed sample
-    var showRiteSheet by remember { mutableStateOf(false) }
-    var expandedIndex by remember(sampleIndex, selectedRite) { mutableIntStateOf(0) }
-
-    val todayIsoKey = remember { BibleReadingsData.todayIsoDateKey() }
-    val todayLabel = remember(language) { BibleReadingsData.formattedTodayLabel(language) }
-    val todayReading = remember(selectedRite, todayIsoKey) {
-        BibleReadingsData.getReadingForDate(selectedRite, todayIsoKey)
+    val lectionaryRepo = remember(context) { LectionaryRepository(context) }
+    val bibleRepo = remember(context) { BibleRepository(context) }
+    DisposableEffect(bibleRepo) {
+        onDispose { bibleRepo.close() }
     }
 
-    val activeReadingDay = remember(selectedRite, sampleIndex, todayReading) {
-        todayReading ?: BibleReadingsData.getSampleReadingDay(selectedRite, sampleIndex)
+    var dayOffset by rememberSaveable { mutableIntStateOf(0) }
+    var showRiteSheet by rememberSaveable { mutableStateOf(false) }
+
+    val dateKey = remember(dayOffset) { LectionaryRepository.dateKeyForOffset(dayOffset) }
+    val weekdayText = remember(dayOffset, language) {
+        LectionaryRepository.weekdayLabel(dayOffset, language)
+    }
+    val fullDateText = remember(dayOffset, language) {
+        LectionaryRepository.fullDateLabel(dayOffset, language)
     }
 
-    val sampleDayTitle = when (sampleIndex) {
-        0 -> if (language == AppLanguage.ML) "മാതൃക 1 — തിങ്കൾ" else "Sample 1 — Monday"
-        1 -> if (language == AppLanguage.ML) "മാതൃക 2 — ചൊവ്വ" else "Sample 2 — Tuesday"
-        else -> if (language == AppLanguage.ML) "മാതൃക 3 — ബുധൻ" else "Sample 3 — Wednesday"
+    val lectionaryDay: LectionaryDay? = remember(dateKey, selectedRite) {
+        lectionaryRepo.getDay(dateKey, selectedRite)
     }
+
+    var bookByCode by remember { mutableStateOf<Map<String, BibleBook>>(emptyMap()) }
+    var previewByKey by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+
+    LaunchedEffect(bibleRepo) {
+        bookByCode = withContext(Dispatchers.IO) {
+            bibleRepo.listBooks().associateBy { it.code.uppercase() }
+        }
+    }
+
+    LaunchedEffect(lectionaryDay, bookByCode) {
+        val day = lectionaryDay
+        if (day == null || bookByCode.isEmpty()) {
+            previewByKey = emptyMap()
+        } else {
+            previewByKey = withContext(Dispatchers.IO) {
+                buildMap {
+                    day.readings.forEach { r ->
+                        if (!r.isDeuterocanonical) {
+                            val book = bookByCode[r.bookCode.uppercase()]
+                            if (book != null) {
+                                val firstLine = bibleRepo
+                                    .verseRange(book.id, r.chapter, r.verseFrom, r.verseFrom)
+                                    .firstOrNull()
+                                    ?.text
+                                if (!firstLine.isNullOrBlank()) {
+                                    put("${r.type.name}_${r.bookCode}_${r.chapter}_${r.verseFrom}", firstLine)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val seasonTitle = lectionaryDay?.season?.get(language)?.takeIf { it.isNotBlank() }
+        ?: if (language == AppLanguage.ML) {
+            "പ്രതിദിന വായനകൾ ലഭ്യമല്ല"
+        } else {
+            "Calendar readings pending"
+        }
 
     LazyColumn(
         modifier = Modifier
@@ -118,17 +169,16 @@ fun BibleReadingsScreen(
         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Hero banner with Rite selector + Sample switcher
-        item {
+        // 1. Hero Banner Image with Weekday, Full Date, and Season/Feast Overlay
+        item(key = "hero_banner") {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(250.dp)
-                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+                    .height(228.dp)
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.banner_bible_vayana),
-                    contentDescription = null,
+                    contentDescription = if (language == AppLanguage.ML) "ബൈബിൾ വായന ബാനർ" else "Daily Bible Readings banner",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -137,488 +187,518 @@ fun BibleReadingsScreen(
                         .fillMaxSize()
                         .background(
                             Brush.verticalGradient(
-                                0.0f to Color(0xCC0E281C),
-                                0.6f to Color(0xB8143727),
-                                1.0f to Color(0xEE102A1E)
+                                colors = listOf(
+                                    Color(0xFF0D2219).copy(alpha = 0.65f),
+                                    Color(0xFF0D2219).copy(alpha = 0.30f),
+                                    Color(0xFF0D2219).copy(alpha = 0.88f)
+                                )
                             )
                         )
                 )
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(
-                            top = contentPadding.calculateTopPadding() + 8.dp,
-                            start = 16.dp,
-                            end = 16.dp,
-                            bottom = 18.dp
-                        ),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    // Top action bar: Drawer menu + Title + Language + Rite selector
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            IconButton(onClick = onOpenDrawer) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Menu,
-                                    contentDescription = "Menu",
-                                    tint = Color(0xFFFAF6EE)
-                                )
-                            }
-                            Text(
-                                text = if (language == AppLanguage.ML) {
-                                    "ബൈബിൾ വായന (മാതൃക)"
-                                } else {
-                                    "Bible Readings (Sample)"
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                color = Color(0xFFFAF6EE),
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
-                            )
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            LanguageTogglePill(
-                                language = language,
-                                onToggle = onToggleLanguage
-                            )
-                            Surface(
-                                color = Color.White.copy(alpha = 0.18f),
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .smoothClickable(pressedScale = 0.94f) { showRiteSheet = true }
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Church,
-                                        contentDescription = null,
-                                        tint = Color(0xFFF6E8C8),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Rounded.KeyboardArrowDown,
-                                        contentDescription = "Select rite",
-                                        tint = Color(0xFFFAF6EE),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Sample day label (or real date only when date-keyed reading exists) + Season + Rite
-                    Column(modifier = Modifier.padding(horizontal = 6.dp)) {
-                        Text(
-                            text = if (todayReading != null) todayLabel else sampleDayTitle,
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFFAF6EE),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = Color(0xFFE2C07A),
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = activeReadingDay.liturgicalSeason.get(language),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFF6E8C8)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "${selectedRite.title.get(language)} • " + if (todayReading == null) {
-                                if (language == AppLanguage.ML) "പ്രതിദിന വായനകൾ ഉടൻ വരുന്നു" else "Daily readings coming soon"
-                            } else {
-                                if (language == AppLanguage.ML) "തിരുവെഴുത്ത് വായനകൾ" else "Liturgy of the Word"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFFD6EADF),
-                            modifier = Modifier.clickable { showRiteSheet = true }
-                        )
-                    }
-
-                    // Sample switcher pills: < | Sample 1 | Sample 2 | Sample 3 | >
-                    if (todayReading == null) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            DayArrowButton(
-                                icon = Icons.Rounded.ChevronLeft,
-                                enabled = sampleIndex > 0,
-                                onClick = { if (sampleIndex > 0) sampleIndex-- }
-                            )
-                            DayPill(
-                                label = if (language == AppLanguage.ML) "മാതൃക 1" else "Sample 1",
-                                selected = sampleIndex == 0,
-                                onClick = { sampleIndex = 0 },
-                                modifier = Modifier.weight(1f)
-                            )
-                            DayPill(
-                                label = if (language == AppLanguage.ML) "മാതൃക 2" else "Sample 2",
-                                selected = sampleIndex == 1,
-                                onClick = { sampleIndex = 1 },
-                                modifier = Modifier.weight(1f)
-                            )
-                            DayPill(
-                                label = if (language == AppLanguage.ML) "മാതൃക 3" else "Sample 3",
-                                selected = sampleIndex == 2,
-                                onClick = { sampleIndex = 2 },
-                                modifier = Modifier.weight(1f)
-                            )
-                            DayArrowButton(
-                                icon = Icons.Rounded.ChevronRight,
-                                enabled = sampleIndex < 2,
-                                onClick = { if (sampleIndex < 2) sampleIndex++ }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // Honest empty-state notice when no real calendar-date reading exists for today
-        if (todayReading == null) {
-            item {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                // Top bar inside hero
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
+                        .padding(
+                            start = 8.dp,
+                            end = 16.dp,
+                            top = contentPadding.calculateTopPadding() + 8.dp
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f)),
-                            contentAlignment = Alignment.Center
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        IconButton(
+                            onClick = onOpenDrawer,
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(20.dp)
+                                imageVector = Icons.Rounded.Menu,
+                                contentDescription = if (language == AppLanguage.ML) "മെനു തുറക്കുക" else "Open menu",
+                                tint = Color(0xFFFAF6EE)
                             )
                         }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (language == AppLanguage.ML) {
-                                    "പ്രതിദിന വായനകൾ ഉടൻ വരുന്നു"
-                                } else {
-                                    "Daily readings coming soon"
-                                },
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = if (language == AppLanguage.ML) {
-                                    "$todayLabel-നുള്ള പൂർണ്ണ വായന ഇപ്പോൾ ലഭ്യമല്ല. താഴെ 3 മാതൃകാ ദിവസങ്ങളിലെ വായനകൾ കാണാം."
-                                } else {
-                                    "No reading is loaded for $todayLabel yet. Below are 3 sample days to preview the format."
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = if (language == AppLanguage.ML) "പ്രതിദിന വായനകൾ" else "Daily Readings",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color(0xFFFAF6EE),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
+                    LanguageTogglePill(language = language, onToggle = onToggleLanguage)
+                }
+
+                // Date & liturgical season overlay at bottom
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(horizontal = 20.dp, vertical = 18.dp)
+                ) {
+                    Text(
+                        text = weekdayText,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Color(0xFFF3B55B),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = fullDateText,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = Color(0xFFFAF6EE),
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = seasonTitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFFD6EADF),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
 
-        // Section Header + Share
-        item {
+        // 2. Day Switcher (Left/Right arrows + Yesterday / Today / Tomorrow pills)
+        item(key = "day_switcher") {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (todayReading == null) {
-                            if (language == AppLanguage.ML) "മാതൃകാ തിരുവെഴുത്ത് വായനകൾ" else "Sample Readings"
-                        } else {
-                            if (language == AppLanguage.ML) "തിരുവെഴുത്ത് വായനകൾ" else "Liturgy of the Word"
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "${selectedRite.title.get(language)} • ${activeReadingDay.readings.size} readings",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                IconButton(
+                    onClick = { dayOffset-- },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronLeft,
+                        contentDescription = if (language == AppLanguage.ML) "മുൻ ദിവസം" else "Previous day",
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                    shape = RoundedCornerShape(50),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .smoothClickable {
-                            val summary = buildString {
-                                append("${activeReadingDay.liturgicalSeason.get(language)} (${selectedRite.title.get(language)})\n")
-                                if (todayReading != null) {
-                                    append("$todayLabel\n")
-                                }
-                                append("\n")
-                                activeReadingDay.readings.forEach { r ->
-                                    append("${r.type.label.get(language)}: ${r.reference.get(language)}\n")
-                                    append("${r.summary.get(language)}\n\n")
-                                }
-                            }
-                            shareText(
-                                context,
-                                if (todayReading == null) {
-                                    if (language == AppLanguage.ML) "ബൈബിൾ വായന (മാതൃക)" else "Bible Readings (Sample)"
+
+                val pills = listOf(
+                    -1 to (if (language == AppLanguage.ML) "ഇന്നലെ" else "Yesterday"),
+                    0 to (if (language == AppLanguage.ML) "ഇന്ന്" else "Today"),
+                    1 to (if (language == AppLanguage.ML) "നാളെ" else "Tomorrow")
+                )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    pills.forEach { (offset, label) ->
+                        val isSelected = dayOffset == offset
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerLowest
+                            },
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
                                 } else {
-                                    if (language == AppLanguage.ML) "ബൈബിൾ വായന" else "Bible Readings"
-                                },
-                                summary
-                            )
+                                    MaterialTheme.colorScheme.outlineVariant
+                                }
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(50))
+                                .clickable { dayOffset = offset }
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp)) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                IconButton(
+                    onClick = { dayOffset++ },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = if (language == AppLanguage.ML) "അടുത്ത ദിവസം" else "Next day",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        // 3. Rite Picker Chip
+        item(key = "rite_chip") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = if (language == AppLanguage.ML) "വചനശുശ്രൂഷ" else "Liturgy of the Word",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.semantics { heading() }
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable { showRiteSheet = true }
+                        .semantics {
+                            contentDescription = if (language == AppLanguage.ML) {
+                                "റീത്ത് മാറ്റുക: ${selectedRite.title.ml}"
+                            } else {
+                                "Change liturgical rite: ${selectedRite.title.en}"
+                            }
                         }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Share,
-                            contentDescription = "Share readings",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(15.dp)
+                            imageVector = Icons.Rounded.Church,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = if (language == AppLanguage.ML) "പങ്കിടുക" else "Share",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            text = selectedRite.title.get(language),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Icon(
+                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
         }
 
-        // Animated readings list
-        itemsIndexed(
-            items = activeReadingDay.readings,
-            key = { index, r -> "${selectedRite.key}_${todayReading?.dateKey ?: "sample_$sampleIndex"}_${index}_${r.reference.en}" }
-        ) { index, reading ->
-            AnimatedContent(
-                targetState = reading,
-                transitionSpec = {
-                    fadeIn(tween(200, easing = SanctuaryMotion.EaseOut)) togetherWith
-                        fadeOut(tween(130, easing = SanctuaryMotion.EaseOut))
-                },
-                label = "reading_card_$index"
-            ) { itemReading ->
-                ReadingCard(
-                    reading = itemReading,
+        // 4. Readings list or Honest Empty State
+        if (lectionaryDay == null) {
+            item(key = "empty_state") {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.6f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoStories,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "ഈ ദിവസത്തെ വായനകൾ ഇതുവരെ ചേർത്തിട്ടില്ല"
+                            } else {
+                                "Readings for this day are not added yet"
+                            },
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "$fullDateText ($dateKey) • ${selectedRite.title.ml}\n\nകലണ്ടർ ഡാറ്റ ലഭ്യമാകുമ്പോൾ ഇവിടെ ദൈനംദിന വായനകൾ കാണാം. അതുവരെ മുഴുവൻ മലയാളം IRV ബൈബിൾ വായിക്കാം."
+                            } else {
+                                "$fullDateText ($dateKey) • ${selectedRite.title.en}\n\nVerified liturgical calendar entries have not been added for this date yet. You can read the full offline Malayalam IRV Bible anytime."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+        } else {
+            items(
+                items = lectionaryDay.readings,
+                key = { "${dateKey}_${selectedRite.key}_${it.type.name}_${it.bookCode}_${it.chapter}_${it.verseFrom}" }
+            ) { reading ->
+                val book = bookByCode[reading.bookCode.uppercase()]
+                val refLabel = reading.formatReference(language, bookByCode)
+                val previewText = previewByKey["${reading.type.name}_${reading.bookCode}_${reading.chapter}_${reading.verseFrom}"]
+
+                DailyReadingCard(
+                    reading = reading,
+                    referenceLabel = refLabel,
+                    firstLinePreview = previewText,
                     language = language,
-                    expanded = expandedIndex == index,
-                    onToggleExpand = {
-                        expandedIndex = if (expandedIndex == index) -1 else index
+                    onClick = if (!reading.isDeuterocanonical && book != null) {
+                        {
+                            onOpenBiblePassage(book.id, reading.chapter, reading.verseFrom, reading.verseTo)
+                        }
+                    } else {
+                        null
                     },
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
         }
 
-        // Switch rite footer tip
-        item {
-            Surface(
-                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f),
-                shape = RoundedCornerShape(16.dp),
+        // 5. Prayer Intentions Card (links to existing notes feature)
+        item(key = "prayer_intentions_card") {
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .smoothClickable { showRiteSheet = true }
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable(onClick = onOpenNotes),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
             ) {
                 Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Church,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            modifier = Modifier.size(20.dp)
+                    Icon(
+                        imageVector = Icons.Rounded.EditNote,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(26.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (language == AppLanguage.ML) "പ്രാർത്ഥനാ നിയോഗങ്ങൾ" else "Prayer Intentions",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
-                        Column {
-                            Text(
-                                text = if (language == AppLanguage.ML) "ആരാധനാക്രമം മാറ്റുക" else "Change Liturgical Rite",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer
-                            )
-                            Text(
-                                text = "${selectedRite.title.get(language)} (ലത്തീൻ / സീറോ മലബാർ)",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
-                            )
-                        }
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "ഇന്നത്തെ വചനത്തെക്കുറിച്ചുള്ള കുറിപ്പുകളും പ്രാർത്ഥനകളും എഴുതുക"
+                            } else {
+                                "Write reflections and private prayer notes offline"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        )
                     }
                     Icon(
                         imageVector = Icons.Rounded.ChevronRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        // 6. Send Feedback Card (opens email intent)
+        item(key = "send_feedback_card") {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .clickable {
+                        val intent = Intent(Intent.ACTION_SENDTO).apply {
+                            data = Uri.parse("mailto:")
+                            putExtra(Intent.EXTRA_SUBJECT, "Prathyasha – Daily Bible Readings Feedback")
+                            putExtra(
+                                Intent.EXTRA_TEXT,
+                                "Date: $dateKey\nRite: ${selectedRite.title.en}\n\nFeedback:\n"
+                            )
+                        }
+                        try {
+                            context.startActivity(intent)
+                        } catch (_: ActivityNotFoundException) {
+                            Toast.makeText(
+                                context,
+                                if (language == AppLanguage.ML) {
+                                    "ഈ ഉപകരണത്തിൽ ഇമെയിൽ ആപ്പ് കണ്ടെത്തിയില്ല"
+                                } else {
+                                    "No email app found on this device"
+                                },
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 60.dp)
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Email,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (language == AppLanguage.ML) "അഭിപ്രായം അറിയിക്കുക" else "Send Feedback",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "തിരുത്തലുകളോ നിർദ്ദേശങ്ങളോ ഇമെയിൽ വഴി പങ്കുവെക്കുക"
+                            } else {
+                                "Report a reading correction or share suggestions by email"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
     }
 
-    // Rite Selection ModalBottomSheet (matches reference Screenshot 4!)
     if (showRiteSheet) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(
             onDismissRequest = { showRiteSheet = false },
             sheetState = sheetState,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 28.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = if (language == AppLanguage.ML) "ആരാധനാക്രമം" else "Liturgical Rite",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
+                    text = if (language == AppLanguage.ML) "റീത്ത് തിരഞ്ഞെടുക്കുക" else "Select Liturgical Rite",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = if (language == AppLanguage.ML) {
-                        "ഏത് ക്രമത്തിലെ വായനകളാണ് കാണേണ്ടത്?"
-                    } else {
-                        "Choose which Catholic liturgical rite to follow"
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 LiturgicalRite.entries.forEach { rite ->
                     val isSelected = rite == selectedRite
                     Surface(
+                        shape = RoundedCornerShape(16.dp),
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerLowest
+                            MaterialTheme.colorScheme.background
                         },
-                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(
+                            width = if (isSelected) 1.5.dp else 1.dp,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            }
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 5.dp)
-                            .border(
-                                width = if (isSelected) 1.8.dp else 1.dp,
-                                color = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                },
-                                shape = RoundedCornerShape(18.dp)
-                            )
-                            .clip(RoundedCornerShape(18.dp))
-                            .smoothClickable {
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable {
                                 onSelectRite(rite)
                                 showRiteSheet = false
                             }
                     ) {
                         Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 64.dp)
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (isSelected) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.surfaceVariant
-                                            }
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = if (rite == LiturgicalRite.LATIN) Icons.Rounded.Church else Icons.Rounded.Spa,
-                                        contentDescription = null,
-                                        tint = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                                Column {
-                                    Text(
-                                        text = rite.title.get(language),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = rite.subtitle.get(language),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = rite.title.get(language),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = rite.subtitle.get(language),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                             Icon(
-                                imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                                imageVector = if (isSelected) {
+                                    Icons.Rounded.CheckCircle
+                                } else {
+                                    Icons.Rounded.RadioButtonUnchecked
+                                },
                                 contentDescription = null,
-                                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                tint = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
                             )
                         }
                     }
@@ -629,195 +709,109 @@ fun BibleReadingsScreen(
 }
 
 @Composable
-private fun DayPill(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        color = if (selected) Color(0xFFFAF6EE) else Color.White.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(50),
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .smoothClickable(pressedScale = 0.94f, onClick = onClick)
-    ) {
-        Box(
-            modifier = Modifier.padding(vertical = 8.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) Color(0xFF1B4332) else Color(0xFFFAF6EE)
-            )
-        }
-    }
-}
-
-@Composable
-private fun DayArrowButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .size(34.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = if (enabled) 0.18f else 0.06f))
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color(0xFFFAF6EE).copy(alpha = if (enabled) 1f else 0.35f),
-            modifier = Modifier.size(20.dp)
-        )
-    }
-}
-
-@Composable
-private fun ReadingCard(
-    reading: ReadingEntry,
+private fun DailyReadingCard(
+    reading: LectionaryReading,
+    referenceLabel: String,
+    firstLinePreview: String?,
     language: AppLanguage,
-    expanded: Boolean,
-    onToggleExpand: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val accentColor = when (reading.type) {
-        ReadingType.GOSPEL -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.primary
-    }
-
+    val isGospel = reading.type == ReadingType.GOSPEL
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .smoothClickable(pressedScale = 0.985f, onClick = onToggleExpand),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(onClick = onClick)
+                } else {
+                    Modifier
+                }
+            ),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isGospel) {
+                MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLowest
+            }
+        ),
         border = BorderStroke(
-            width = if (expanded) 1.4.dp else 1.dp,
-            color = if (expanded) accentColor.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant
+            width = if (isGospel) 1.5.dp else 1.dp,
+            color = if (isGospel) {
+                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
         )
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(accentColor.copy(alpha = 0.13f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (reading.type == ReadingType.GOSPEL) {
-                                Icons.Rounded.Church
-                            } else {
-                                Icons.AutoMirrored.Rounded.MenuBook
-                            },
-                            contentDescription = null,
-                            tint = accentColor,
-                            modifier = Modifier.size(22.dp)
-                        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = reading.type.label.get(language),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isGospel) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = referenceLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                when {
+                    reading.isDeuterocanonical -> {
+                        Row(
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .padding(top = 2.dp)
+                            )
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "ഈ പുസ്തകം നിലവിലെ മലയാളം IRV പരിഭാഷയിൽ ഉൾപ്പെട്ടിട്ടില്ല."
+                                } else {
+                                    "This deuterocanonical book is not included in the current Malayalam IRV translation."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
-                    Column {
+                    !firstLinePreview.isNullOrBlank() -> {
                         Text(
-                            text = reading.type.label.get(language),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = accentColor,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = reading.reference.get(language),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            text = firstLinePreview,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
-                val chevronRotation by animateFloatAsState(
-                    targetValue = if (expanded) 180f else 0f,
-                    animationSpec = tween(
-                        durationMillis = 200,
-                        easing = SanctuaryMotion.EaseOut
-                    ),
-                    label = "reading_chevron_rotation"
-                )
-                Icon(
-                    imageVector = Icons.Rounded.ExpandMore,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
-                )
             }
-
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically(
-                    animationSpec = tween(
-                        durationMillis = SanctuaryMotion.DurationEnter,
-                        easing = SanctuaryMotion.EaseOut
-                    )
-                ) + fadeIn(
-                    animationSpec = tween(
-                        durationMillis = 200,
-                        easing = SanctuaryMotion.EaseOut
-                    )
-                ),
-                exit = shrinkVertically(
-                    animationSpec = tween(
-                        durationMillis = SanctuaryMotion.DurationExit,
-                        easing = SanctuaryMotion.EaseOut
-                    )
-                ) + fadeOut(
-                    animationSpec = tween(
-                        durationMillis = 120,
-                        easing = SanctuaryMotion.EaseOut
-                    )
+            if (onClick != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = if (language == AppLanguage.ML) "വായനക്കാരനിൽ തുറക്കുക" else "Open in reader",
+                    tint = if (isGospel) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            ) {
-                Column(modifier = Modifier.padding(top = 14.dp)) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = reading.summary.get(language),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = reading.reflection.get(language),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Surface(
-                        color = accentColor.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = reading.prayer.get(language),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontStyle = FontStyle.Italic,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
-                }
             }
         }
     }
