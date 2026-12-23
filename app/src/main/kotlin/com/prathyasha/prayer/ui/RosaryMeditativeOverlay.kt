@@ -1,10 +1,8 @@
 package com.prathyasha.prayer.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,13 +13,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,8 +28,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
@@ -42,26 +42,28 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
@@ -75,6 +77,7 @@ import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.RosaryMysterySet
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -89,8 +92,10 @@ fun RosaryMysterySet.artworkRes(): Int = when (this) {
 
 /**
  * Full-screen serene Meditative Rosary mode:
- * circular ring of 10 glowing golden beads orbiting the sacred mystery artwork.
- * Tap anywhere to advance bead-by-bead through all 5 decades.
+ * - Mathematically centered 10-bead circular rosary ring with large, 3D-shaded golden pearl beads.
+ * - Glowing golden progress arc connecting prayed beads around the mystery painting.
+ * - Real tap ripple FX at finger location + expanding halo burst on each newly prayed bead.
+ * - Fixed ring position so prayer text transitions never shift the rosary shape.
  */
 @Composable
 fun RosaryMeditativeOverlay(
@@ -101,9 +106,16 @@ fun RosaryMeditativeOverlay(
     onCompleteRosary: () -> Unit
 ) {
     val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+
     var decadeIndex by remember { mutableIntStateOf(initialDecadeIndex.coerceIn(0, 4)) }
     // 0 = Intro reflection, 1 = Our Father, 2..11 = Hail Mary 1..10, 12 = Glory Be & Fatima, 13 = Decade Complete
     var phase by remember { mutableIntStateOf(0) }
+
+    // Tap ripple FX (screen touch + newly-prayed bead burst)
+    var lastTapOffset by remember { mutableStateOf(Offset.Unspecified) }
+    val tapRipple = remember { Animatable(1f) }
+    val beadBurst = remember { Animatable(1f) }
 
     val mystery = mysterySet.mysteries[decadeIndex]
     val completedBeads = when {
@@ -112,13 +124,29 @@ fun RosaryMeditativeOverlay(
         else -> 10
     }
 
+    val animatedSweep by animateFloatAsState(
+        targetValue = (completedBeads / 10f) * 360f,
+        animationSpec = tween(durationMillis = 360, easing = SanctuaryMotion.EaseOut),
+        label = "rosary_ring_sweep"
+    )
+
     val ourFather = remember { PrathyashaContent.getPrayerById("our_father") }
     val hailMary = remember { PrathyashaContent.getPrayerById("hail_mary") }
     val gloryBe = remember { PrathyashaContent.getPrayerById("glory_be") }
     val fatima = remember { PrathyashaContent.getPrayerById("fatima_prayer") }
 
-    val advance: () -> Unit = {
+    val advanceAt: (Offset) -> Unit = { touchPos ->
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        lastTapOffset = touchPos
+        scope.launch {
+            tapRipple.snapTo(0f)
+            tapRipple.animateTo(1f, tween(durationMillis = 520, easing = SanctuaryMotion.EaseOut))
+        }
+        scope.launch {
+            beadBurst.snapTo(0f)
+            beadBurst.animateTo(1f, tween(durationMillis = 620, easing = SanctuaryMotion.EaseOut))
+        }
+
         if (phase < 13) {
             phase++
         } else if (decadeIndex < 4) {
@@ -142,37 +170,52 @@ fun RosaryMeditativeOverlay(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF0A1E15),
-                            Color(0xFF102C20),
-                            Color(0xFF07150F)
+                            Color(0xFF071A12),
+                            Color(0xFF0E2A1E),
+                            Color(0xFF06130D)
                         )
                     )
                 )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = advance
-                )
+                .pointerInput(phase, decadeIndex) {
+                    detectTapGestures { offset -> advanceAt(offset) }
+                }
         ) {
-            // Subtle warm golden aura behind the bead ring
+            // Ambient aura + subtle stardust + finger-tap ripple ring
             val auraAlpha by animateFloatAsState(
-                targetValue = if (phase == 13) 0.34f else 0.14f + (completedBeads * 0.014f),
+                targetValue = if (phase == 13) 0.38f else 0.14f + (completedBeads * 0.018f),
                 animationSpec = tween(420, easing = SanctuaryMotion.EaseOut),
                 label = "meditative_aura"
             )
             Canvas(modifier = Modifier.fillMaxSize()) {
+                val center = Offset(size.width / 2f, size.height * 0.36f)
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFFE9CC87).copy(alpha = auraAlpha),
+                            Color(0xFFF3D58D).copy(alpha = auraAlpha),
                             Color.Transparent
                         ),
-                        center = Offset(size.width / 2f, size.height * 0.40f),
-                        radius = size.minDimension * 0.62f
+                        center = center,
+                        radius = size.minDimension * 0.68f
                     ),
-                    center = Offset(size.width / 2f, size.height * 0.40f),
-                    radius = size.minDimension * 0.62f
+                    center = center,
+                    radius = size.minDimension * 0.68f
                 )
+
+                // Expanding luminous ripple right where the user tapped
+                if (lastTapOffset != Offset.Unspecified && tapRipple.value < 1f) {
+                    val p = tapRipple.value
+                    drawCircle(
+                        color = Color(0xFFF5D88A).copy(alpha = (1f - p) * 0.42f),
+                        radius = (18.dp.toPx()) + (p * 110.dp.toPx()),
+                        center = lastTapOffset,
+                        style = Stroke(width = (3.dp.toPx() * (1f - p * 0.6f)).coerceAtLeast(1f))
+                    )
+                    drawCircle(
+                        color = Color(0xFFFFF4D2).copy(alpha = (1f - p) * 0.16f),
+                        radius = p * 56.dp.toPx(),
+                        center = lastTapOffset
+                    )
+                }
             }
 
             Column(
@@ -180,10 +223,10 @@ fun RosaryMeditativeOverlay(
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 14.dp),
+                    .padding(horizontal = 22.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top minimal header
+                // Top minimal bar
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -194,7 +237,7 @@ fun RosaryMeditativeOverlay(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.1f))
+                            .background(Color.White.copy(alpha = 0.10f))
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
@@ -206,7 +249,7 @@ fun RosaryMeditativeOverlay(
 
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = Color.White.copy(alpha = 0.1f)
+                        color = Color.White.copy(alpha = 0.10f)
                     ) {
                         Text(
                             text = if (language == AppLanguage.ML) {
@@ -216,7 +259,8 @@ fun RosaryMeditativeOverlay(
                             },
                             style = MaterialTheme.typography.labelMedium,
                             color = Color(0xFFE9CC87),
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
                         )
                     }
 
@@ -230,188 +274,275 @@ fun RosaryMeditativeOverlay(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFFFAF6EE),
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    maxLines = 2
                 )
 
-                Spacer(modifier = Modifier.weight(0.55f))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Glowing 10-bead circular rosary ring around mystery artwork
+                // Perfectly circular, fixed-position Rosary ring with 10 large 3D golden pearl beads
                 Box(
-                    modifier = Modifier.size(276.dp),
+                    modifier = Modifier
+                        .fillMaxWidth(0.86f)
+                        .aspectRatio(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val cx = size.width / 2f
-                        val cy = size.height / 2f
-                        val ringRadius = size.minDimension * 0.44f
-
-                        // Delicate connecting chain circle
-                        drawCircle(
-                            color = Color(0xFFE9CC87).copy(alpha = 0.28f),
-                            radius = ringRadius,
-                            center = Offset(cx, cy),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx())
-                        )
-
-                        // Tiny glowing cross at top-left position (like traditional visual cue)
-                        val crossAngle = (-118.0) * PI / 180.0
-                        val crossX = cx + (ringRadius * cos(crossAngle)).toFloat()
-                        val crossY = cy + (ringRadius * sin(crossAngle)).toFloat()
-                        val crossColor = Color(0xFFE9CC87).copy(alpha = 0.78f)
-                        drawLine(
-                            color = crossColor,
-                            start = Offset(crossX, crossY - 7.dp.toPx()),
-                            end = Offset(crossX, crossY + 7.dp.toPx()),
-                            strokeWidth = 2.dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-                        drawLine(
-                            color = crossColor,
-                            start = Offset(crossX - 5.dp.toPx(), crossY - 2.dp.toPx()),
-                            end = Offset(crossX + 5.dp.toPx(), crossY - 2.dp.toPx()),
-                            strokeWidth = 2.dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-
-                        // 10 circular rosary beads arranged around the ring
-                        for (i in 0 until 10) {
-                            val angleDeg = -90.0 + (i * 36.0)
-                            val rad = angleDeg * PI / 180.0
-                            val bx = cx + (ringRadius * cos(rad)).toFloat()
-                            val by = cy + (ringRadius * sin(rad)).toFloat()
-                            val lit = i < completedBeads
-                            val isCurrent = i == completedBeads - 1 && phase in 2..11
-
-                            if (lit) {
-                                drawCircle(
-                                    color = Color(0xFFF3D58D).copy(alpha = if (isCurrent) 0.42f else 0.20f),
-                                    radius = if (isCurrent) 17.dp.toPx() else 12.dp.toPx(),
-                                    center = Offset(bx, by)
-                                )
-                            }
-
-                            drawCircle(
-                                color = if (lit) Color(0xFFF5D88A) else Color.White.copy(alpha = 0.22f),
-                                radius = if (isCurrent) 8.5.dp.toPx() else if (lit) 7.dp.toPx() else 5.5.dp.toPx(),
-                                center = Offset(bx, by)
-                            )
-                        }
-                    }
-
-                    // Mystery artwork framed cleanly in center
+                    // Mystery artwork framed cleanly in exact center
+                    val artFraction = 0.62f
                     Image(
                         painter = painterResource(id = mysterySet.artworkRes()),
                         contentDescription = mystery.title.get(language),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(182.dp)
+                            .fillMaxWidth(artFraction)
+                            .aspectRatio(1f)
                             .clip(CircleShape)
                             .border(
                                 width = 2.dp,
-                                color = Color(0xFFE9CC87).copy(alpha = if (phase == 13) 0.85f else 0.42f),
+                                color = Color(0xFFE9CC87).copy(alpha = if (phase == 13) 0.90f else 0.45f),
                                 shape = CircleShape
                             )
                     )
-                }
 
-                Spacer(modifier = Modifier.weight(0.45f))
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+                        val ringRadius = size.minDimension * 0.43f
 
-                // Current prayer text area with smooth animated swap
-                AnimatedContent(
-                    targetState = phase,
-                    transitionSpec = {
-                        (slideInVertically(tween(200, easing = SanctuaryMotion.EaseOut)) { it / 8 } +
-                            fadeIn(tween(200, easing = SanctuaryMotion.EaseOut))) togetherWith
-                            (slideOutVertically(tween(130, easing = SanctuaryMotion.EaseOut)) { -it / 8 } +
-                                fadeOut(tween(110, easing = SanctuaryMotion.EaseOut)))
-                    },
-                    label = "meditative_prayer_text"
-                ) { currentPhase ->
-                    val label: String
-                    val bodyText: String
-                    when {
-                        currentPhase == 0 -> {
-                            label = if (language == AppLanguage.ML) "ധ്യാനചിന്ത" else "Reflection"
-                            bodyText = mystery.reflection.get(language)
+                        // Delicate base chain circle
+                        drawCircle(
+                            color = Color(0xFFE9CC87).copy(alpha = 0.24f),
+                            radius = ringRadius,
+                            center = Offset(cx, cy),
+                            style = Stroke(width = 2.dp.toPx())
+                        )
+
+                        // Luminous golden arc sweeping smoothly through prayed beads
+                        if (animatedSweep > 0.5f) {
+                            drawArc(
+                                color = Color(0xFFF5D88A).copy(alpha = 0.72f),
+                                startAngle = -90f,
+                                sweepAngle = animatedSweep,
+                                useCenter = false,
+                                topLeft = Offset(cx - ringRadius, cy - ringRadius),
+                                size = Size(ringRadius * 2f, ringRadius * 2f),
+                                style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
+                            )
                         }
-                        currentPhase == 1 -> {
-                            label = if (language == AppLanguage.ML) "സ്വർഗ്ഗസ്ഥനായ പിതാവേ" else "Our Father"
-                            bodyText = ourFather?.body?.get(language).orEmpty()
-                        }
-                        currentPhase in 2..11 -> {
-                            val beadNum = currentPhase - 1
-                            label = if (language == AppLanguage.ML) {
-                                "നന്മ നിറഞ്ഞ മറിയമേ • $beadNum / 10"
-                            } else {
-                                "Hail Mary • $beadNum / 10"
+
+                        // Subtle golden cross sitting cleanly on the outer top-left arc outside the beads
+                        val crossDist = ringRadius * 1.13f
+                        val crossAngle = (-108.0) * PI / 180.0
+                        val crossX = cx + (crossDist * cos(crossAngle)).toFloat()
+                        val crossY = cy + (crossDist * sin(crossAngle)).toFloat()
+                        val crossColor = Color(0xFFE9CC87).copy(alpha = 0.85f)
+                        drawLine(
+                            color = crossColor,
+                            start = Offset(crossX, crossY - 7.5.dp.toPx()),
+                            end = Offset(crossX, crossY + 7.5.dp.toPx()),
+                            strokeWidth = 2.2.dp.toPx(),
+                            cap = StrokeCap.Round
+                        )
+                        drawLine(
+                            color = crossColor,
+                            start = Offset(crossX - 5.5.dp.toPx(), crossY - 2.dp.toPx()),
+                            end = Offset(crossX + 5.5.dp.toPx(), crossY - 2.dp.toPx()),
+                            strokeWidth = 2.2.dp.toPx(),
+                            cap = StrokeCap.Round
+                        )
+
+                        // 10 evenly spaced, LARGE golden pearl beads on the exact circle
+                        for (i in 0 until 10) {
+                            val angleDeg = -90.0 + (i * 36.0)
+                            val rad = angleDeg * PI / 180.0
+                            val bx = cx + (ringRadius * cos(rad)).toFloat()
+                            val by = cy + (ringRadius * sin(rad)).toFloat()
+                            val beadCenter = Offset(bx, by)
+
+                            val lit = i < completedBeads
+                            val isCurrent = i == completedBeads - 1 && phase in 2..11
+
+                            // Dynamic burst halo on the bead just prayed
+                            if (isCurrent && beadBurst.value < 1f) {
+                                val b = beadBurst.value
+                                drawCircle(
+                                    color = Color(0xFFFFF0C2).copy(alpha = (1f - b) * 0.72f),
+                                    radius = 16.dp.toPx() + (b * 28.dp.toPx()),
+                                    center = beadCenter,
+                                    style = Stroke(width = 2.8.dp.toPx() * (1f - b * 0.5f))
+                                )
                             }
-                            bodyText = hailMary?.body?.get(language).orEmpty()
-                        }
-                        currentPhase == 12 -> {
-                            label = if (language == AppLanguage.ML) {
-                                "ത്രിത്വസ്തുതി • ഫാത്തിമ ജപം"
-                            } else {
-                                "Glory Be • Fatima Prayer"
+
+                            val popScale = if (isCurrent && beadBurst.value < 1f) {
+                                1f + ((1f - beadBurst.value) * 0.24f)
+                            } else 1f
+
+                            val beadRadius = when {
+                                isCurrent -> 13.5.dp.toPx() * popScale
+                                lit -> 11.5.dp.toPx()
+                                else -> 8.8.dp.toPx()
                             }
-                            bodyText = "${gloryBe?.body?.get(language).orEmpty()}\n\n${fatima?.body?.get(language).orEmpty()}"
-                        }
-                        else -> {
-                            label = if (language == AppLanguage.ML) "ദശകം പൂർത്തിയായി" else "Decade Complete"
-                            bodyText = if (decadeIndex < 4) {
-                                if (language == AppLanguage.ML) {
-                                    "ഒരു നിമിഷം നിശബ്ദമായി ധ്യാനിക്കുക. അടുത്ത രഹസ്യത്തിലേക്ക് കടക്കാൻ സ്ക്രീനിൽ തൊടുക."
-                                } else {
-                                    "Rest for a quiet moment in prayer. Tap anywhere when you are ready for the next mystery."
-                                }
+
+                            // Soft outer golden glow for lit beads
+                            if (lit) {
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            Color(0xFFF5D88A).copy(alpha = if (isCurrent) 0.58f else 0.28f),
+                                            Color.Transparent
+                                        ),
+                                        center = beadCenter,
+                                        radius = beadRadius * 2.15f
+                                    ),
+                                    radius = beadRadius * 2.15f,
+                                    center = beadCenter
+                                )
+                            }
+
+                            // 3D-shaded bead body (pearl gold when prayed, translucent ivory when waiting)
+                            if (lit) {
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            Color(0xFFFFF6DC),
+                                            Color(0xFFF0C969),
+                                            Color(0xFFC2902B)
+                                        ),
+                                        center = Offset(bx - beadRadius * 0.3f, by - beadRadius * 0.3f),
+                                        radius = beadRadius * 1.35f
+                                    ),
+                                    radius = beadRadius,
+                                    center = beadCenter
+                                )
                             } else {
-                                if (language == AppLanguage.ML) {
-                                    "അഞ്ച് ദശകങ്ങളും പൂർത്തിയായി. ജപമാല സമർപ്പിക്കാൻ സ്ക്രീനിൽ തൊടുക."
-                                } else {
-                                    "All five decades are complete. Tap anywhere to finish and receive a closing blessing."
-                                }
+                                drawCircle(
+                                    color = Color(0xFFFAF6EE).copy(alpha = 0.22f),
+                                    radius = beadRadius,
+                                    center = beadCenter
+                                )
+                                drawCircle(
+                                    color = Color(0xFFE9CC87).copy(alpha = 0.40f),
+                                    radius = beadRadius,
+                                    center = beadCenter,
+                                    style = Stroke(width = 1.dp.toPx())
+                                )
                             }
                         }
                     }
+                }
 
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp)
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color(0xFFE9CC87),
-                            fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = bodyText,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                lineHeight = 23.sp,
-                                fontSize = if (currentPhase == 12) 13.5.sp else 15.sp
-                            ),
-                            color = Color(0xFFFAF6EE).copy(alpha = 0.92f),
-                            textAlign = TextAlign.Center,
-                            fontStyle = if (currentPhase == 0 || currentPhase == 13) FontStyle.Italic else FontStyle.Normal
-                        )
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Fixed-height scrollable prayer text box so the Rosary ring NEVER shifts vertically
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    AnimatedContent(
+                        targetState = phase,
+                        transitionSpec = {
+                            (slideInVertically(tween(200, easing = SanctuaryMotion.EaseOut)) { it / 10 } +
+                                fadeIn(tween(200, easing = SanctuaryMotion.EaseOut))) togetherWith
+                                (slideOutVertically(tween(130, easing = SanctuaryMotion.EaseOut)) { -it / 10 } +
+                                    fadeOut(tween(110, easing = SanctuaryMotion.EaseOut)))
+                        },
+                        label = "meditative_prayer_text"
+                    ) { currentPhase ->
+                        val label: String
+                        val bodyText: String
+                        when {
+                            currentPhase == 0 -> {
+                                label = if (language == AppLanguage.ML) "ധ്യാനചിന്ത" else "Reflection"
+                                bodyText = mystery.reflection.get(language)
+                            }
+                            currentPhase == 1 -> {
+                                label = if (language == AppLanguage.ML) "സ്വർഗ്ഗസ്ഥനായ പിതാവേ" else "Our Father"
+                                bodyText = ourFather?.body?.get(language).orEmpty()
+                            }
+                            currentPhase in 2..11 -> {
+                                val beadNum = currentPhase - 1
+                                label = if (language == AppLanguage.ML) {
+                                    "നന്മ നിറഞ്ഞ മറിയമേ • $beadNum / 10"
+                                } else {
+                                    "Hail Mary • $beadNum / 10"
+                                }
+                                bodyText = hailMary?.body?.get(language).orEmpty()
+                            }
+                            currentPhase == 12 -> {
+                                label = if (language == AppLanguage.ML) {
+                                    "ത്രിത്വസ്തുതി • ഫാത്തിമ ജപം"
+                                } else {
+                                    "Glory Be • Fatima Prayer"
+                                }
+                                bodyText = "${gloryBe?.body?.get(language).orEmpty()}\n\n${fatima?.body?.get(language).orEmpty()}"
+                            }
+                            else -> {
+                                label = if (language == AppLanguage.ML) "ദശകം പൂർത്തിയായി" else "Decade Complete"
+                                bodyText = if (decadeIndex < 4) {
+                                    if (language == AppLanguage.ML) {
+                                        "ഒരു നിമിഷം നിശബ്ദമായി ധ്യാനിക്കുക. അടുത്ത രഹസ്യത്തിലേക്ക് കടക്കാൻ സ്ക്രീനിൽ തൊടുക."
+                                    } else {
+                                        "Rest for a quiet moment in prayer. Tap anywhere when you are ready for the next mystery."
+                                    }
+                                } else {
+                                    if (language == AppLanguage.ML) {
+                                        "അഞ്ച് ദശകങ്ങളും പൂർത്തിയായി. ജപമാല സമർപ്പിക്കാൻ സ്ക്രീനിൽ തൊടുക."
+                                    } else {
+                                        "All five decades are complete. Tap anywhere to finish and receive a closing blessing."
+                                    }
+                                }
+                            }
+                        }
+
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 6.dp)
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = Color(0xFFE9CC87),
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = bodyText,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    lineHeight = 23.sp,
+                                    fontSize = if (currentPhase == 12) 13.5.sp else 15.sp
+                                ),
+                                color = Color(0xFFFAF6EE).copy(alpha = 0.92f),
+                                textAlign = TextAlign.Center,
+                                fontStyle = if (currentPhase == 0 || currentPhase == 13) FontStyle.Italic else FontStyle.Normal
+                            )
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                Text(
-                    text = if (language == AppLanguage.ML) {
-                        "മുന്നോട്ട് പോകാൻ സ്ക്രീനിൽ എവിടെയെങ്കിലും തൊടുക"
-                    } else {
-                        "Tap anywhere on the screen to continue"
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFD6EADF).copy(alpha = 0.62f),
-                    textAlign = TextAlign.Center
-                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color.White.copy(alpha = 0.08f)
+                ) {
+                    Text(
+                        text = if (language == AppLanguage.ML) {
+                            "ഓരോ മണിയും ചൊല്ലാൻ സ്ക്രീനിൽ തൊടുക"
+                        } else {
+                            "Tap anywhere to pray the next bead"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFE9CC87).copy(alpha = 0.85f),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
+                    )
+                }
             }
         }
     }

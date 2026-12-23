@@ -2,6 +2,7 @@ package com.prathyasha.prayer.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -103,6 +104,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private data class RosaryStepItem(
     val sectionLabel: LocalizedText,
@@ -434,11 +436,14 @@ fun RosaryScreen(
                                         inGuidedReader = true
                                     },
                                     shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(46.dp)
                                 ) {
                                     Text(
                                         text = if (language == AppLanguage.ML) {
@@ -446,8 +451,10 @@ fun RosaryScreen(
                                         } else {
                                             if (completedToday) "Pray Again" else "Pray Rosary"
                                         },
+                                        style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                                 OutlinedButton(
@@ -456,8 +463,11 @@ fun RosaryScreen(
                                         showMeditativeOverlay = true
                                     },
                                     shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                                     border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(46.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.AutoAwesome,
@@ -467,8 +477,10 @@ fun RosaryScreen(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = if (language == AppLanguage.ML) "ധ്യാന മോഡ്" else "Focus Mode",
+                                        style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -812,17 +824,26 @@ fun RosaryScreen(
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                // Tactile Bead Circle with custom praying-hands rosary icon
+                // Tactile Bead Circle with custom praying-hands rosary icon + golden tap ripple FX
                 val primaryColor = MaterialTheme.colorScheme.primary
                 val trackColor = MaterialTheme.colorScheme.surfaceVariant
                 val goldColor = MaterialTheme.colorScheme.tertiary
+                val ringRipple = remember { Animatable(1f) }
+                val ringScope = androidx.compose.runtime.rememberCoroutineScope()
 
                 Box(
                     modifier = Modifier
-                        .size(196.dp)
+                        .size(212.dp)
                         .clip(CircleShape)
                         .smoothClickable(pressedScale = 0.93f) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            ringScope.launch {
+                                ringRipple.snapTo(0f)
+                                ringRipple.animateTo(
+                                    targetValue = 1f,
+                                    animationSpec = tween(480, easing = SanctuaryMotion.EaseOut)
+                                )
+                            }
                             if (currentStepIndex < steps.lastIndex) {
                                 currentStepIndex++
                             } else {
@@ -831,9 +852,28 @@ fun RosaryScreen(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Canvas(modifier = Modifier.size(196.dp)) {
+                    Canvas(modifier = Modifier.size(212.dp)) {
+                        val ringInset = 10.dp.toPx()
+                        val ringSize = size.minDimension - (ringInset * 2f)
+                        val rRadius = ringSize / 2f
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+
+                        // Tap ripple halo expanding outward on each bead prayed
+                        if (ringRipple.value < 1f) {
+                            val p = ringRipple.value
+                            drawCircle(
+                                color = goldColor.copy(alpha = (1f - p) * 0.45f),
+                                radius = rRadius * (0.85f + p * 0.24f),
+                                center = Offset(cx, cy),
+                                style = Stroke(width = (3.5.dp.toPx() * (1f - p * 0.6f)).coerceAtLeast(1f))
+                            )
+                        }
+
                         drawCircle(
                             color = trackColor,
+                            radius = rRadius,
+                            center = Offset(cx, cy),
                             style = Stroke(width = 14.dp.toPx(), cap = StrokeCap.Round)
                         )
                         drawArc(
@@ -841,6 +881,8 @@ fun RosaryScreen(
                             startAngle = -90f,
                             sweepAngle = animatedProgress * 360f,
                             useCenter = false,
+                            topLeft = Offset(cx - rRadius, cy - rRadius),
+                            size = androidx.compose.ui.geometry.Size(ringSize, ringSize),
                             style = Stroke(width = 14.dp.toPx(), cap = StrokeCap.Round)
                         )
                     }
