@@ -1,0 +1,56 @@
+package com.prathyasha.prayer
+
+import com.prathyasha.prayer.notifications.ReminderScheduler
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.util.Calendar
+
+class ReminderSchedulerTest {
+
+    private fun calAt(year: Int, monthOneBased: Int, day: Int, hour: Int, minute: Int, second: Int = 0): Calendar {
+        return Calendar.getInstance().apply {
+            clear()
+            set(year, monthOneBased - 1, day, hour, minute, second)
+            set(Calendar.MILLISECOND, 0)
+        }
+    }
+
+    @Test
+    fun futureTimeToday_schedulesForTodayWithZeroSeconds() {
+        val now = calAt(2026, 12, 23, 6, 30, 15).timeInMillis
+        val trigger = Calendar.getInstance().apply {
+            timeInMillis = ReminderScheduler.computeNextTriggerAtMillis(hour = 7, minute = 0, nowMillis = now)
+        }
+        assertEquals(2026, trigger.get(Calendar.YEAR))
+        assertEquals(Calendar.DECEMBER, trigger.get(Calendar.MONTH))
+        assertEquals(23, trigger.get(Calendar.DAY_OF_MONTH))
+        assertEquals(7, trigger.get(Calendar.HOUR_OF_DAY))
+        assertEquals(0, trigger.get(Calendar.MINUTE))
+        assertEquals(0, trigger.get(Calendar.SECOND))
+        assertEquals(0, trigger.get(Calendar.MILLISECOND))
+    }
+
+    @Test
+    fun pastTimeToday_rollsOverToTomorrow() {
+        val now = calAt(2026, 12, 23, 18, 10, 0).timeInMillis
+        val trigger = Calendar.getInstance().apply {
+            timeInMillis = ReminderScheduler.computeNextTriggerAtMillis(hour = 7, minute = 0, nowMillis = now)
+        }
+        assertEquals(2026, trigger.get(Calendar.YEAR))
+        assertEquals(Calendar.DECEMBER, trigger.get(Calendar.MONTH))
+        assertEquals(24, trigger.get(Calendar.DAY_OF_MONTH))
+        assertEquals(7, trigger.get(Calendar.HOUR_OF_DAY))
+        assertEquals(0, trigger.get(Calendar.MINUTE))
+    }
+
+    @Test
+    fun timeWithinFiveSecondGraceWindow_rollsOverToTomorrow() {
+        val now = calAt(2026, 12, 23, 11, 59, 57).timeInMillis
+        val trigger = Calendar.getInstance().apply {
+            timeInMillis = ReminderScheduler.computeNextTriggerAtMillis(hour = 12, minute = 0, nowMillis = now)
+        }
+        assertEquals(24, trigger.get(Calendar.DAY_OF_MONTH))
+        assertEquals(12, trigger.get(Calendar.HOUR_OF_DAY))
+        assertEquals(0, trigger.get(Calendar.MINUTE))
+    }
+}

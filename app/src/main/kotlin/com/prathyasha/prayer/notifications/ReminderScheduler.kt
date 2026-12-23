@@ -22,21 +22,34 @@ object ReminderScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val triggerAt = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= System.currentTimeMillis() + 5_000L) {
-                add(Calendar.DAY_OF_YEAR, 1)
-            }
-        }.timeInMillis
+        val triggerAt = computeNextTriggerAtMillis(hour, minute)
 
         alarmManager.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             triggerAt,
             pendingIntent
         )
+    }
+
+    /**
+     * Computes the next alarm timestamp for [hour]:[minute] relative to [nowMillis].
+     * Zeroes seconds/millis and advances to the next day if the time is past or within 5 seconds.
+     */
+    internal fun computeNextTriggerAtMillis(
+        hour: Int,
+        minute: Int,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Long {
+        return Calendar.getInstance().apply {
+            timeInMillis = nowMillis
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= nowMillis + 5_000L) {
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+        }.timeInMillis
     }
 
     fun cancel(context: Context, slotId: Int) {

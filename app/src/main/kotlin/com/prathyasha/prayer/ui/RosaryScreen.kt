@@ -106,7 +106,7 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-private data class RosaryStepItem(
+internal data class RosaryStepItem(
     val sectionLabel: LocalizedText,
     val beadLabel: LocalizedText,
     val prayerId: String,
@@ -114,7 +114,7 @@ private data class RosaryStepItem(
     val beadInDecade: Int = 0  // 1..10 for Hail Mary beads
 )
 
-private fun buildRosarySteps(): List<RosaryStepItem> {
+internal fun buildRosarySteps(): List<RosaryStepItem> {
     val steps = mutableListOf<RosaryStepItem>()
     steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("കുരിശടയാളം", "Sign of the Cross"), "sign_of_cross"))
     steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("വിശ്വാസപ്രമാണം", "Apostles' Creed"), "creed"))

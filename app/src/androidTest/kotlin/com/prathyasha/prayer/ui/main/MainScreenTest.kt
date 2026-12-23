@@ -1,26 +1,37 @@
 package com.prathyasha.prayer.ui.main
 
-import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import org.junit.Before
+import androidx.compose.ui.test.onAllNodesWithText
+import com.prathyasha.prayer.MainActivity
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** UI tests for [com.prathyasha.prayer.ui.main.MainScreen]. */
+/**
+ * Smoke test launching [MainActivity] and asserting the initial splash or home screen renders.
+ */
 class MainScreenTest {
 
-  @get:Rule val composeTestRule = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
-  @Before
-  fun setup() {
-    composeTestRule.setContent { MainScreen(FAKE_DATA) }
-  }
+    @Test
+    fun appLaunches_andRendersTitle() {
+        val hasTitle = composeTestRule.onAllNodesWithText("Prathyasha", substring = true)
+            .fetchSemanticsNodes().isNotEmpty() ||
+            composeTestRule.onAllNodesWithText("പ്രത്യാശ", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        assertTrue("Expected Prathyasha title to be rendered on launch", hasTitle)
+    }
 
-  @Test
-  fun firstItem_exists() {
-    FAKE_DATA.forEach { composeTestRule.onNodeWithText("Hello $it!").assertExists() }
-  }
+    @Test
+    fun homeOrSplash_isInteractive() {
+        composeTestRule.onAllNodesWithText("പ്രത്യാശ", substring = true)
+            .takeIf { it.fetchSemanticsNodes().isNotEmpty() }
+            ?.get(0)
+            ?.assertIsDisplayed()
+            ?: composeTestRule.onAllNodesWithText("Prathyasha", substring = true)[0]
+                .assertIsDisplayed()
+    }
 }
-
-private val FAKE_DATA = listOf("Sample1", "Sample2", "Sample3")
