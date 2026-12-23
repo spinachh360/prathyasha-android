@@ -34,12 +34,11 @@ class ArtCreditsDataTest {
     }
 
     @Test
-    fun sourcesToVerify_listsAllUncreditedAssets() {
-        assertEquals(8, ArtCreditsData.sourcesToVerify.size)
-        assertTrue(ArtCreditsData.sourcesToVerify.contains("holy_family_splash.jpg"))
-        assertTrue(ArtCreditsData.sourcesToVerify.contains("banner_bible_vayana.jpg"))
-        assertTrue(ArtCreditsData.sourcesToVerify.contains("rosary_guide_holy_face.jpg"))
-        assertTrue(ArtCreditsData.sourcesToVerify.contains("ic_launcher_art.png"))
-        assertTrue(ArtCreditsData.sourcesToVerify.contains("ic_rosary_hands.png"))
+    fun sourcesToVerify_isEmpty_allAssetsCreditedOrReplaced() {
+        // The 8 previously uncredited assets (splash, Bible banner, rosary
+        // guide, launcher art, rosary-hands icon, prayer art) were replaced
+        // with credited artwork or original vector/text on 2026-12-23, so
+        // nothing may remain pending source verification.
+        assertTrue(ArtCreditsData.sourcesToVerify.isEmpty())
     }
 }
