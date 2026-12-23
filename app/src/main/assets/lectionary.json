@@ -583,6 +583,44 @@
     },
     {
       "date": "2026-12-12",
+      "rite": "latin",
+      "seasonMl": "Our Lady of Guadalupe",
+      "seasonEn": "Our Lady of Guadalupe",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ZEC",
+          "chapter": 2,
+          "verseFrom": 10,
+          "verseTo": 13,
+          "alternatives": [
+            {
+              "book": "REV",
+              "chapter": 11,
+              "verseFrom": 19,
+              "verseTo": 19
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 1,
+          "verseFrom": 26,
+          "verseTo": 38,
+          "alternatives": [
+            {
+              "book": "LUK",
+              "chapter": 1,
+              "verseFrom": 39,
+              "verseTo": 39
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12",
       "rite": "syro_malabar",
       "seasonMl": "മംഗളവാർത്തക്കാലം (Second Saturday of Annunciation)",
       "seasonEn": "Second Saturday of Annunciation",
@@ -1187,6 +1225,39 @@
     },
     {
       "date": "2026-12-23",
+      "rite": "latin",
+      "seasonMl": "Saint John of Kanty, Priest",
+      "seasonEn": "Saint John of Kanty, Priest",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "MAL",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 4,
+          "segments": [
+            {
+              "from": 1,
+              "to": 4
+            },
+            {
+              "chapter": 4,
+              "from": 5,
+              "to": 6
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 1,
+          "verseFrom": 57,
+          "verseTo": 66
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
       "rite": "syro_malabar",
       "seasonMl": "മംഗളവാർത്തക്കാലം (Fourth Wednesday of Annunciation)",
       "seasonEn": "Fourth Wednesday of Annunciation",
@@ -1210,8 +1281,8 @@
     {
       "date": "2026-12-24",
       "rite": "latin",
-      "seasonMl": "ആഗമനകാലം (Advent Weekday)",
-      "seasonEn": "Advent Weekday",
+      "seasonMl": "ആഗമനകാലം (Advent Weekday) — രാവിലെ കുർബാന (Morning Mass)",
+      "seasonEn": "Advent Weekday — Morning Mass",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1272,8 +1343,8 @@
     {
       "date": "2026-12-25",
       "rite": "latin",
-      "seasonMl": "ക്രിസ്മസ് — കർത്താവിന്റെ പിറവി (THE NATIVITY OF THE LORD (Christmas))",
-      "seasonEn": "THE NATIVITY OF THE LORD (Christmas)",
+      "seasonMl": "ക്രിസ്മസ് — കർത്താവിന്റെ പിറവി (THE NATIVITY OF THE LORD (Christmas)) — രാത്രി കുർബാന (Night Mass)",
+      "seasonEn": "THE NATIVITY OF THE LORD (Christmas) — Night Mass",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1632,8 +1703,8 @@
     {
       "date": "2026-12-31",
       "rite": "latin",
-      "seasonMl": "Saint Sylvester I, Pope",
-      "seasonEn": "Saint Sylvester I, Pope",
+      "seasonMl": "ക്രിസ്മസ് — കർത്താവിന്റെ പിറവി (Seventh Day within the Octave of the Nativity of the Lord)",
+      "seasonEn": "Seventh Day within the Octave of the Nativity of the Lord",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1676,8 +1747,8 @@
     {
       "date": "2027-01-01",
       "rite": "latin",
-      "seasonMl": "Holyday of Obligation",
-      "seasonEn": "Holyday of Obligation",
+      "seasonMl": "ക്രിസ്മസ് — കർത്താവിന്റെ പിറവി (Solemnity [The Octave Day of the Nativity of the Lord])",
+      "seasonEn": "Solemnity [The Octave Day of the Nativity of the Lord]",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1771,8 +1842,8 @@
     {
       "date": "2027-01-03",
       "rite": "latin",
-      "seasonMl": "ഈശോയുടെ പരിശുദ്ധ നാമതിരുനാൾ (The most Holy Name of Jesus)",
-      "seasonEn": "The most Holy Name of Jesus",
+      "seasonMl": "ദനഹാക്കാലം (THE EPIPHANY OF THE LORD)",
+      "seasonEn": "THE EPIPHANY OF THE LORD",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -1964,6 +2035,42 @@
       ]
     },
     {
+      "date": "2027-01-06",
+      "rite": "syro_malabar",
+      "seasonMl": "ദനഹാക്കാലം (The Feast of Epiphany)",
+      "seasonEn": "The Feast of Epiphany",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "NUM",
+          "chapter": 24,
+          "verseFrom": 15,
+          "verseTo": 25
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 5
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "TIT",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 3,
+          "verseFrom": 13,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
       "date": "2027-01-07",
       "rite": "latin",
       "seasonMl": "Saint Raymond of Penyafort, Priest",
@@ -2133,25 +2240,11 @@
           ]
         },
         {
-          "type": "FIRST_READING",
+          "type": "SECOND_READING",
           "book": "ACT",
           "chapter": 10,
           "verseFrom": 34,
           "verseTo": 38
-        },
-        {
-          "type": "FIRST_READING",
-          "book": "MRK",
-          "chapter": 1,
-          "verseFrom": 7,
-          "verseTo": 11
-        },
-        {
-          "type": "FIRST_READING",
-          "book": "1JN",
-          "chapter": 5,
-          "verseFrom": 1,
-          "verseTo": 9
         },
         {
           "type": "GOSPEL",
@@ -3771,6 +3864,42 @@
       ]
     },
     {
+      "date": "2027-02-07",
+      "rite": "syro_malabar",
+      "seasonMl": "വലിയ നോമ്പ് (First Sunday of the Great Fast)",
+      "seasonEn": "First Sunday of the Great Fast",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EXO",
+          "chapter": 34,
+          "verseFrom": 27,
+          "verseTo": 35
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 58,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "EPH",
+          "chapter": 4,
+          "verseFrom": 17,
+          "verseTo": 24
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 4,
+          "verseFrom": 1,
+          "verseTo": 11
+        }
+      ]
+    },
+    {
       "date": "2027-02-08",
       "rite": "latin",
       "seasonMl": "വിശുദ്ധ യൗസേപ്പിതാവിന്റെ തിരുനാൾ (Saint Josephine Bakhita [CMS])",
@@ -4332,6 +4461,43 @@
           "chapter": 9,
           "verseFrom": 1,
           "verseTo": 8
+        }
+      ]
+    },
+    {
+      "date": "2027-02-18",
+      "rite": "latin",
+      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
+      "seasonEn": "Lenten Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EST_ADD",
+          "chapter": 3,
+          "verseFrom": 12,
+          "verseTo": 25,
+          "segments": [
+            {
+              "from": 12,
+              "to": 12
+            },
+            {
+              "from": 14,
+              "to": 16
+            },
+            {
+              "from": 23,
+              "to": 25
+            }
+          ],
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 7,
+          "verseFrom": 7,
+          "verseTo": 12
         }
       ]
     },
@@ -5216,6 +5382,28 @@
     },
     {
       "date": "2027-03-05",
+      "rite": "latin",
+      "seasonMl": "നോമ്പുകാലം (Lenten Weekday)",
+      "seasonEn": "Lenten Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "HOS",
+          "chapter": 14,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 12,
+          "verseFrom": 28,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-03-05",
       "rite": "syro_malabar",
       "seasonMl": "വലിയ നോമ്പ് (Fourth Friday of the Great Fast)",
       "seasonEn": "Fourth Friday of the Great Fast",
@@ -5858,6 +6046,43 @@
     },
     {
       "date": "2027-03-17",
+      "rite": "latin",
+      "seasonMl": "Saint Patrick, Bishop",
+      "seasonEn": "Saint Patrick, Bishop",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DAN",
+          "chapter": 3,
+          "verseFrom": 14,
+          "verseTo": 95,
+          "segments": [
+            {
+              "from": 14,
+              "to": 20
+            },
+            {
+              "from": 91,
+              "to": 92
+            },
+            {
+              "from": 95,
+              "to": 95
+            }
+          ],
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 8,
+          "verseFrom": 31,
+          "verseTo": 42
+        }
+      ]
+    },
+    {
+      "date": "2027-03-17",
       "rite": "syro_malabar",
       "seasonMl": "വലിയ നോമ്പ് (Sixth Wednesday of the Great Fast)",
       "seasonEn": "Sixth Wednesday of the Great Fast",
@@ -5981,6 +6206,58 @@
     },
     {
       "date": "2027-03-19",
+      "rite": "latin",
+      "seasonMl": "ഓശാന ഞായർ (Lenten Weekday (PALM SUNDAY MASS))",
+      "seasonEn": "Lenten Weekday (PALM SUNDAY MASS)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "MRK",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 10,
+          "alternatives": [
+            {
+              "book": "JHN",
+              "chapter": 12,
+              "verseFrom": 12,
+              "verseTo": 16
+            }
+          ]
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 50,
+          "verseFrom": 4,
+          "verseTo": 7
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 2,
+          "verseFrom": 6,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 14,
+          "verseFrom": 1,
+          "verseTo": 72,
+          "alternatives": [
+            {
+              "book": "MRK",
+              "chapter": 15,
+              "verseFrom": 1,
+              "verseTo": 39
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-03-19",
       "rite": "syro_malabar",
       "seasonMl": "വലിയ നോമ്പ് (Sixth Friday of the Great Fast (40th Friday))",
       "seasonEn": "Sixth Friday of the Great Fast (40th Friday)",
@@ -6017,6 +6294,58 @@
     },
     {
       "date": "2027-03-20",
+      "rite": "latin",
+      "seasonMl": "ഓശാന ഞായർ (Lenten Weekday (PALM SUNDAY MASS))",
+      "seasonEn": "Lenten Weekday (PALM SUNDAY MASS)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "MRK",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 10,
+          "alternatives": [
+            {
+              "book": "JHN",
+              "chapter": 12,
+              "verseFrom": 12,
+              "verseTo": 16
+            }
+          ]
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 50,
+          "verseFrom": 4,
+          "verseTo": 7
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 2,
+          "verseFrom": 6,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 14,
+          "verseFrom": 1,
+          "verseTo": 72,
+          "alternatives": [
+            {
+              "book": "MRK",
+              "chapter": 15,
+              "verseFrom": 1,
+              "verseTo": 39
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-03-20",
       "rite": "syro_malabar",
       "seasonMl": "വലിയ നോമ്പ് (Sixth Saturday of the Great Fast)",
       "seasonEn": "Sixth Saturday of the Great Fast",
@@ -6034,6 +6363,58 @@
           "chapter": 12,
           "verseFrom": 1,
           "verseTo": 8
+        }
+      ]
+    },
+    {
+      "date": "2027-03-21",
+      "rite": "latin",
+      "seasonMl": "ഓശാന ഞായർ (PALM SUNDAY OF THE PASSION OF THE LORD)",
+      "seasonEn": "PALM SUNDAY OF THE PASSION OF THE LORD",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "MRK",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 10,
+          "alternatives": [
+            {
+              "book": "JHN",
+              "chapter": 12,
+              "verseFrom": 12,
+              "verseTo": 16
+            }
+          ]
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 50,
+          "verseFrom": 4,
+          "verseTo": 7
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 2,
+          "verseFrom": 6,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 14,
+          "verseFrom": 1,
+          "verseTo": 72,
+          "alternatives": [
+            {
+              "book": "MRK",
+              "chapter": 15,
+              "verseFrom": 1,
+              "verseTo": 39
+            }
+          ]
         }
       ]
     },
@@ -6399,6 +6780,98 @@
     },
     {
       "date": "2027-03-27",
+      "rite": "latin",
+      "seasonMl": "ഉയിർപ്പു ജാഗരണം (Easter Vigil — Holy Saturday)",
+      "seasonEn": "Easter Vigil — Holy Saturday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 1,
+          "verseFrom": 1,
+          "verseTo": 31
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 22,
+          "verseFrom": 1,
+          "verseTo": 18
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "EXO",
+          "chapter": 14,
+          "verseFrom": 15,
+          "verseTo": 31
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 54,
+          "verseFrom": 5,
+          "verseTo": 14
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 55,
+          "verseFrom": 1,
+          "verseTo": 11
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "BAR",
+          "chapter": 3,
+          "verseFrom": 9,
+          "verseTo": 32,
+          "segments": [
+            {
+              "from": 9,
+              "to": 15
+            },
+            {
+              "from": 32,
+              "to": 32
+            }
+          ],
+          "deuterocanonical": true
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "EZK",
+          "chapter": 36,
+          "verseFrom": 16,
+          "verseTo": 28,
+          "segments": [
+            {
+              "from": 16,
+              "to": 17
+            },
+            {
+              "from": 18,
+              "to": 28
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "ROM",
+          "chapter": 6,
+          "verseFrom": 3,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 16,
+          "verseFrom": 1,
+          "verseTo": 7
+        }
+      ]
+    },
+    {
+      "date": "2027-03-27",
       "rite": "syro_malabar",
       "seasonMl": "Great Saturday",
       "seasonEn": "Great Saturday",
@@ -6436,8 +6909,8 @@
     {
       "date": "2027-03-28",
       "rite": "latin",
-      "seasonMl": "Liturgical Weekday",
-      "seasonEn": "Liturgical Weekday",
+      "seasonMl": "ഉയിർപ്പു തിരുനാൾ (EASTER SUNDAY OF THE RESURRECTION)",
+      "seasonEn": "EASTER SUNDAY OF THE RESURRECTION",
       "readings": [
         {
           "type": "FIRST_READING",
@@ -6476,7 +6949,51 @@
           "book": "JHN",
           "chapter": 20,
           "verseFrom": 1,
-          "verseTo": 9
+          "verseTo": 9,
+          "alternatives": [
+            {
+              "book": "MRK",
+              "chapter": 16,
+              "verseFrom": 1,
+              "verseTo": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-03-28",
+      "rite": "syro_malabar",
+      "seasonMl": "ഉയിർപ്പു തിരുനാൾ (Easter Sunday (Resurrection of our Lord))",
+      "seasonEn": "Easter Sunday (Resurrection of our Lord)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 60,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "1SA",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "ROM",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 14
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 28,
+          "verseFrom": 1,
+          "verseTo": 6
         }
       ]
     },
@@ -6513,6 +7030,42 @@
       ]
     },
     {
+      "date": "2027-03-29",
+      "rite": "syro_malabar",
+      "seasonMl": "First Monday of Resurrection",
+      "seasonEn": "First Monday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 60,
+          "verseFrom": 15,
+          "verseTo": 22
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 2,
+          "verseFrom": 29,
+          "verseTo": 36
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "ROM",
+          "chapter": 4,
+          "verseFrom": 1,
+          "verseTo": 8
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 14,
+          "verseFrom": 18,
+          "verseTo": 28
+        }
+      ]
+    },
+    {
       "date": "2027-03-30",
       "rite": "latin",
       "seasonMl": "ഉയിർപ്പിൻ അഷ്ടമകാലം (Tuesday within the Octave of Easter)",
@@ -6535,6 +7088,42 @@
       ]
     },
     {
+      "date": "2027-03-30",
+      "rite": "syro_malabar",
+      "seasonMl": "First Tuesday of Resurrection",
+      "seasonEn": "First Tuesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 61,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 2,
+          "verseFrom": 37,
+          "verseTo": 47
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 15,
+          "verseFrom": 12,
+          "verseTo": 19
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 24,
+          "verseFrom": 13,
+          "verseTo": 27
+        }
+      ]
+    },
+    {
       "date": "2027-03-31",
       "rite": "latin",
       "seasonMl": "ഉയിർപ്പിൻ അഷ്ടമകാലം (Wednesday within the Octave of Easter)",
@@ -6553,6 +7142,4870 @@
           "chapter": 24,
           "verseFrom": 13,
           "verseTo": 35
+        }
+      ]
+    },
+    {
+      "date": "2027-03-31",
+      "rite": "syro_malabar",
+      "seasonMl": "First Wednesday of Resurrection",
+      "seasonEn": "First Wednesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 61,
+          "verseFrom": 10,
+          "verseTo": 11
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 4,
+          "verseFrom": 23,
+          "verseTo": 31
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "EPH",
+          "chapter": 4,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 1,
+          "verseTo": 10
+        }
+      ]
+    },
+    {
+      "date": "2027-04-01",
+      "rite": "latin",
+      "seasonMl": "ഉയിർപ്പിൻ അഷ്ടമകാലം (Thursday within the Octave of Easter)",
+      "seasonEn": "Thursday within the Octave of Easter",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 3,
+          "verseFrom": 11,
+          "verseTo": 26
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 24,
+          "verseFrom": 35,
+          "verseTo": 48
+        }
+      ]
+    },
+    {
+      "date": "2027-04-01",
+      "rite": "syro_malabar",
+      "seasonMl": "First Thursday of Resurrection",
+      "seasonEn": "First Thursday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 54,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "COL",
+          "chapter": 2,
+          "verseFrom": 12,
+          "verseTo": 15
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 10,
+          "verseFrom": 1,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-04-02",
+      "rite": "latin",
+      "seasonMl": "ഉയിർപ്പിൻ അഷ്ടമകാലം (Friday within the Octave of Easter)",
+      "seasonEn": "Friday within the Octave of Easter",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 4,
+          "verseFrom": 1,
+          "verseTo": 12
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 21,
+          "verseFrom": 1,
+          "verseTo": 14
+        }
+      ]
+    },
+    {
+      "date": "2027-04-02",
+      "rite": "syro_malabar",
+      "seasonMl": "First Friday of Resurrection",
+      "seasonEn": "First Friday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DAN",
+          "chapter": 3,
+          "verseFrom": 25,
+          "verseTo": 31,
+          "deuterocanonical": true
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 6,
+          "verseFrom": 8,
+          "verseTo": 15
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "HEB",
+          "chapter": 11,
+          "verseFrom": 3,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 10,
+          "verseFrom": 26,
+          "verseTo": 33
+        }
+      ]
+    },
+    {
+      "date": "2027-04-03",
+      "rite": "latin",
+      "seasonMl": "ഉയിർപ്പിൻ അഷ്ടമകാലം (Saturday within the Octave of Easter)",
+      "seasonEn": "Saturday within the Octave of Easter",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 4,
+          "verseFrom": 13,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 16,
+          "verseFrom": 9,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-04-03",
+      "rite": "syro_malabar",
+      "seasonMl": "First Saturday of Resurrection",
+      "seasonEn": "First Saturday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "COL",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 4
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 16,
+          "verseFrom": 1,
+          "verseTo": 8
+        }
+      ]
+    },
+    {
+      "date": "2027-04-04",
+      "rite": "latin",
+      "seasonMl": "(OR SUNDAY OF DIVINE MERCY)",
+      "seasonEn": "(OR SUNDAY OF DIVINE MERCY)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 4,
+          "verseFrom": 32,
+          "verseTo": 35
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1JN",
+          "chapter": 5,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 20,
+          "verseFrom": 19,
+          "verseTo": 31
+        }
+      ]
+    },
+    {
+      "date": "2027-04-04",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Sunday of Resurrection",
+      "seasonEn": "Second Sunday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 55,
+          "verseFrom": 4,
+          "verseTo": 13
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 4,
+          "verseFrom": 32,
+          "verseTo": 37
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "COL",
+          "chapter": 1,
+          "verseFrom": 12,
+          "verseTo": 20
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 20,
+          "verseFrom": 19,
+          "verseTo": 29
+        }
+      ]
+    },
+    {
+      "date": "2027-04-05",
+      "rite": "latin",
+      "seasonMl": "മംഗളവാർത്തക്കാലം (THE ANNUNCIATION OF THE LORD)",
+      "seasonEn": "THE ANNUNCIATION OF THE LORD",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 7,
+          "verseFrom": 10,
+          "verseTo": 14
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "HEB",
+          "chapter": 10,
+          "verseFrom": 4,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 1,
+          "verseFrom": 26,
+          "verseTo": 38
+        }
+      ]
+    },
+    {
+      "date": "2027-04-05",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Monday of Resurrection",
+      "seasonEn": "Second Monday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 1,
+          "verseFrom": 10,
+          "verseTo": 17
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 24,
+          "verseFrom": 28,
+          "verseTo": 35
+        }
+      ]
+    },
+    {
+      "date": "2027-04-06",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 4,
+          "verseFrom": 32,
+          "verseTo": 37
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 3,
+          "verseFrom": 7,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-04-06",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Tuesday of Resurrection",
+      "seasonEn": "Second Tuesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 9,
+          "verseFrom": 20,
+          "verseTo": 25
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 5,
+          "verseFrom": 41,
+          "verseTo": 47
+        }
+      ]
+    },
+    {
+      "date": "2027-04-07",
+      "rite": "latin",
+      "seasonMl": "Saint John Baptist de la Salle, Priest",
+      "seasonEn": "Saint John Baptist de la Salle, Priest",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 5,
+          "verseFrom": 17,
+          "verseTo": 26
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 3,
+          "verseFrom": 16,
+          "verseTo": 21
+        }
+      ]
+    },
+    {
+      "date": "2027-04-07",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Wednesday of Resurrection",
+      "seasonEn": "Second Wednesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GAL",
+          "chapter": 5,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 7,
+          "verseFrom": 31,
+          "verseTo": 37
+        }
+      ]
+    },
+    {
+      "date": "2027-04-08",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 5,
+          "verseFrom": 27,
+          "verseTo": 33
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 3,
+          "verseFrom": 31,
+          "verseTo": 36
+        }
+      ]
+    },
+    {
+      "date": "2027-04-08",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Thursday of Resurrection",
+      "seasonEn": "Second Thursday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 1,
+          "verseFrom": 27,
+          "verseTo": 30
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 15,
+          "verseFrom": 21,
+          "verseTo": 28
+        }
+      ]
+    },
+    {
+      "date": "2027-04-09",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 5,
+          "verseFrom": 34,
+          "verseTo": 42
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-04-09",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Friday of Resurrection",
+      "seasonEn": "Second Friday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 1,
+          "verseFrom": 18,
+          "verseTo": 24
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 4,
+          "verseFrom": 1,
+          "verseTo": 9
+        }
+      ]
+    },
+    {
+      "date": "2027-04-10",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 16,
+          "verseTo": 21
+        }
+      ]
+    },
+    {
+      "date": "2027-04-10",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Saturday of Resurrection",
+      "seasonEn": "Second Saturday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "COL",
+          "chapter": 3,
+          "verseFrom": 14,
+          "verseTo": 17
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 24,
+          "verseFrom": 36,
+          "verseTo": 43
+        }
+      ]
+    },
+    {
+      "date": "2027-04-11",
+      "rite": "latin",
+      "seasonMl": "THIRD SUNDAY OF EASTER",
+      "seasonEn": "THIRD SUNDAY OF EASTER",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 3,
+          "verseFrom": 13,
+          "verseTo": 19,
+          "segments": [
+            {
+              "from": 13,
+              "to": 15
+            },
+            {
+              "from": 17,
+              "to": 19
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1JN",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 5
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 24,
+          "verseFrom": 35,
+          "verseTo": 48
+        }
+      ]
+    },
+    {
+      "date": "2027-04-11",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Sunday of Resurrection",
+      "seasonEn": "Third Sunday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 56,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 5,
+          "verseFrom": 34,
+          "verseTo": 42
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "EPH",
+          "chapter": 1,
+          "verseFrom": 3,
+          "verseTo": 14
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 14,
+          "verseFrom": 1,
+          "verseTo": 14
+        }
+      ]
+    },
+    {
+      "date": "2027-04-12",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 6,
+          "verseFrom": 8,
+          "verseTo": 15
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 22,
+          "verseTo": 29
+        }
+      ]
+    },
+    {
+      "date": "2027-04-12",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Monday of Resurrection",
+      "seasonEn": "Third Monday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "JAS",
+          "chapter": 5,
+          "verseFrom": 7,
+          "verseTo": 12
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 25,
+          "verseFrom": 1,
+          "verseTo": 13
+        }
+      ]
+    },
+    {
+      "date": "2027-04-13",
+      "rite": "latin",
+      "seasonMl": "Saint Martin I, Pope and Martyr",
+      "seasonEn": "Saint Martin I, Pope and Martyr",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 7,
+          "verseFrom": 51,
+          "verseTo": 60
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 30,
+          "verseTo": 35
+        }
+      ]
+    },
+    {
+      "date": "2027-04-13",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Tuesday of Resurrection",
+      "seasonEn": "Third Tuesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1TH",
+          "chapter": 5,
+          "verseFrom": 12,
+          "verseTo": 22
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 4,
+          "verseFrom": 13,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
+      "date": "2027-04-14",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 8,
+          "verseFrom": 1,
+          "verseTo": 8
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 35,
+          "verseTo": 40
+        }
+      ]
+    },
+    {
+      "date": "2027-04-14",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Wednesday of Resurrection",
+      "seasonEn": "Third Wednesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 1,
+          "verseFrom": 21,
+          "verseTo": 26
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 8,
+          "verseFrom": 1,
+          "verseTo": 4
+        }
+      ]
+    },
+    {
+      "date": "2027-04-15",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 8,
+          "verseFrom": 26,
+          "verseTo": 40
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 44,
+          "verseTo": 51
+        }
+      ]
+    },
+    {
+      "date": "2027-04-15",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Thursday of Resurrection",
+      "seasonEn": "Third Thursday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 8,
+          "verseFrom": 1,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 4,
+          "verseFrom": 35,
+          "verseTo": 41
+        }
+      ]
+    },
+    {
+      "date": "2027-04-16",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 9,
+          "verseFrom": 1,
+          "verseTo": 20
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 52,
+          "verseTo": 59
+        }
+      ]
+    },
+    {
+      "date": "2027-04-16",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Friday of Resurrection",
+      "seasonEn": "Third Friday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 15,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 6,
+          "verseFrom": 6,
+          "verseTo": 11
+        }
+      ]
+    },
+    {
+      "date": "2027-04-17",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 9,
+          "verseFrom": 31,
+          "verseTo": 42
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 60,
+          "verseTo": 69
+        }
+      ]
+    },
+    {
+      "date": "2027-04-17",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Saturday of Resurrection",
+      "seasonEn": "Third Saturday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "JAS",
+          "chapter": 2,
+          "verseFrom": 14,
+          "verseTo": 17
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 6,
+          "verseFrom": 46,
+          "verseTo": 49
+        }
+      ]
+    },
+    {
+      "date": "2027-04-18",
+      "rite": "latin",
+      "seasonMl": "FOURTH SUNDAY OF EASTER",
+      "seasonEn": "FOURTH SUNDAY OF EASTER",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 4,
+          "verseFrom": 8,
+          "verseTo": 12
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1JN",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 2
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 10,
+          "verseFrom": 11,
+          "verseTo": 18
+        }
+      ]
+    },
+    {
+      "date": "2027-04-18",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Sunday of Resurrection",
+      "seasonEn": "Fourth Sunday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 49,
+          "verseFrom": 13,
+          "verseTo": 23
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 8,
+          "verseFrom": 14,
+          "verseTo": 25
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "EPH",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 16,
+          "verseTo": 24
+        }
+      ]
+    },
+    {
+      "date": "2027-04-19",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 18
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 10,
+          "verseFrom": 1,
+          "verseTo": 10
+        }
+      ]
+    },
+    {
+      "date": "2027-04-19",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Monday of Resurrection",
+      "seasonEn": "Fourth Monday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1TI",
+          "chapter": 6,
+          "verseFrom": 13,
+          "verseTo": 16
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 20,
+          "verseFrom": 9,
+          "verseTo": 16
+        }
+      ]
+    },
+    {
+      "date": "2027-04-20",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 11,
+          "verseFrom": 19,
+          "verseTo": 26
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 10,
+          "verseFrom": 22,
+          "verseTo": 30
+        }
+      ]
+    },
+    {
+      "date": "2027-04-20",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Tuesday of Resurrection",
+      "seasonEn": "Fourth Tuesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1TI",
+          "chapter": 6,
+          "verseFrom": 17,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 19,
+          "verseFrom": 23,
+          "verseTo": 30
+        }
+      ]
+    },
+    {
+      "date": "2027-04-21",
+      "rite": "latin",
+      "seasonMl": "Saint Anselm, Bishop and Doctor of the Church",
+      "seasonEn": "Saint Anselm, Bishop and Doctor of the Church",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 12,
+          "verseFrom": 24,
+          "verseTo": 25
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 12,
+          "verseFrom": 44,
+          "verseTo": 50
+        }
+      ]
+    },
+    {
+      "date": "2027-04-21",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Wednesday of Resurrection",
+      "seasonEn": "Fourth Wednesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "HEB",
+          "chapter": 7,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 5,
+          "verseFrom": 30,
+          "verseTo": 38
+        }
+      ]
+    },
+    {
+      "date": "2027-04-22",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 13,
+          "verseFrom": 13,
+          "verseTo": 25
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 13,
+          "verseFrom": 16,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
+      "date": "2027-04-22",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Thursday of Resurrection",
+      "seasonEn": "Fourth Thursday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2PE",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 3
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 15,
+          "verseFrom": 1,
+          "verseTo": 9
+        }
+      ]
+    },
+    {
+      "date": "2027-04-23",
+      "rite": "latin",
+      "seasonMl": "Saint Adalbert, Bishop and Martyr",
+      "seasonEn": "Saint Adalbert, Bishop and Martyr",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 13,
+          "verseFrom": 26,
+          "verseTo": 33
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 14,
+          "verseFrom": 1,
+          "verseTo": 6
+        }
+      ]
+    },
+    {
+      "date": "2027-04-23",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Friday of Resurrection",
+      "seasonEn": "Fourth Friday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EPH",
+          "chapter": 5,
+          "verseFrom": 13,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 6,
+          "verseFrom": 35,
+          "verseTo": 44
+        }
+      ]
+    },
+    {
+      "date": "2027-04-24",
+      "rite": "latin",
+      "seasonMl": "Saint Fidelis of Sigmaringen, Priest and Martyr",
+      "seasonEn": "Saint Fidelis of Sigmaringen, Priest and Martyr",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 13,
+          "verseFrom": 44,
+          "verseTo": 52
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 14,
+          "verseFrom": 7,
+          "verseTo": 14
+        }
+      ]
+    },
+    {
+      "date": "2027-04-24",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Saturday of Resurrection",
+      "seasonEn": "Fourth Saturday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 14,
+          "verseFrom": 20,
+          "verseTo": 25
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 6
+        }
+      ]
+    },
+    {
+      "date": "2027-04-25",
+      "rite": "latin",
+      "seasonMl": "FIFTH SUNDAY OF EASTER",
+      "seasonEn": "FIFTH SUNDAY OF EASTER",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 9,
+          "verseFrom": 26,
+          "verseTo": 31
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1JN",
+          "chapter": 3,
+          "verseFrom": 18,
+          "verseTo": 24
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 1,
+          "verseTo": 8
+        }
+      ]
+    },
+    {
+      "date": "2027-04-25",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Sunday of Resurrection",
+      "seasonEn": "Fifth Sunday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 49,
+          "verseFrom": 7,
+          "verseTo": 13
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 9,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "HEB",
+          "chapter": 10,
+          "verseFrom": 19,
+          "verseTo": 25
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 21,
+          "verseFrom": 1,
+          "verseTo": 14
+        }
+      ]
+    },
+    {
+      "date": "2027-04-26",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 14,
+          "verseFrom": 5,
+          "verseTo": 18
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 14,
+          "verseFrom": 21,
+          "verseTo": 26
+        }
+      ]
+    },
+    {
+      "date": "2027-04-26",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Monday of Resurrection",
+      "seasonEn": "Fifth Monday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1PE",
+          "chapter": 4,
+          "verseFrom": 12,
+          "verseTo": 19
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 11,
+          "verseFrom": 29,
+          "verseTo": 32
+        }
+      ]
+    },
+    {
+      "date": "2027-04-27",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 14,
+          "verseFrom": 19,
+          "verseTo": 28
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 14,
+          "verseFrom": 27,
+          "verseTo": 31
+        }
+      ]
+    },
+    {
+      "date": "2027-04-27",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Tuesday of Resurrection",
+      "seasonEn": "Fifth Tuesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "JAS",
+          "chapter": 1,
+          "verseFrom": 22,
+          "verseTo": 27
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 21,
+          "verseFrom": 18,
+          "verseTo": 22
+        }
+      ]
+    },
+    {
+      "date": "2027-04-28",
+      "rite": "latin",
+      "seasonMl": "Saint Louis Grignion de Montfort, Priest [IVE]",
+      "seasonEn": "Saint Louis Grignion de Montfort, Priest [IVE]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 15,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 1,
+          "verseTo": 8
+        }
+      ]
+    },
+    {
+      "date": "2027-04-28",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Wednesday of Resurrection",
+      "seasonEn": "Fifth Wednesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "COL",
+          "chapter": 3,
+          "verseFrom": 5,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 8
+        }
+      ]
+    },
+    {
+      "date": "2027-04-29",
+      "rite": "latin",
+      "seasonMl": "Saint Catherine of Siena, Virgin and Doctor of the Church",
+      "seasonEn": "Saint Catherine of Siena, Virgin and Doctor of the Church",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 15,
+          "verseFrom": 7,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 9,
+          "verseTo": 11
+        }
+      ]
+    },
+    {
+      "date": "2027-04-29",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Thursday of Resurrection",
+      "seasonEn": "Fifth Thursday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "HEB",
+          "chapter": 3,
+          "verseFrom": 7,
+          "verseTo": 13
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 5,
+          "verseFrom": 24,
+          "verseTo": 29
+        }
+      ]
+    },
+    {
+      "date": "2027-04-30",
+      "rite": "latin",
+      "seasonMl": "Saint Pius V, Pope",
+      "seasonEn": "Saint Pius V, Pope",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 15,
+          "verseFrom": 22,
+          "verseTo": 31
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 12,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
+      "date": "2027-04-30",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Friday of Resurrection",
+      "seasonEn": "Fifth Friday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 5
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 15,
+          "verseFrom": 10,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
+      "date": "2027-05-01",
+      "rite": "latin",
+      "seasonMl": "വിശുദ്ധ യൗസേപ്പിതാവിന്റെ തിരുനാൾ (Saint Joseph the Worker)",
+      "seasonEn": "Saint Joseph the Worker",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 16,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 18,
+          "verseTo": 21,
+          "alternatives": [
+            {
+              "book": "COL",
+              "chapter": 3,
+              "verseFrom": 14,
+              "verseTo": 24,
+              "segments": [
+                {
+                  "from": 14,
+                  "to": 15
+                },
+                {
+                  "from": 17,
+                  "to": 17
+                },
+                {
+                  "from": 23,
+                  "to": 24
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 13,
+          "verseFrom": 54,
+          "verseTo": 58
+        }
+      ]
+    },
+    {
+      "date": "2027-05-01",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Saturday of Resurrection",
+      "seasonEn": "Fifth Saturday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "HEB",
+          "chapter": 7,
+          "verseFrom": 11,
+          "verseTo": 17
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 26,
+          "verseTo": 27
+        }
+      ]
+    },
+    {
+      "date": "2027-05-02",
+      "rite": "latin",
+      "seasonMl": "SIXTH SUNDAY OF EASTER",
+      "seasonEn": "SIXTH SUNDAY OF EASTER",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 10,
+          "verseFrom": 25,
+          "verseTo": 48,
+          "segments": [
+            {
+              "from": 25,
+              "to": 26
+            },
+            {
+              "from": 34,
+              "to": 35
+            },
+            {
+              "from": 44,
+              "to": 48
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1JN",
+          "chapter": 4,
+          "verseFrom": 7,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 9,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
+      "date": "2027-05-02",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Sunday of Resurrection",
+      "seasonEn": "Sixth Sunday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 52,
+          "verseFrom": 7,
+          "verseTo": 12
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 10,
+          "verseFrom": 9,
+          "verseTo": 16
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "EPH",
+          "chapter": 2,
+          "verseFrom": 11,
+          "verseTo": 22
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 17,
+          "verseFrom": 20,
+          "verseTo": 26
+        }
+      ]
+    },
+    {
+      "date": "2027-05-03",
+      "rite": "latin",
+      "seasonMl": "Saints Philip and James, Apostles",
+      "seasonEn": "Saints Philip and James, Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 15,
+          "verseFrom": 1,
+          "verseTo": 8
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 14,
+          "verseFrom": 6,
+          "verseTo": 14
+        }
+      ]
+    },
+    {
+      "date": "2027-05-03",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Monday of Resurrection",
+      "seasonEn": "Sixth Monday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1PE",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 5
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 23,
+          "verseFrom": 23,
+          "verseTo": 28
+        }
+      ]
+    },
+    {
+      "date": "2027-05-04",
+      "rite": "latin",
+      "seasonMl": "Bl. Thomas of Olera [Cap]",
+      "seasonEn": "Bl. Thomas of Olera [Cap]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 16,
+          "verseFrom": 22,
+          "verseTo": 34
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 5,
+          "verseTo": 11
+        }
+      ]
+    },
+    {
+      "date": "2027-05-04",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Tuesday of Resurrection",
+      "seasonEn": "Sixth Tuesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2PE",
+          "chapter": 3,
+          "verseFrom": 10,
+          "verseTo": 13
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 13,
+          "verseFrom": 32,
+          "verseTo": 37
+        }
+      ]
+    },
+    {
+      "date": "2027-05-05",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 17,
+          "verseFrom": 15,
+          "verseTo": 34,
+          "segments": [
+            {
+              "from": 15,
+              "to": 15
+            },
+            {
+              "from": 22,
+              "to": 34
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 12,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-05-05",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Wednesday of Resurrection",
+      "seasonEn": "Sixth Wednesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EPH",
+          "chapter": 5,
+          "verseFrom": 1,
+          "verseTo": 5
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 11,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
+      "date": "2027-05-06",
+      "rite": "latin",
+      "seasonMl": "Saint Dominic Savio [SDB]",
+      "seasonEn": "Saint Dominic Savio [SDB]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 18,
+          "verseFrom": 1,
+          "verseTo": 8
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 16,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
+      "date": "2027-05-06",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Thursday of Resurrection",
+      "seasonEn": "Sixth Thursday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2KI",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 12
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 1,
+          "verseFrom": 6,
+          "verseTo": 11
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1TI",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 24,
+          "verseFrom": 44,
+          "verseTo": 53
+        }
+      ]
+    },
+    {
+      "date": "2027-05-07",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 18,
+          "verseFrom": 9,
+          "verseTo": 18
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 20,
+          "verseTo": 23
+        }
+      ]
+    },
+    {
+      "date": "2027-05-07",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Friday of Resurrection",
+      "seasonEn": "Sixth Friday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 3,
+          "verseFrom": 12,
+          "verseTo": 15
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 3,
+          "verseFrom": 31,
+          "verseTo": 36
+        }
+      ]
+    },
+    {
+      "date": "2027-05-08",
+      "rite": "latin",
+      "seasonMl": "Bl. Jeremiah of Walachia [Cap]",
+      "seasonEn": "Bl. Jeremiah of Walachia [Cap]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 18,
+          "verseFrom": 23,
+          "verseTo": 28
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 23,
+          "verseTo": 28
+        }
+      ]
+    },
+    {
+      "date": "2027-05-08",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Saturday of Resurrection",
+      "seasonEn": "Sixth Saturday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 7,
+          "verseFrom": 32,
+          "verseTo": 35
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 3,
+          "verseFrom": 7,
+          "verseTo": 12
+        }
+      ]
+    },
+    {
+      "date": "2027-05-09",
+      "rite": "latin",
+      "seasonMl": "THE ASCENSION OF THE LORD",
+      "seasonEn": "THE ASCENSION OF THE LORD",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 1,
+          "verseFrom": 1,
+          "verseTo": 11
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "EPH",
+          "chapter": 1,
+          "verseFrom": 17,
+          "verseTo": 23,
+          "alternatives": [
+            {
+              "book": "EPH",
+              "chapter": 4,
+              "verseFrom": 1,
+              "verseTo": 13
+            },
+            {
+              "book": "EPH",
+              "chapter": 4,
+              "verseFrom": 1,
+              "verseTo": 13,
+              "segments": [
+                {
+                  "from": 1,
+                  "to": 7
+                },
+                {
+                  "from": 11,
+                  "to": 13
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 16,
+          "verseFrom": 15,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
+      "date": "2027-05-09",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Sunday of Resurrection",
+      "seasonEn": "Seventh Sunday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 13
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 1,
+          "verseFrom": 15,
+          "verseTo": 26
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "PHP",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 16,
+          "verseFrom": 14,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
+      "date": "2027-05-10",
+      "rite": "latin",
+      "seasonMl": "Easter Weekday",
+      "seasonEn": "Easter Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 19,
+          "verseFrom": 1,
+          "verseTo": 8
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 29,
+          "verseTo": 33
+        }
+      ]
+    },
+    {
+      "date": "2027-05-10",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Monday of Resurrection",
+      "seasonEn": "Seventh Monday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2TH",
+          "chapter": 2,
+          "verseFrom": 13,
+          "verseTo": 17
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 4,
+          "verseFrom": 3,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-05-11",
+      "rite": "latin",
+      "seasonMl": "Saint Ignatius of Laconi [Cap]",
+      "seasonEn": "Saint Ignatius of Laconi [Cap]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 20,
+          "verseFrom": 17,
+          "verseTo": 27
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 17,
+          "verseFrom": 1,
+          "verseTo": 11
+        }
+      ]
+    },
+    {
+      "date": "2027-05-11",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Tuesday of Resurrection",
+      "seasonEn": "Seventh Tuesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 8,
+          "verseFrom": 8,
+          "verseTo": 13
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 12,
+          "verseFrom": 13,
+          "verseTo": 21
+        }
+      ]
+    },
+    {
+      "date": "2027-05-12",
+      "rite": "latin",
+      "seasonMl": "Saint Pancras, Martyr",
+      "seasonEn": "Saint Pancras, Martyr",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 20,
+          "verseFrom": 28,
+          "verseTo": 38
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 17,
+          "verseFrom": 11,
+          "verseTo": 19
+        }
+      ]
+    },
+    {
+      "date": "2027-05-12",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Wednesday of Resurrection",
+      "seasonEn": "Seventh Wednesday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1JN",
+          "chapter": 4,
+          "verseFrom": 12,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 17,
+          "verseFrom": 1,
+          "verseTo": 5
+        }
+      ]
+    },
+    {
+      "date": "2027-05-13",
+      "rite": "latin",
+      "seasonMl": "Saint Mary Domenica Mazzarello [SDB]",
+      "seasonEn": "Saint Mary Domenica Mazzarello [SDB]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 22,
+          "verseFrom": 30,
+          "verseTo": 30
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 17,
+          "verseFrom": 20,
+          "verseTo": 26
+        }
+      ]
+    },
+    {
+      "date": "2027-05-13",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Thursday of Resurrection",
+      "seasonEn": "Seventh Thursday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1JN",
+          "chapter": 1,
+          "verseFrom": 1,
+          "verseTo": 3
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 14,
+          "verseFrom": 25,
+          "verseTo": 35
+        }
+      ]
+    },
+    {
+      "date": "2027-05-14",
+      "rite": "latin",
+      "seasonMl": "Saint Matthias, Apostle",
+      "seasonEn": "Saint Matthias, Apostle",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 1,
+          "verseFrom": 15,
+          "verseTo": 26,
+          "segments": [
+            {
+              "from": 15,
+              "to": 17
+            },
+            {
+              "from": 20,
+              "to": 26
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 15,
+          "verseFrom": 9,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
+      "date": "2027-05-14",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Friday of Resurrection",
+      "seasonEn": "Seventh Friday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1JN",
+          "chapter": 2,
+          "verseFrom": 22,
+          "verseTo": 25
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 24,
+          "verseFrom": 7,
+          "verseTo": 14
+        }
+      ]
+    },
+    {
+      "date": "2027-05-15",
+      "rite": "latin",
+      "seasonMl": "Saint Caleb (Elesbaan) — രാവിലെ കുർബാന (Morning Mass)",
+      "seasonEn": "Saint Caleb (Elesbaan) — Morning Mass",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 28,
+          "verseFrom": 16,
+          "verseTo": 31,
+          "segments": [
+            {
+              "from": 16,
+              "to": 20
+            },
+            {
+              "from": 30,
+              "to": 31
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 21,
+          "verseFrom": 20,
+          "verseTo": 25
+        }
+      ]
+    },
+    {
+      "date": "2027-05-15",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Saturday of Resurrection",
+      "seasonEn": "Seventh Saturday of Resurrection",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 9,
+          "verseFrom": 13,
+          "verseTo": 18
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 18,
+          "verseFrom": 23,
+          "verseTo": 35
+        }
+      ]
+    },
+    {
+      "date": "2027-05-16",
+      "rite": "latin",
+      "seasonMl": "PENTECOST SUNDAY — പകൽ കുർബാന (Day Mass)",
+      "seasonEn": "PENTECOST SUNDAY — Day Mass",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 11
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 12,
+          "verseFrom": 3,
+          "verseTo": 13,
+          "segments": [
+            {
+              "from": 3,
+              "to": 7
+            },
+            {
+              "from": 12,
+              "to": 13
+            }
+          ],
+          "alternatives": [
+            {
+              "book": "GAL",
+              "chapter": 5,
+              "verseFrom": 16,
+              "verseTo": 25
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 20,
+          "verseFrom": 19,
+          "verseTo": 23,
+          "alternatives": [
+            {
+              "book": "JHN",
+              "chapter": 15,
+              "verseFrom": 26,
+              "verseTo": 27
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-05-16",
+      "rite": "syro_malabar",
+      "seasonMl": "First Sunday of Apostles",
+      "seasonEn": "First Sunday of Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EXO",
+          "chapter": 19,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 13
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 12,
+          "verseFrom": 1,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 5,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-05-17",
+      "rite": "latin",
+      "seasonMl": "സാധാരണ കാലം ((Seventh Week in Ordinary Time))",
+      "seasonEn": "(Seventh Week in Ordinary Time)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 3,
+          "verseFrom": 9,
+          "verseTo": 20,
+          "segments": [
+            {
+              "from": 9,
+              "to": 15
+            },
+            {
+              "from": 20,
+              "to": 20
+            }
+          ],
+          "alternatives": [
+            {
+              "book": "ACT",
+              "chapter": 1,
+              "verseFrom": 12,
+              "verseTo": 14
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 19,
+          "verseFrom": 25,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-05-17",
+      "rite": "syro_malabar",
+      "seasonMl": "First Monday of Apostles",
+      "seasonEn": "First Monday of Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 14,
+          "verseFrom": 26,
+          "verseTo": 33
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 11,
+          "verseFrom": 25,
+          "verseTo": 30
+        }
+      ]
+    },
+    {
+      "date": "2027-05-18",
+      "rite": "latin",
+      "seasonMl": "Saint Leonard Murialdo [SDB]",
+      "seasonEn": "Saint Leonard Murialdo [SDB]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 11,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 9,
+          "verseFrom": 30,
+          "verseTo": 37
+        }
+      ]
+    },
+    {
+      "date": "2027-05-18",
+      "rite": "syro_malabar",
+      "seasonMl": "First Tuesday of the Apostles",
+      "seasonEn": "First Tuesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2TH",
+          "chapter": 1,
+          "verseFrom": 3,
+          "verseTo": 12
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 20,
+          "verseFrom": 29,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-05-19",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 4,
+          "verseFrom": 11,
+          "verseTo": 19,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 9,
+          "verseFrom": 38,
+          "verseTo": 40
+        }
+      ]
+    },
+    {
+      "date": "2027-05-19",
+      "rite": "syro_malabar",
+      "seasonMl": "First Wednesday of the Apostles",
+      "seasonEn": "First Wednesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 11,
+          "verseFrom": 31,
+          "verseTo": 34
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 13,
+          "verseFrom": 31,
+          "verseTo": 35
+        }
+      ]
+    },
+    {
+      "date": "2027-05-20",
+      "rite": "latin",
+      "seasonMl": "Saint Bernardine of Siena, Priest",
+      "seasonEn": "Saint Bernardine of Siena, Priest",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 5,
+          "verseFrom": 1,
+          "verseTo": 8,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 9,
+          "verseFrom": 41,
+          "verseTo": 50
+        }
+      ]
+    },
+    {
+      "date": "2027-05-20",
+      "rite": "syro_malabar",
+      "seasonMl": "First Thursday of the Apostles",
+      "seasonEn": "First Thursday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "HEB",
+          "chapter": 8,
+          "verseFrom": 7,
+          "verseTo": 13
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 2,
+          "verseFrom": 13,
+          "verseTo": 25
+        }
+      ]
+    },
+    {
+      "date": "2027-05-21",
+      "rite": "latin",
+      "seasonMl": "Saint Christopher Magallanes, Priest, and Companions, Martyrs",
+      "seasonEn": "Saint Christopher Magallanes, Priest, and Companions, Martyrs",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 6,
+          "verseFrom": 5,
+          "verseTo": 17,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 10,
+          "verseFrom": 1,
+          "verseTo": 12
+        }
+      ]
+    },
+    {
+      "date": "2027-05-21",
+      "rite": "syro_malabar",
+      "seasonMl": "First Friday of the Apostles",
+      "seasonEn": "First Friday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 35,
+          "verseFrom": 3,
+          "verseTo": 10
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 26
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 12,
+          "verseFrom": 31,
+          "verseTo": 31
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 7,
+          "verseFrom": 11,
+          "verseTo": 23
+        }
+      ]
+    },
+    {
+      "date": "2027-05-22",
+      "rite": "latin",
+      "seasonMl": "Saint Rita of Cascia, Religious [BVM]",
+      "seasonEn": "Saint Rita of Cascia, Religious [BVM]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 17,
+          "verseFrom": 1,
+          "verseTo": 15,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 10,
+          "verseFrom": 13,
+          "verseTo": 16
+        }
+      ]
+    },
+    {
+      "date": "2027-05-22",
+      "rite": "syro_malabar",
+      "seasonMl": "First Saturday of the Apostles",
+      "seasonEn": "First Saturday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 12,
+          "verseFrom": 12,
+          "verseTo": 20
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 25,
+          "verseTo": 29
+        }
+      ]
+    },
+    {
+      "date": "2027-05-23",
+      "rite": "latin",
+      "seasonMl": "THE MOST HOLY TRINITY",
+      "seasonEn": "THE MOST HOLY TRINITY",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DEU",
+          "chapter": 4,
+          "verseFrom": 32,
+          "verseTo": 40,
+          "segments": [
+            {
+              "from": 32,
+              "to": 34
+            },
+            {
+              "from": 39,
+              "to": 40
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "ROM",
+          "chapter": 8,
+          "verseFrom": 14,
+          "verseTo": 17
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 28,
+          "verseFrom": 16,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
+      "date": "2027-05-23",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Sunday of the Apostles",
+      "seasonEn": "Second Sunday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "JOL",
+          "chapter": 2,
+          "verseFrom": 18,
+          "verseTo": 26
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 4,
+          "verseFrom": 8,
+          "verseTo": 22
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 7,
+          "verseFrom": 36,
+          "verseTo": 50
+        }
+      ]
+    },
+    {
+      "date": "2027-05-24",
+      "rite": "latin",
+      "seasonMl": "Dedication of the Basilica of Saint Francis in Assisi [Cap]",
+      "seasonEn": "Dedication of the Basilica of Saint Francis in Assisi [Cap]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 17,
+          "verseFrom": 20,
+          "verseTo": 24,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 10,
+          "verseFrom": 17,
+          "verseTo": 27
+        }
+      ]
+    },
+    {
+      "date": "2027-05-24",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Monday of the Apostles",
+      "seasonEn": "Second Monday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 3,
+          "verseFrom": 16,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 11,
+          "verseFrom": 17,
+          "verseTo": 27
+        }
+      ]
+    },
+    {
+      "date": "2027-05-25",
+      "rite": "latin",
+      "seasonMl": "Our Lady of the Sacred Heart [CMS]",
+      "seasonEn": "Our Lady of the Sacred Heart [CMS]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 35,
+          "verseFrom": 1,
+          "verseTo": 12,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 10,
+          "verseFrom": 28,
+          "verseTo": 31
+        }
+      ]
+    },
+    {
+      "date": "2027-05-25",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Tuesday of the Apostles",
+      "seasonEn": "Second Tuesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 9,
+          "verseFrom": 1,
+          "verseTo": 12
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 64,
+          "verseTo": 71
+        }
+      ]
+    },
+    {
+      "date": "2027-05-26",
+      "rite": "latin",
+      "seasonMl": "Saint Philip Neri, Priest",
+      "seasonEn": "Saint Philip Neri, Priest",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 36,
+          "verseFrom": 1,
+          "verseTo": 17,
+          "segments": [
+            {
+              "from": 1,
+              "to": 1
+            },
+            {
+              "from": 4,
+              "to": 5
+            },
+            {
+              "from": 10,
+              "to": 17
+            }
+          ],
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 10,
+          "verseFrom": 32,
+          "verseTo": 45
+        }
+      ]
+    },
+    {
+      "date": "2027-05-26",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Wednesday of the Apostles",
+      "seasonEn": "Second Wednesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 6,
+          "verseFrom": 12,
+          "verseTo": 20
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 37,
+          "verseTo": 44
+        }
+      ]
+    },
+    {
+      "date": "2027-05-27",
+      "rite": "latin",
+      "seasonMl": "Bl. Joseph Tous y Soler [Cap]",
+      "seasonEn": "Bl. Joseph Tous y Soler [Cap]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 42,
+          "verseFrom": 15,
+          "verseTo": 25,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 10,
+          "verseFrom": 46,
+          "verseTo": 52
+        }
+      ]
+    },
+    {
+      "date": "2027-05-27",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Thursday of the Apostles",
+      "seasonEn": "Second Thursday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 14,
+          "verseFrom": 17,
+          "verseTo": 20
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "MAL",
+          "chapter": 1,
+          "verseFrom": 7,
+          "verseTo": 12
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 11,
+          "verseFrom": 23,
+          "verseTo": 30
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 51,
+          "verseTo": 59
+        }
+      ]
+    },
+    {
+      "date": "2027-05-28",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 44,
+          "verseFrom": 1,
+          "verseTo": 13,
+          "segments": [
+            {
+              "from": 1,
+              "to": 1
+            },
+            {
+              "from": 9,
+              "to": 13
+            }
+          ],
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 11,
+          "verseFrom": 11,
+          "verseTo": 26
+        }
+      ]
+    },
+    {
+      "date": "2027-05-28",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Friday of the Apostles",
+      "seasonEn": "Second Friday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 3,
+          "verseFrom": 18,
+          "verseTo": 23
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 45,
+          "verseTo": 50
+        }
+      ]
+    },
+    {
+      "date": "2027-05-29",
+      "rite": "latin",
+      "seasonMl": "Saint Paul VI, Pope; [BVM]",
+      "seasonEn": "Saint Paul VI, Pope; [BVM]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "SIR",
+          "chapter": 51,
+          "verseFrom": 12,
+          "verseTo": 12,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 11,
+          "verseFrom": 27,
+          "verseTo": 33
+        }
+      ]
+    },
+    {
+      "date": "2027-05-29",
+      "rite": "syro_malabar",
+      "seasonMl": "Second Saturday of the Apostles",
+      "seasonEn": "Second Saturday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 10,
+          "verseFrom": 14,
+          "verseTo": 22
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-05-30",
+      "rite": "latin",
+      "seasonMl": "(Corpus Christi)",
+      "seasonEn": "(Corpus Christi)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EXO",
+          "chapter": 24,
+          "verseFrom": 3,
+          "verseTo": 8
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "HEB",
+          "chapter": 9,
+          "verseFrom": 11,
+          "verseTo": 15
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 14,
+          "verseFrom": 12,
+          "verseTo": 26,
+          "segments": [
+            {
+              "from": 12,
+              "to": 16
+            },
+            {
+              "from": 22,
+              "to": 26
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-05-30",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Sunday of the Apostles",
+      "seasonEn": "Third Sunday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DEU",
+          "chapter": 1,
+          "verseFrom": 5,
+          "verseTo": 8
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 1,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 7,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 10,
+          "verseFrom": 25,
+          "verseTo": 37
+        }
+      ]
+    },
+    {
+      "date": "2027-05-31",
+      "rite": "latin",
+      "seasonMl": "Mission Our Lady of the Visitation, Awali [Bahrain]",
+      "seasonEn": "Mission Our Lady of the Visitation, Awali [Bahrain]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ZEP",
+          "chapter": 3,
+          "verseFrom": 14,
+          "verseTo": 18,
+          "alternatives": [
+            {
+              "book": "ROM",
+              "chapter": 12,
+              "verseFrom": 9,
+              "verseTo": 16
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 1,
+          "verseFrom": 39,
+          "verseTo": 56
+        }
+      ]
+    },
+    {
+      "date": "2027-05-31",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Monday of the Apostles",
+      "seasonEn": "Third Monday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 12,
+          "verseFrom": 18,
+          "verseTo": 27
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 30,
+          "verseTo": 36
+        }
+      ]
+    },
+    {
+      "date": "2027-06-01",
+      "rite": "latin",
+      "seasonMl": "സാധാരണ കാലം (Saint Justin, Martyr (Ninth Week in Ordinary Time))",
+      "seasonEn": "Saint Justin, Martyr (Ninth Week in Ordinary Time)",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "TOB",
+          "chapter": 2,
+          "verseFrom": 9,
+          "verseTo": 14,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 12,
+          "verseFrom": 13,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
+      "date": "2027-06-01",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Tuesday of the Apostles",
+      "seasonEn": "Third Tuesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 4,
+          "verseFrom": 15,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 18,
+          "verseFrom": 6,
+          "verseTo": 9
+        }
+      ]
+    },
+    {
+      "date": "2027-06-02",
+      "rite": "latin",
+      "seasonMl": "Saints Marcellinus and Peter, Martyrs",
+      "seasonEn": "Saints Marcellinus and Peter, Martyrs",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "TOB",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 17,
+          "segments": [
+            {
+              "from": 1,
+              "to": 11
+            },
+            {
+              "from": 16,
+              "to": 17
+            }
+          ],
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 12,
+          "verseFrom": 18,
+          "verseTo": 27
+        }
+      ]
+    },
+    {
+      "date": "2027-06-02",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Wednesday of the Apostles",
+      "seasonEn": "Third Wednesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 2,
+          "verseFrom": 12,
+          "verseTo": 16
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 4,
+          "verseFrom": 39,
+          "verseTo": 42
+        }
+      ]
+    },
+    {
+      "date": "2027-06-03",
+      "rite": "latin",
+      "seasonMl": "Saint Charles Lwanga and Companions, Martyrs",
+      "seasonEn": "Saint Charles Lwanga and Companions, Martyrs",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "TOB",
+          "chapter": 6,
+          "verseFrom": 10,
+          "verseTo": 11,
+          "deuterocanonical": true
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 12,
+          "verseFrom": 28,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-06-03",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Thursday of the Apostles",
+      "seasonEn": "Third Thursday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 8,
+          "verseFrom": 4,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-06-04",
+      "rite": "latin",
+      "seasonMl": "THE MOST SACRED HEART OF JESUS",
+      "seasonEn": "THE MOST SACRED HEART OF JESUS",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "HOS",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 9,
+          "segments": [
+            {
+              "from": 1,
+              "to": 1
+            },
+            {
+              "from": 3,
+              "to": 4
+            },
+            {
+              "from": 8,
+              "to": 9
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "EPH",
+          "chapter": 3,
+          "verseFrom": 8,
+          "verseTo": 19,
+          "segments": [
+            {
+              "from": 8,
+              "to": 12
+            },
+            {
+              "from": 14,
+              "to": 19
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 19,
+          "verseFrom": 31,
+          "verseTo": 37
+        }
+      ]
+    },
+    {
+      "date": "2027-06-04",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Friday of the Apostles",
+      "seasonEn": "Third Friday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 13,
+          "verseFrom": 8,
+          "verseTo": 18
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 52,
+          "verseFrom": 13,
+          "verseTo": 15
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "ROM",
+          "chapter": 10,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 19,
+          "verseFrom": 30,
+          "verseTo": 37
+        }
+      ]
+    },
+    {
+      "date": "2027-06-05",
+      "rite": "latin",
+      "seasonMl": "Bishop and Martyr; BVM]",
+      "seasonEn": "Bishop and Martyr; BVM]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "TOB",
+          "chapter": 12,
+          "verseFrom": 1,
+          "verseTo": 20,
+          "segments": [
+            {
+              "from": 1,
+              "to": 1
+            },
+            {
+              "from": 5,
+              "to": 15
+            },
+            {
+              "from": 20,
+              "to": 20
+            }
+          ],
+          "deuterocanonical": true
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "MRK",
+          "chapter": 12,
+          "verseFrom": 38,
+          "verseTo": 44,
+          "segments": [
+            {
+              "from": 38,
+              "to": 44
+            },
+            {
+              "from": 5,
+              "to": 15
+            },
+            {
+              "from": 20,
+              "to": 20
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 2,
+          "verseFrom": 41,
+          "verseTo": 51
+        }
+      ]
+    },
+    {
+      "date": "2027-06-05",
+      "rite": "syro_malabar",
+      "seasonMl": "Third Saturday of the Apostles",
+      "seasonEn": "Third Saturday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 17,
+          "verseFrom": 15,
+          "verseTo": 22
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 7,
+          "verseFrom": 10,
+          "verseTo": 16
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "EPH",
+          "chapter": 1,
+          "verseFrom": 2,
+          "verseTo": 8
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 2,
+          "verseFrom": 41,
+          "verseTo": 51
+        }
+      ]
+    },
+    {
+      "date": "2027-06-06",
+      "rite": "latin",
+      "seasonMl": "സാധാരണ കാലം (TENTH SUNDAY IN ORDINARY TIME)",
+      "seasonEn": "TENTH SUNDAY IN ORDINARY TIME",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 3,
+          "verseFrom": 9,
+          "verseTo": 15
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "2CO",
+          "chapter": 4,
+          "verseFrom": 13,
+          "verseTo": 18
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 3,
+          "verseFrom": 20,
+          "verseTo": 35
+        }
+      ]
+    },
+    {
+      "date": "2027-06-06",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Sunday of the Apostles",
+      "seasonEn": "Fourth Sunday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DEU",
+          "chapter": 1,
+          "verseFrom": 16,
+          "verseTo": 18
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 1,
+          "verseFrom": 10,
+          "verseTo": 20
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 9,
+          "verseFrom": 19,
+          "verseTo": 27
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 6,
+          "verseFrom": 27,
+          "verseTo": 36
+        }
+      ]
+    },
+    {
+      "date": "2027-06-07",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 1,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 1,
+          "verseTo": 12
+        }
+      ]
+    },
+    {
+      "date": "2027-06-07",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Monday of the Apostle",
+      "seasonEn": "Fourth Monday of the Apostle",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 1,
+          "verseFrom": 3,
+          "verseTo": 7
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 5,
+          "verseFrom": 25,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-06-08",
+      "rite": "latin",
+      "seasonMl": "Bl. Nicholas of Gesturi [Cap]",
+      "seasonEn": "Bl. Nicholas of Gesturi [Cap]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 1,
+          "verseFrom": 18,
+          "verseTo": 22
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 13,
+          "verseTo": 16
+        }
+      ]
+    },
+    {
+      "date": "2027-06-08",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Tuesday of the Apostle",
+      "seasonEn": "Fourth Tuesday of the Apostle",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "PHP",
+          "chapter": 1,
+          "verseFrom": 12,
+          "verseTo": 18
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 10,
+          "verseFrom": 38,
+          "verseTo": 42
+        }
+      ]
+    },
+    {
+      "date": "2027-06-09",
+      "rite": "latin",
+      "seasonMl": "Saint Ephrem, Deacon and Doctor of the Church",
+      "seasonEn": "Saint Ephrem, Deacon and Doctor of the Church",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 3,
+          "verseFrom": 4,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 17,
+          "verseTo": 19
+        }
+      ]
+    },
+    {
+      "date": "2027-06-09",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Wednesday of the Apostle",
+      "seasonEn": "Fourth Wednesday of the Apostle",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 15,
+          "verseFrom": 31,
+          "verseTo": 34
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 14,
+          "verseFrom": 22,
+          "verseTo": 33
+        }
+      ]
+    },
+    {
+      "date": "2027-06-10",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 3,
+          "verseFrom": 15,
+          "verseTo": 18,
+          "segments": [
+            {
+              "from": 15,
+              "to": 18
+            },
+            {
+              "from": 3,
+              "to": 6
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 20,
+          "verseTo": 26
+        }
+      ]
+    },
+    {
+      "date": "2027-06-10",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Thursday of the Apostle",
+      "seasonEn": "Fourth Thursday of the Apostle",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 8,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 7,
+          "verseFrom": 24,
+          "verseTo": 30
+        }
+      ]
+    },
+    {
+      "date": "2027-06-11",
+      "rite": "latin",
+      "seasonMl": "Saint Barnabas, Apostle",
+      "seasonEn": "Saint Barnabas, Apostle",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 11,
+          "verseFrom": 21,
+          "verseTo": 26
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 27,
+          "verseTo": 32
+        }
+      ]
+    },
+    {
+      "date": "2027-06-11",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Friday of the Apostle",
+      "seasonEn": "Fourth Friday of the Apostle",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GAL",
+          "chapter": 2,
+          "verseFrom": 15,
+          "verseTo": 18
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 5,
+          "verseFrom": 21,
+          "verseTo": 43,
+          "segments": [
+            {
+              "from": 21,
+              "to": 24
+            },
+            {
+              "from": 35,
+              "to": 43
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-06-12",
+      "rite": "latin",
+      "seasonMl": "Bl. Francis Kesy & Companions [SDB]",
+      "seasonEn": "Bl. Francis Kesy & Companions [SDB]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 5,
+          "verseFrom": 14,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 33,
+          "verseTo": 37
+        }
+      ]
+    },
+    {
+      "date": "2027-06-12",
+      "rite": "syro_malabar",
+      "seasonMl": "Fourth Saturday of the Apostle",
+      "seasonEn": "Fourth Saturday of the Apostle",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 2,
+          "verseFrom": 12,
+          "verseTo": 17
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 1,
+          "verseFrom": 40,
+          "verseTo": 45
+        }
+      ]
+    },
+    {
+      "date": "2027-06-13",
+      "rite": "latin",
+      "seasonMl": "Saint Anthony of Padua [Cap], Priest and Doctor of the Church",
+      "seasonEn": "Saint Anthony of Padua [Cap], Priest and Doctor of the Church",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "EZK",
+          "chapter": 17,
+          "verseFrom": 22,
+          "verseTo": 24
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "2CO",
+          "chapter": 5,
+          "verseFrom": 6,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 4,
+          "verseFrom": 26,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-06-13",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Sunday of the Apostles",
+      "seasonEn": "Fifth Sunday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DEU",
+          "chapter": 1,
+          "verseFrom": 33,
+          "verseTo": 46
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 1,
+          "verseFrom": 21,
+          "verseTo": 31
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 14,
+          "verseFrom": 1,
+          "verseTo": 12
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 12,
+          "verseFrom": 22,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-06-14",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 38,
+          "verseTo": 42
+        }
+      ]
+    },
+    {
+      "date": "2027-06-14",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Monday of the Apostles",
+      "seasonEn": "Fifth Monday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 1,
+          "verseFrom": 8,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 16,
+          "verseFrom": 25,
+          "verseTo": 33
+        }
+      ]
+    },
+    {
+      "date": "2027-06-15",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 8,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 5,
+          "verseFrom": 43,
+          "verseTo": 48
+        }
+      ]
+    },
+    {
+      "date": "2027-06-15",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Tuesday of the Apostles",
+      "seasonEn": "Fifth Tuesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "COL",
+          "chapter": 2,
+          "verseFrom": 20,
+          "verseTo": 23
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 6
+        }
+      ]
+    },
+    {
+      "date": "2027-06-16",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 9,
+          "verseFrom": 6,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 6,
+          "verseFrom": 1,
+          "verseTo": 18,
+          "segments": [
+            {
+              "from": 1,
+              "to": 6
+            },
+            {
+              "from": 16,
+              "to": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-06-16",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Wednesday of the Apostles",
+      "seasonEn": "Fifth Wednesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 5,
+          "verseFrom": 12,
+          "verseTo": 21
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 12,
+          "verseFrom": 1,
+          "verseTo": 12
+        }
+      ]
+    },
+    {
+      "date": "2027-06-17",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 6,
+          "verseFrom": 7,
+          "verseTo": 15
+        }
+      ]
+    },
+    {
+      "date": "2027-06-17",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Thursday of the Apostles",
+      "seasonEn": "Fifth Thursday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2PE",
+          "chapter": 1,
+          "verseFrom": 3,
+          "verseTo": 9
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 6,
+          "verseFrom": 60,
+          "verseTo": 63
+        }
+      ]
+    },
+    {
+      "date": "2027-06-18",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 11,
+          "verseFrom": 18,
+          "verseTo": 30,
+          "segments": [
+            {
+              "from": 18,
+              "to": 18
+            },
+            {
+              "from": 21,
+              "to": 30
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 6,
+          "verseFrom": 19,
+          "verseTo": 23
+        }
+      ]
+    },
+    {
+      "date": "2027-06-18",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Friday of the Apostles",
+      "seasonEn": "Fifth Friday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1PE",
+          "chapter": 3,
+          "verseFrom": 14,
+          "verseTo": 18
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 13,
+          "verseFrom": 24,
+          "verseTo": 43,
+          "segments": [
+            {
+              "from": 24,
+              "to": 30
+            },
+            {
+              "from": 36,
+              "to": 43
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-06-19",
+      "rite": "latin",
+      "seasonMl": "[Saint Romuald, Abbot]; [BVM]",
+      "seasonEn": "[Saint Romuald, Abbot]; [BVM]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 12,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 6,
+          "verseFrom": 24,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-06-19",
+      "rite": "syro_malabar",
+      "seasonMl": "Fifth Saturday of the Apostles",
+      "seasonEn": "Fifth Saturday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 7,
+          "verseFrom": 7,
+          "verseTo": 13
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 12,
+          "verseFrom": 38,
+          "verseTo": 44
+        }
+      ]
+    },
+    {
+      "date": "2027-06-20",
+      "rite": "latin",
+      "seasonMl": "സാധാരണ കാലം (TWELFTH SUNDAY IN ORDINARY TIME)",
+      "seasonEn": "TWELFTH SUNDAY IN ORDINARY TIME",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "JOB",
+          "chapter": 38,
+          "verseFrom": 1,
+          "verseTo": 11,
+          "segments": [
+            {
+              "from": 1,
+              "to": 1
+            },
+            {
+              "from": 8,
+              "to": 11
+            }
+          ]
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "2CO",
+          "chapter": 5,
+          "verseFrom": 14,
+          "verseTo": 17
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 4,
+          "verseFrom": 35,
+          "verseTo": 41
+        }
+      ]
+    },
+    {
+      "date": "2027-06-20",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Sunday of the Apostles",
+      "seasonEn": "Sixth Sunday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DEU",
+          "chapter": 4,
+          "verseFrom": 1,
+          "verseTo": 8
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 2,
+          "verseFrom": 1,
+          "verseTo": 5
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 10,
+          "verseFrom": 23,
+          "verseTo": 31
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 12,
+          "verseFrom": 57,
+          "verseTo": 59
+        }
+      ]
+    },
+    {
+      "date": "2027-06-21",
+      "rite": "latin",
+      "seasonMl": "Saint Aloysius Gonzaga, Religious",
+      "seasonEn": "Saint Aloysius Gonzaga, Religious",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 12,
+          "verseFrom": 1,
+          "verseTo": 9
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 7,
+          "verseFrom": 1,
+          "verseTo": 5
+        }
+      ]
+    },
+    {
+      "date": "2027-06-21",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Monday of the Apostles",
+      "seasonEn": "Sixth Monday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 11,
+          "verseFrom": 30,
+          "verseTo": 35
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 12,
+          "verseFrom": 33,
+          "verseTo": 37
+        }
+      ]
+    },
+    {
+      "date": "2027-06-22",
+      "rite": "latin",
+      "seasonMl": "Saints John Fisher, Bishop, and Thomas More, Martyrs",
+      "seasonEn": "Saints John Fisher, Bishop, and Thomas More, Martyrs",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 13,
+          "verseFrom": 2,
+          "verseTo": 18,
+          "segments": [
+            {
+              "from": 2,
+              "to": 2
+            },
+            {
+              "from": 5,
+              "to": 18
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 7,
+          "verseFrom": 6,
+          "verseTo": 14,
+          "segments": [
+            {
+              "from": 6,
+              "to": 6
+            },
+            {
+              "from": 12,
+              "to": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-06-22",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Tuesday of the Apostles",
+      "seasonEn": "Sixth Tuesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 5,
+          "verseFrom": 1,
+          "verseTo": 7
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 4,
+          "verseFrom": 21,
+          "verseTo": 25
+        }
+      ]
+    },
+    {
+      "date": "2027-06-23",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 15,
+          "verseFrom": 1,
+          "verseTo": 18,
+          "segments": [
+            {
+              "from": 1,
+              "to": 12
+            },
+            {
+              "from": 17,
+              "to": 18
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 7,
+          "verseFrom": 15,
+          "verseTo": 20
+        }
+      ]
+    },
+    {
+      "date": "2027-06-23",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Wednesday of the Apostles",
+      "seasonEn": "Sixth Wednesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 1,
+          "verseFrom": 12,
+          "verseTo": 15
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 15,
+          "verseFrom": 8,
+          "verseTo": 10
+        }
+      ]
+    },
+    {
+      "date": "2027-06-24",
+      "rite": "latin",
+      "seasonMl": "പിറവിക്കാലം (THE NATIVITY OF SAINT JOHN THE BAPTIST) — ജാഗരണ കുർബാന (Vigil Mass)",
+      "seasonEn": "THE NATIVITY OF SAINT JOHN THE BAPTIST — Vigil Mass",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "JER",
+          "chapter": 1,
+          "verseFrom": 4,
+          "verseTo": 10
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1PE",
+          "chapter": 1,
+          "verseFrom": 8,
+          "verseTo": 12
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 1,
+          "verseFrom": 5,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
+      "date": "2027-06-24",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Thursday of the Apostles",
+      "seasonEn": "Sixth Thursday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 10,
+          "verseFrom": 46,
+          "verseTo": 52
+        }
+      ]
+    },
+    {
+      "date": "2027-06-25",
+      "rite": "latin",
+      "seasonMl": "Weekday",
+      "seasonEn": "Weekday",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 17,
+          "verseFrom": 1,
+          "verseTo": 22,
+          "segments": [
+            {
+              "from": 1,
+              "to": 1
+            },
+            {
+              "from": 9,
+              "to": 10
+            },
+            {
+              "from": 15,
+              "to": 22
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 8,
+          "verseFrom": 1,
+          "verseTo": 4
+        }
+      ]
+    },
+    {
+      "date": "2027-06-25",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Friday of the Apostles",
+      "seasonEn": "Sixth Friday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 13,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 22,
+          "verseFrom": 15,
+          "verseTo": 22
+        }
+      ]
+    },
+    {
+      "date": "2027-06-26",
+      "rite": "latin",
+      "seasonMl": "[BVM]",
+      "seasonEn": "[BVM]",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 18,
+          "verseFrom": 1,
+          "verseTo": 15
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 8,
+          "verseFrom": 5,
+          "verseTo": 17
+        }
+      ]
+    },
+    {
+      "date": "2027-06-26",
+      "rite": "syro_malabar",
+      "seasonMl": "Sixth Saturday of the Apostles",
+      "seasonEn": "Sixth Saturday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 11,
+          "verseFrom": 1,
+          "verseTo": 6
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 7,
+          "verseFrom": 14,
+          "verseTo": 24
+        }
+      ]
+    },
+    {
+      "date": "2027-06-27",
+      "rite": "latin",
+      "seasonMl": "Saint Cyril of Alexandria, Bishop and Doctor of the Church",
+      "seasonEn": "Saint Cyril of Alexandria, Bishop and Doctor of the Church",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "WIS",
+          "chapter": 1,
+          "verseFrom": 13,
+          "verseTo": 15,
+          "deuterocanonical": true
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "2CO",
+          "chapter": 8,
+          "verseFrom": 7,
+          "verseTo": 15,
+          "segments": [
+            {
+              "from": 7,
+              "to": 7
+            },
+            {
+              "from": 9,
+              "to": 9
+            },
+            {
+              "from": 13,
+              "to": 15
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 5,
+          "verseFrom": 21,
+          "verseTo": 43,
+          "alternatives": [
+            {
+              "book": "MRK",
+              "chapter": 5,
+              "verseFrom": 21,
+              "verseTo": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-06-27",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Sunday of the Apostles",
+      "seasonEn": "Seventh Sunday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "DEU",
+          "chapter": 4,
+          "verseFrom": 10,
+          "verseTo": 14
+        },
+        {
+          "type": "FIRST_READING",
+          "book": "ISA",
+          "chapter": 5,
+          "verseFrom": 8,
+          "verseTo": 20
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "1CO",
+          "chapter": 16,
+          "verseFrom": 1,
+          "verseTo": 14
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 13,
+          "verseFrom": 22,
+          "verseTo": 30
+        }
+      ]
+    },
+    {
+      "date": "2027-06-28",
+      "rite": "latin",
+      "seasonMl": "Saint Irenaeus, Bishop, Martyr, and Doctor of the Church",
+      "seasonEn": "Saint Irenaeus, Bishop, Martyr, and Doctor of the Church",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 18,
+          "verseFrom": 16,
+          "verseTo": 33
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 8,
+          "verseFrom": 18,
+          "verseTo": 22
+        }
+      ]
+    },
+    {
+      "date": "2027-06-28",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Monday of the Apostles",
+      "seasonEn": "Seventh Monday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "2CO",
+          "chapter": 2,
+          "verseFrom": 5,
+          "verseTo": 11
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 12,
+          "verseFrom": 38,
+          "verseTo": 42
+        }
+      ]
+    },
+    {
+      "date": "2027-06-29",
+      "rite": "latin",
+      "seasonMl": "SAINTS PETER AND PAUL, APOSTLES — ജാഗരണ കുർബാന (Vigil Mass)",
+      "seasonEn": "SAINTS PETER AND PAUL, APOSTLES — Vigil Mass",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ACT",
+          "chapter": 3,
+          "verseFrom": 1,
+          "verseTo": 10
+        },
+        {
+          "type": "SECOND_READING",
+          "book": "GAL",
+          "chapter": 1,
+          "verseFrom": 11,
+          "verseTo": 20
+        },
+        {
+          "type": "GOSPEL",
+          "book": "JHN",
+          "chapter": 21,
+          "verseFrom": 15,
+          "verseTo": 19
+        }
+      ]
+    },
+    {
+      "date": "2027-06-29",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Tuesday of the Apostles",
+      "seasonEn": "Seventh Tuesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "ROM",
+          "chapter": 13,
+          "verseFrom": 7,
+          "verseTo": 10
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MRK",
+          "chapter": 1,
+          "verseFrom": 29,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-06-30",
+      "rite": "latin",
+      "seasonMl": "The First Martyrs of the Holy Roman Church",
+      "seasonEn": "The First Martyrs of the Holy Roman Church",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "GEN",
+          "chapter": 21,
+          "verseFrom": 5,
+          "verseTo": 20,
+          "segments": [
+            {
+              "from": 5,
+              "to": 5
+            },
+            {
+              "from": 8,
+              "to": 20
+            }
+          ]
+        },
+        {
+          "type": "GOSPEL",
+          "book": "MAT",
+          "chapter": 8,
+          "verseFrom": 28,
+          "verseTo": 34
+        }
+      ]
+    },
+    {
+      "date": "2027-06-30",
+      "rite": "syro_malabar",
+      "seasonMl": "Seventh Wednesday of the Apostles",
+      "seasonEn": "Seventh Wednesday of the Apostles",
+      "readings": [
+        {
+          "type": "FIRST_READING",
+          "book": "1CO",
+          "chapter": 7,
+          "verseFrom": 17,
+          "verseTo": 24
+        },
+        {
+          "type": "GOSPEL",
+          "book": "LUK",
+          "chapter": 16,
+          "verseFrom": 9,
+          "verseTo": 17
         }
       ]
     }

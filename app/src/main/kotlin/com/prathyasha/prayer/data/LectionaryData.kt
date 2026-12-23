@@ -7,7 +7,10 @@ import java.util.Locale
 
 data class VerseSegment(
     val from: Int,
-    val to: Int
+    val to: Int,
+    /** Set when the segment lies in a different chapter than the reading
+     *  (e.g. Catholic Mal 3:23-24 = IRV Mal 4:5-6). */
+    val chapter: Int? = null
 )
 
 data class LectionaryReading(
@@ -34,10 +37,17 @@ data class LectionaryReading(
 
         val versePart = when {
             segments.isNotEmpty() -> segments.joinToString(", ") { seg ->
-                if (seg.from == seg.to) "${seg.from}" else "${seg.from}-${seg.to}"
+                val range = if (seg.from == seg.to) "${seg.from}" else "${seg.from}-${seg.to}"
+                if (seg.chapter != null && seg.chapter != chapter) "${seg.chapter}:$range" else range
             }
             verseFrom == verseTo -> "$verseFrom"
             else -> "$verseFrom-$verseTo"
+        }
+        // Greek additions to Esther are cited by letter (Est C:12, ...);
+        // chapter stores the letter position (A=1 .. F=6).
+        if (code == "EST_ADD") {
+            val letter = ('A' + (chapter - 1).coerceIn(0, 5))
+            return "$bookName $letter:$versePart"
         }
         return "$bookName $chapter:$versePart"
     }
@@ -50,7 +60,8 @@ data class LectionaryReading(
             "SIR" to LocalizedText("പ്രഭാഷകൻ", "Sirach"),
             "BAR" to LocalizedText("ബാറൂക്ക്", "Baruch"),
             "1MA" to LocalizedText("1 മക്കബായർ", "1 Maccabees"),
-            "2MA" to LocalizedText("2 മക്കബായർ", "2 Maccabees")
+            "2MA" to LocalizedText("2 മക്കബായർ", "2 Maccabees"),
+            "EST_ADD" to LocalizedText("എസ്തേർ (ഗ്രീക്ക് കൂട്ടിച്ചേർക്കലുകൾ)", "Esther (Greek additions)")
         )
     }
 }
@@ -208,7 +219,11 @@ class LectionaryRepository(context: Context) {
                 val obj = item as? Map<*, *> ?: return@mapNotNull null
                 val f = (obj["from"] as? Number)?.toInt() ?: return@mapNotNull null
                 val t = (obj["to"] as? Number)?.toInt() ?: f
-                if (f <= 0) null else VerseSegment(f, t.coerceAtLeast(f))
+                if (f <= 0) {
+                    null
+                } else {
+                    VerseSegment(f, t.coerceAtLeast(f), (obj["chapter"] as? Number)?.toInt())
+                }
             }
         }
     }

@@ -73,15 +73,18 @@ class LectionaryDataTest {
         val parsed = LectionaryRepository.parseJson(raw)
         val gospelBooks = setOf("MAT", "MRK", "LUK", "JHN")
 
-        assertTrue("Expected populated lectionary entries", parsed.size >= 220)
+        assertTrue("Expected populated lectionary entries", parsed.size >= 420)
 
         // Verify exact duplicate-free parsing vs raw array count
         val rawEntryCount = Regex("\"date\"\\s*:").findAll(raw).count()
         assertEquals("Duplicate (date, rite) detected in lectionary.json", rawEntryCount, parsed.size)
 
         // Verify missing future date returns null (honest empty state)
-        assertNull(parsed["2027-06-15" to LiturgicalRite.LATIN])
-        assertNull(parsed["2027-06-15" to LiturgicalRite.SYRO_MALABAR])
+        assertNull(parsed["2027-08-15" to LiturgicalRite.LATIN])
+        assertNull(parsed["2027-08-15" to LiturgicalRite.SYRO_MALABAR])
+        // Coverage through June 2027 for both rites
+        assertNotNull(parsed["2027-06-30" to LiturgicalRite.LATIN])
+        assertNotNull(parsed["2027-06-30" to LiturgicalRite.SYRO_MALABAR])
 
         // Strict invariants on every entry
         parsed.values.forEach { day ->
@@ -124,5 +127,28 @@ class LectionaryDataTest {
         // Verify 2026-12-24 both rites present
         assertNotNull(parsed["2026-12-24" to LiturgicalRite.SYRO_MALABAR])
         assertNotNull(parsed["2026-12-24" to LiturgicalRite.LATIN])
+
+        // Christmas Day Latin is labelled Night Mass, never unlabelled Dawn set
+        val christmas = parsed["2026-12-25" to LiturgicalRite.LATIN]
+        assertNotNull(christmas)
+        assertTrue(christmas!!.season.en.contains("Night Mass"))
+        assertEquals("LUK", christmas.readings.last().bookCode)
+        assertEquals(14, christmas.readings.last().verseTo)
+
+        // 2026-12-23 Latin Malachi versification: Catholic 3:23-24 = IRV 4:5-6
+        val dec23 = parsed["2026-12-23" to LiturgicalRite.LATIN]
+        assertNotNull("Missing 2026-12-23 Latin", dec23)
+        val malachi = dec23!!.readings.first()
+        assertEquals("MAL", malachi.bookCode)
+        assertEquals(2, malachi.segments.size)
+        assertEquals(4, malachi.segments[1].chapter)
+        assertEquals(5, malachi.segments[1].from)
+
+        // Easter 2027 both rites named correctly
+        val easterLatin = parsed["2027-03-28" to LiturgicalRite.LATIN]
+        assertTrue(easterLatin!!.season.en.contains("EASTER SUNDAY", ignoreCase = true))
+        val easterSyro = parsed["2027-03-28" to LiturgicalRite.SYRO_MALABAR]
+        assertTrue(easterSyro!!.season.en.contains("Easter Sunday", ignoreCase = true))
+        assertNotNull(parsed["2027-03-27" to LiturgicalRite.LATIN])
     }
 }
