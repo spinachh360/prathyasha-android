@@ -74,6 +74,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
+import com.prathyasha.prayer.ui.theme.CreamBackground
+import com.prathyasha.prayer.ui.theme.ForestMid
+import com.prathyasha.prayer.ui.theme.ForestPrimary
+import com.prathyasha.prayer.ui.theme.ForestPrimaryContainer
 
 data class NavTab(
     val mlLabel: String,
@@ -120,7 +124,7 @@ fun PrathyashaDrawerSheet(
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color(0xFF1B4332), Color(0xFF2D6A4F))
+                            colors = listOf(ForestPrimary, ForestMid)
                         )
                     )
                     .statusBarsPadding()
@@ -142,7 +146,7 @@ fun PrathyashaDrawerSheet(
                         Text(
                             text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFFAF6EE),
+                            color = CreamBackground,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
@@ -152,7 +156,7 @@ fun PrathyashaDrawerSheet(
                                 "Ad-free Catholic companion"
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFFD6EADF)
+                            color = ForestPrimaryContainer
                         )
                     }
                 }

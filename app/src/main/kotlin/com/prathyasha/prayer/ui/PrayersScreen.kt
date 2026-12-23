@@ -57,9 +57,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.Prayer
-import com.prathyasha.prayer.data.PrayerArtwork
 import com.prathyasha.prayer.data.PrayerCategory
 import com.prathyasha.prayer.data.PrathyashaContent
+import com.prathyasha.prayer.ui.theme.ForestBannerScrim
+import com.prathyasha.prayer.ui.theme.GoldGlow
+import com.prathyasha.prayer.ui.theme.ScrimMedium
+import com.prathyasha.prayer.ui.theme.ScrimSoft
 
 @Composable
 fun PrayersScreen(
@@ -434,9 +437,9 @@ private fun PrayerVisualGridCard(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0.0f to Color(0x18000000),
-                            0.45f to Color(0x33000000),
-                            1.0f to Color(0xDD0D2419)
+                            0.0f to ScrimSoft,
+                            0.45f to ScrimMedium,
+                            1.0f to ForestBannerScrim
                         )
                     )
             )
@@ -452,7 +455,7 @@ private fun PrayerVisualGridCard(
                 Icon(
                     imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                     contentDescription = "Save prayer",
-                    tint = if (isBookmarked) Color(0xFFE9CC87) else Color.White,
+                    tint = if (isBookmarked) GoldGlow else Color.White,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -464,7 +467,7 @@ private fun PrayerVisualGridCard(
                 Text(
                     text = prayer.category.title.get(language),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFE9CC87)
+                    color = GoldGlow
                 )
                 Text(
                     text = prayer.title.get(language),

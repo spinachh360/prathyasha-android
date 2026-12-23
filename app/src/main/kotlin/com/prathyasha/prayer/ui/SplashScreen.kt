@@ -46,6 +46,16 @@ import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.DailyVerse
 import kotlinx.coroutines.delay
+import com.prathyasha.prayer.ui.theme.CreamBackground
+import com.prathyasha.prayer.ui.theme.CreamTranslucent
+import com.prathyasha.prayer.ui.theme.DarkSacredGold
+import com.prathyasha.prayer.ui.theme.ForestDeep
+import com.prathyasha.prayer.ui.theme.ForestPrimaryContainer
+import com.prathyasha.prayer.ui.theme.ForestSplashBg
+import com.prathyasha.prayer.ui.theme.ForestSplashOverlayMid
+import com.prathyasha.prayer.ui.theme.ForestSplashOverlayTop
+import com.prathyasha.prayer.ui.theme.GoldGlow
+import com.prathyasha.prayer.ui.theme.MintTranslucent
 
 @Composable
 fun SplashScreen(
@@ -84,7 +94,7 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF102A1F))
+            .background(ForestSplashBg)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
@@ -109,10 +119,10 @@ fun SplashScreen(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to Color(0x280D2118),
+                        0.0f to ForestSplashOverlayTop,
                         0.45f to Color.Transparent,
-                        0.68f to Color(0xD8112B20),
-                        1.0f to Color(0xFF0D2219)
+                        0.68f to ForestSplashOverlayMid,
+                        1.0f to ForestDeep
                     )
                 )
         )
@@ -140,14 +150,14 @@ fun SplashScreen(
                     .clip(androidx.compose.foundation.shape.CircleShape)
                     .border(
                         width = 1.5.dp,
-                        color = Color(0xFFE9CC87).copy(alpha = 0.65f),
+                        color = GoldGlow.copy(alpha = 0.65f),
                         shape = androidx.compose.foundation.shape.CircleShape
                     )
             )
             Text(
                 text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color(0xFFE9CC87),
+                color = GoldGlow,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.2.sp
             )
@@ -159,14 +169,14 @@ fun SplashScreen(
                     lineHeight = if (language == AppLanguage.ML) 27.sp else 26.sp
                 ),
                 fontStyle = FontStyle.Italic,
-                color = Color(0xFFFAF6EE),
+                color = CreamBackground,
                 textAlign = TextAlign.Center
             )
 
             Text(
                 text = "— ${verse.reference.get(language)}",
                 style = MaterialTheme.typography.labelLarge,
-                color = Color(0xFFD6EADF),
+                color = ForestPrimaryContainer,
                 fontWeight = FontWeight.Medium
             )
 
@@ -178,14 +188,14 @@ fun SplashScreen(
                     .width(120.dp)
                     .height(3.dp)
                     .clip(RoundedCornerShape(50)),
-                color = Color(0xFFE2C07A),
-                trackColor = Color(0x33FAF6EE)
+                color = DarkSacredGold,
+                trackColor = CreamTranslucent
             )
 
             Text(
                 text = if (language == AppLanguage.ML) "തുടരാൻ തൊടുക" else "Tap to continue",
                 style = MaterialTheme.typography.labelSmall,
-                color = Color(0xAAD6EADF)
+                color = MintTranslucent
             )
         }
     }

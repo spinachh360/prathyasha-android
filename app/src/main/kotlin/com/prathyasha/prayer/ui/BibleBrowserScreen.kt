@@ -106,6 +106,12 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.prathyasha.prayer.ui.theme.CreamBackground
+import com.prathyasha.prayer.ui.theme.ForestInk
+import com.prathyasha.prayer.ui.theme.ForestMid
+import com.prathyasha.prayer.ui.theme.ForestPrimary
+import com.prathyasha.prayer.ui.theme.ForestPrimaryContainer
+import com.prathyasha.prayer.ui.theme.GoldWarm
 
 private enum class BibleViewMode {
     HOME,
@@ -422,7 +428,7 @@ private fun BibleHomeView(
                             .fillMaxWidth()
                             .background(
                                 Brush.linearGradient(
-                                    colors = listOf(Color(0xFF1B4332), Color(0xFF2D6A4F))
+                                    colors = listOf(ForestPrimary, ForestMid)
                                 )
                             )
                             .padding(horizontal = 20.dp, vertical = 18.dp)
@@ -440,7 +446,7 @@ private fun BibleHomeView(
                                         "Listen to the Bible"
                                     },
                                     style = MaterialTheme.typography.titleLarge,
-                                    color = Color(0xFFFAF6EE),
+                                    color = CreamBackground,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -451,7 +457,7 @@ private fun BibleHomeView(
                                         "Offline Malayalam audio reading"
                                     },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFD6EADF)
+                                    color = ForestPrimaryContainer
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
@@ -459,13 +465,13 @@ private fun BibleHomeView(
                                 modifier = Modifier
                                     .size(48.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFD4A34A)),
+                                    .background(GoldWarm),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                                     contentDescription = null,
-                                    tint = Color(0xFF1B241E),
+                                    tint = ForestInk,
                                     modifier = Modifier.size(26.dp)
                                 )
                             }

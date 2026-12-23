@@ -85,6 +85,10 @@ import com.prathyasha.prayer.data.LiturgicalRite
 import com.prathyasha.prayer.data.ReadingType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.prathyasha.prayer.ui.theme.CreamBackground
+import com.prathyasha.prayer.ui.theme.ForestDeep
+import com.prathyasha.prayer.ui.theme.ForestPrimaryContainer
+import com.prathyasha.prayer.ui.theme.GoldAmber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -188,9 +192,9 @@ fun BibleReadingsScreen(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color(0xFF0D2219).copy(alpha = 0.65f),
-                                    Color(0xFF0D2219).copy(alpha = 0.30f),
-                                    Color(0xFF0D2219).copy(alpha = 0.88f)
+                                    ForestDeep.copy(alpha = 0.65f),
+                                    ForestDeep.copy(alpha = 0.30f),
+                                    ForestDeep.copy(alpha = 0.88f)
                                 )
                             )
                         )
@@ -216,13 +220,13 @@ fun BibleReadingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Menu,
                                 contentDescription = if (language == AppLanguage.ML) "മെനു തുറക്കുക" else "Open menu",
-                                tint = Color(0xFFFAF6EE)
+                                tint = CreamBackground
                             )
                         }
                         Text(
                             text = if (language == AppLanguage.ML) "പ്രതിദിന വായനകൾ" else "Daily Readings",
                             style = MaterialTheme.typography.titleLarge,
-                            color = Color(0xFFFAF6EE),
+                            color = CreamBackground,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -240,20 +244,20 @@ fun BibleReadingsScreen(
                     Text(
                         text = weekdayText,
                         style = MaterialTheme.typography.labelLarge,
-                        color = Color(0xFFF3B55B),
+                        color = GoldAmber,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = fullDateText,
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Color(0xFFFAF6EE),
+                        color = CreamBackground,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = seasonTitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFFD6EADF),
+                        color = ForestPrimaryContainer,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )

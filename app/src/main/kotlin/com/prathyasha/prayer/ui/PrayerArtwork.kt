@@ -1,6 +1,7 @@
-package com.prathyasha.prayer.data
+package com.prathyasha.prayer.ui
 
 import com.prathyasha.prayer.R
+import com.prathyasha.prayer.data.PrayerCategory
 
 /**
  * Every single prayer ID maps 1-to-1 to its own UNIQUE artwork drawable —

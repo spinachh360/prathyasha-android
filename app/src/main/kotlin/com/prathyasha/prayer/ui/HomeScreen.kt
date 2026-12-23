@@ -69,6 +69,13 @@ import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.Prayer
 import java.util.Calendar
+import com.prathyasha.prayer.ui.theme.CreamBackground
+import com.prathyasha.prayer.ui.theme.DarkSacredGold
+import com.prathyasha.prayer.ui.theme.ForestMid
+import com.prathyasha.prayer.ui.theme.ForestPrimary
+import com.prathyasha.prayer.ui.theme.ForestPrimaryContainer
+import com.prathyasha.prayer.ui.theme.ForestSurfaceHover
+import com.prathyasha.prayer.ui.theme.SacredGoldContainer
 
 @Composable
 fun HomeScreen(
@@ -102,9 +109,9 @@ fun HomeScreen(
 
     val heroGradient = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF1B4332),
-            Color(0xFF24523E),
-            Color(0xFF2D6A4F)
+            ForestPrimary,
+            ForestSurfaceHover,
+            ForestMid
         )
     )
 
@@ -141,14 +148,14 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = androidx.compose.material.icons.Icons.Rounded.Menu,
                                     contentDescription = "Menu",
-                                    tint = Color(0xFFFAF6EE)
+                                    tint = CreamBackground
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
                                     style = MaterialTheme.typography.displaySmall,
-                                    color = Color(0xFFFAF6EE)
+                                    color = CreamBackground
                                 )
                                 Text(
                                     text = if (language == AppLanguage.ML) {
@@ -157,7 +164,7 @@ fun HomeScreen(
                                         "$greeting • Peace be with you"
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFFD6EADF)
+                                    color = ForestPrimaryContainer
                                 )
                             }
                         }
@@ -192,7 +199,7 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .size(38.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFFE2C07A).copy(alpha = 0.24f)),
+                                        .background(DarkSacredGold.copy(alpha = 0.24f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -200,7 +207,7 @@ fun HomeScreen(
                                             id = com.prathyasha.prayer.R.drawable.ic_rosary_hands
                                         ),
                                         contentDescription = null,
-                                        tint = Color(0xFFF6E8C8),
+                                        tint = SacredGoldContainer,
                                         modifier = Modifier.size(26.dp)
                                     )
                                 }
@@ -208,7 +215,7 @@ fun HomeScreen(
                                     Text(
                                         text = if (language == AppLanguage.ML) "ഇന്നത്തെ ജപമാല" else "Today's Rosary",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = Color(0xFFF6E8C8)
+                                        color = SacredGoldContainer
                                     )
                                     Text(
                                         text = todayMystery.title.get(language),
@@ -221,7 +228,7 @@ fun HomeScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                                 contentDescription = null,
-                                tint = Color(0xFFD6EADF),
+                                tint = ForestPrimaryContainer,
                                 modifier = Modifier.size(18.dp)
                             )
                         }

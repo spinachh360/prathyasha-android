@@ -109,6 +109,16 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import com.prathyasha.prayer.ui.theme.CreamBackground
+import com.prathyasha.prayer.ui.theme.DarkSacredGold
+import com.prathyasha.prayer.ui.theme.ForestBannerDark
+import com.prathyasha.prayer.ui.theme.ForestDeep
+import com.prathyasha.prayer.ui.theme.ForestMid
+import com.prathyasha.prayer.ui.theme.ForestOverlayScrim
+import com.prathyasha.prayer.ui.theme.ForestPillDark
+import com.prathyasha.prayer.ui.theme.ForestPrimaryContainer
+import com.prathyasha.prayer.ui.theme.GoldAmber
+import com.prathyasha.prayer.ui.theme.GoldGlow
 
 internal data class RosaryStepItem(
     val sectionLabel: LocalizedText,
@@ -465,7 +475,7 @@ fun RosaryScreen(
                                             colors = listOf(
                                                 Color.Black.copy(alpha = 0.25f),
                                                 Color.Transparent,
-                                                Color(0xFF0D2219).copy(alpha = 0.65f)
+                                                ForestDeep.copy(alpha = 0.65f)
                                             )
                                         )
                                     )
@@ -474,7 +484,7 @@ fun RosaryScreen(
                             // Status pill (top-left)
                             Surface(
                                 shape = RoundedCornerShape(50),
-                                color = if (completedToday) Color(0xFF2D6A4F) else Color.Black.copy(alpha = 0.55f),
+                                color = if (completedToday) ForestMid else Color.Black.copy(alpha = 0.55f),
                                 modifier = Modifier
                                     .align(Alignment.TopStart)
                                     .padding(12.dp)
@@ -523,7 +533,7 @@ fun RosaryScreen(
                                         Icon(
                                             imageVector = Icons.Rounded.LocalFireDepartment,
                                             contentDescription = null,
-                                            tint = Color(0xFFF3B55B),
+                                            tint = GoldAmber,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Text(
@@ -539,7 +549,7 @@ fun RosaryScreen(
                             Text(
                                 text = todayDateLabel,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFFFAF6EE).copy(alpha = 0.92f),
+                                color = CreamBackground.copy(alpha = 0.92f),
                                 modifier = Modifier
                                     .align(Alignment.BottomStart)
                                     .padding(14.dp)
@@ -914,7 +924,7 @@ fun RosaryScreen(
                 // Focus / Meditative Mode banner button
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFF143527),
+                    color = ForestBannerDark,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
@@ -938,7 +948,7 @@ fun RosaryScreen(
                             Icon(
                                 imageVector = Icons.Rounded.AutoAwesome,
                                 contentDescription = null,
-                                tint = Color(0xFFE9CC87),
+                                tint = GoldGlow,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
@@ -948,14 +958,14 @@ fun RosaryScreen(
                                     "Open Meditative Bead Ring Mode"
                                 },
                                 style = MaterialTheme.typography.labelLarge,
-                                color = Color(0xFFFAF6EE),
+                                color = CreamBackground,
                                 fontWeight = FontWeight.Medium
                             )
                         }
                         Icon(
                             imageVector = Icons.Rounded.OpenInFull,
                             contentDescription = null,
-                            tint = Color(0xFFE9CC87),
+                            tint = GoldGlow,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -1399,7 +1409,7 @@ private fun MysteryGridCard(
                             colors = listOf(
                                 Color.Black.copy(alpha = 0.08f),
                                 Color.Transparent,
-                                Color(0xFF0A1D15).copy(alpha = 0.88f)
+                                ForestOverlayScrim.copy(alpha = 0.88f)
                             )
                         )
                     )
@@ -1407,7 +1417,7 @@ private fun MysteryGridCard(
             if (isToday) {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = if (completedToday) Color(0xFF2D6A4F) else Color(0xFFE2C07A),
+                    color = if (completedToday) ForestMid else DarkSacredGold,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
@@ -1420,7 +1430,7 @@ private fun MysteryGridCard(
                         },
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (completedToday) Color.White else Color(0xFF1B2E22),
+                        color = if (completedToday) Color.White else ForestPillDark,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
@@ -1441,7 +1451,7 @@ private fun MysteryGridCard(
                 Text(
                     text = mysterySet.recommendedDays.get(language),
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFFD6EADF),
+                    color = ForestPrimaryContainer,
                     maxLines = 1
                 )
             }
@@ -1511,7 +1521,7 @@ private fun RosaryGuidePopupDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFFAF6EE))
+                        .background(CreamBackground)
                         .pointerInput(Unit) {
                             detectTransformGestures { _, pan, zoom, _ ->
                                 val nextScale = (scale * zoom).coerceIn(1f, 3.2f)
