@@ -88,7 +88,8 @@ enum class AppDestination {
     PRAYERS,
     ROSARY,
     SETTINGS,
-    NOTES
+    NOTES,
+    ART_CREDITS
 }
 
 @Composable

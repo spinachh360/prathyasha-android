@@ -61,6 +61,7 @@ import com.prathyasha.prayer.notifications.ReminderReceiver
 import com.prathyasha.prayer.notifications.ReminderScheduler
 import com.prathyasha.prayer.ui.AnimatedSanctuaryNavBar
 import com.prathyasha.prayer.ui.AppDestination
+import com.prathyasha.prayer.ui.ArtCreditsScreen
 import com.prathyasha.prayer.ui.BibleReadingsScreen
 import com.prathyasha.prayer.ui.HomeScreen
 import com.prathyasha.prayer.ui.NavTab
@@ -209,7 +210,11 @@ private fun PrathyashaApp(
         scope.launch { drawerState.close() }
     }
     BackHandler(enabled = !drawerState.isOpen && activePrayerId == null && destination != AppDestination.HOME) {
-        setDestination(AppDestination.HOME)
+        if (destination == AppDestination.ART_CREDITS) {
+            setDestination(AppDestination.SETTINGS)
+        } else {
+            setDestination(AppDestination.HOME)
+        }
     }
 
     val toggleLanguage: () -> Unit = {
@@ -249,6 +254,7 @@ private fun PrathyashaApp(
         AppDestination.PRAYERS -> 2
         AppDestination.ROSARY -> 3
         AppDestination.SETTINGS -> 4
+        AppDestination.ART_CREDITS -> 4
         AppDestination.NOTES -> -1
     }
 
@@ -474,7 +480,14 @@ private fun PrathyashaApp(
                                                     splashEnabled = enabled
                                                     prefs.setSplashEnabled(enabled)
                                                 },
+                                                onOpenArtCredits = { setDestination(AppDestination.ART_CREDITS) },
                                                 onOpenDrawer = openDrawer,
+                                                contentPadding = innerPadding
+                                            )
+                                            AppDestination.ART_CREDITS -> ArtCreditsScreen(
+                                                language = language,
+                                                onBack = { setDestination(AppDestination.SETTINGS) },
+                                                onToggleLanguage = toggleLanguage,
                                                 contentPadding = innerPadding
                                             )
                                         }

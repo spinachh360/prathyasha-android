@@ -68,6 +68,7 @@ fun SettingsScreen(
     onSelectThemeMode: (ThemeMode) -> Unit,
     onChangeFontScale: (Float) -> Unit,
     onToggleSplashEnabled: (Boolean) -> Unit = {},
+    onOpenArtCredits: () -> Unit = {},
     onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
@@ -391,6 +392,48 @@ fun SettingsScreen(
                             if (language == AppLanguage.ML) "ടെസ്റ്റ് നോട്ടിഫിക്കേഷൻ അയയ്ക്കുക" else "Send Test Notification"
                         )
                     }
+                }
+            }
+        }
+
+        // Art Credits & Licences Card
+        item {
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .smoothClickable(pressedScale = 0.98f, onClick = onOpenArtCredits)
+            ) {
+                Row(
+                    modifier = Modifier.padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (language == AppLanguage.ML) "ചിത്രങ്ങളുടെ കടപ്പാട്" else "Art Credits",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "തിരുച്ചിത്രങ്ങളുടെ ഉറവിടങ്ങളും ലൈസൻസുകളും"
+                            } else {
+                                "Sources & Creative Commons licences"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = if (language == AppLanguage.ML) "കാണുക →" else "View →",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }

@@ -76,3 +76,18 @@ All real sacred artworks used in **Prathyasha (പ്രത്യാശ)** are c
 | `rosary_sorrowful` | `rosary_sorrowful.jpg` | `Wikipedia: Agony in the Garden (Mantegna, London)` | Public Domain / Wikimedia |
 | `rosary_glorious` | `rosary_glorious.jpg` | `Wikipedia: The Resurrection (Piero della Francesca)` | Public Domain / Wikimedia |
 | `rosary_luminous` | `rosary_luminous.jpg` | `Wikipedia: The Baptism of Christ (Verrocchio and Leonardo)` | Public Domain / Wikimedia |
+
+## Assets — Source to Verify
+
+The following assets present in `app/src/main/res/drawable-nodpi/` do not yet have a verified external source or license recorded in this file:
+
+| Asset File | Status | Notes |
+| :--- | :--- | :--- |
+| `holy_family_splash.jpg` | source to verify | Splash screen artwork |
+| `banner_bible_vayana.jpg` | source to verify | Bible Readings banner |
+| `rosary_guide_holy_face.jpg` | source to verify | Holy Face Rosary visual guide chart |
+| `ic_launcher_art.png` | source to verify | App launcher foreground artwork |
+| `ic_rosary_hands.png` | source to verify | Custom Rosary praying-hands icon |
+| `art_morning_offering.jpg` | source to verify | Not listed in credited table above |
+| `art_overcoming_hopelessness.jpg` | source to verify | Not listed in credited table above |
+| `art_reparation_prayer.jpg` | source to verify | Not listed in credited table above |
