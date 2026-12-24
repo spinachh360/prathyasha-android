@@ -98,7 +98,8 @@ enum class AppDestination {
     ROSARY,
     SETTINGS,
     NOTES,
-    ART_CREDITS
+    ART_CREDITS,
+    VERSE_CARD
 }
 
 @Composable

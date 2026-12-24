@@ -98,6 +98,7 @@ fun HomeScreen(
     onNavigateToPrayers: () -> Unit,
     onNavigateToBible: () -> Unit,
     onNavigateToRosary: () -> Unit,
+    onShareVerseCard: (Int) -> Unit,
     onOpenDrawer: () -> Unit,
     selectedRite: LiturgicalRite = LiturgicalRite.SYRO_MALABAR,
     contentPadding: PaddingValues = PaddingValues(0.dp)
@@ -344,18 +345,9 @@ fun HomeScreen(
                                     )
                                 }
                                 IconButton(
-                                    onClick = {
-                                        val shareBody = buildString {
-                                            append("\"${currentVerse.verse.get(language)}\"\n")
-                                            append("— ${currentVerse.reference.get(language)}\n\n")
-                                            append(currentVerse.reflection.get(language))
-                                        }
-                                        shareText(
-                                            context,
-                                            if (language == AppLanguage.ML) "ഇന്നത്തെ വചനം" else "Daily Reflection",
-                                            shareBody
-                                        )
-                                    },
+                                    // Opens the verse-card preview; plain-text
+                                    // sharing stays available on that screen.
+                                    onClick = { onShareVerseCard(verseIndex) },
                                     modifier = Modifier.size(34.dp)
                                 ) {
                                     Icon(

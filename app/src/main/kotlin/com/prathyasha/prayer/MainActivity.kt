@@ -75,6 +75,7 @@ import com.prathyasha.prayer.ui.RosaryScreen
 import com.prathyasha.prayer.ui.SanctuaryMotion
 import com.prathyasha.prayer.ui.SanctuaryNavigationRail
 import com.prathyasha.prayer.ui.SettingsScreen
+import com.prathyasha.prayer.ui.VerseCardScreen
 import com.prathyasha.prayer.ui.SplashScreen
 import com.prathyasha.prayer.ui.theme.PrathyashaTheme
 import kotlinx.coroutines.delay
@@ -140,6 +141,7 @@ private fun PrathyashaApp(
 
     var prayerInitialSavedOnly by rememberSaveable { mutableStateOf(false) }
     var activePrayerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var cardVerseIndex by rememberSaveable { mutableIntStateOf(0) }
 
     var bibleTargetBookId by rememberSaveable { mutableStateOf<Int?>(null) }
     var bibleTargetChapter by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -213,6 +215,7 @@ private fun PrathyashaApp(
         when (destination) {
             AppDestination.ART_CREDITS -> setDestination(AppDestination.SETTINGS)
             AppDestination.BIBLE_READINGS -> setDestination(AppDestination.BIBLE)
+            AppDestination.VERSE_CARD -> setDestination(AppDestination.HOME)
             else -> setDestination(AppDestination.HOME)
         }
     }
@@ -257,6 +260,7 @@ private fun PrathyashaApp(
         AppDestination.SETTINGS -> 4
         AppDestination.ART_CREDITS -> 4
         AppDestination.NOTES -> -1
+        AppDestination.VERSE_CARD -> 0
     }
 
     val isExpandedWidth = LocalConfiguration.current.screenWidthDp >= 600
@@ -418,6 +422,10 @@ private fun PrathyashaApp(
                                                 },
                                                 onNavigateToBible = { setDestination(AppDestination.BIBLE_READINGS) },
                                                 onNavigateToRosary = { setDestination(AppDestination.ROSARY) },
+                                                onShareVerseCard = { index ->
+                                                    cardVerseIndex = index
+                                                    setDestination(AppDestination.VERSE_CARD)
+                                                },
                                                 onOpenDrawer = openDrawer,
                                                 contentPadding = innerPadding
                                             )
@@ -518,6 +526,16 @@ private fun PrathyashaApp(
                                                 },
                                                 onOpenArtCredits = { setDestination(AppDestination.ART_CREDITS) },
                                                 onOpenDrawer = openDrawer,
+                                                contentPadding = innerPadding
+                                            )
+                                            AppDestination.VERSE_CARD -> VerseCardScreen(
+                                                verse = PrathyashaContent.dailyVerses[
+                                                    cardVerseIndex.coerceIn(
+                                                        PrathyashaContent.dailyVerses.indices
+                                                    )
+                                                ],
+                                                language = language,
+                                                onBack = { setDestination(AppDestination.HOME) },
                                                 contentPadding = innerPadding
                                             )
                                             AppDestination.ART_CREDITS -> ArtCreditsScreen(

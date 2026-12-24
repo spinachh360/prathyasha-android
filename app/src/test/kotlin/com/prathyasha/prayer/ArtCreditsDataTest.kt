@@ -11,7 +11,7 @@ class ArtCreditsDataTest {
 
     @Test
     fun allCreditedEntries_haveValidSourceUrlsAndNonBlankFields() {
-        assertEquals(72, ArtCreditsData.entries.size)
+        assertEquals(162, ArtCreditsData.entries.size) // 72 prayer art + 90 verse-card backgrounds
         ArtCreditsData.entries.forEach { entry ->
             assertFalse("Blank title for ${entry.prayerId}", entry.title.isBlank())
             assertFalse("Blank author/source for ${entry.prayerId}", entry.authorOrSource.isBlank())
@@ -23,7 +23,7 @@ class ArtCreditsDataTest {
     @Test
     fun allCreativeCommonsEntries_haveLicenseUrls() {
         val ccEntries = ArtCreditsData.entries.filter { it.requiresAttribution }
-        assertEquals(7, ccEntries.size)
+        assertEquals(53, ccEntries.size) // 7 prayer art + 46 verse-card backgrounds
         ccEntries.forEach { entry ->
             assertNotNull("Missing licence URL for ${entry.prayerId}", entry.licenseUrl)
             assertTrue(

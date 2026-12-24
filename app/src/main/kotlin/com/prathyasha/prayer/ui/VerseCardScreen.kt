@@ -1,0 +1,322 @@
+package com.prathyasha.prayer.ui
+
+import android.graphics.Bitmap
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.prathyasha.prayer.data.AppLanguage
+import com.prathyasha.prayer.data.DailyVerse
+import com.prathyasha.prayer.data.LocalizedText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * Verse-card preview: today's verse rendered as a 1080×1350 image the user
+ * can share. Background defaults to the deterministic daily rotation over
+ * `assets/cards/`; the picker grid and the three templates re-render live.
+ * With no background assets present the templates use brand colours and the
+ * picker is replaced by a short note — the feature still fully works.
+ */
+@Composable
+fun VerseCardScreen(
+    verse: DailyVerse,
+    language: AppLanguage,
+    onBack: () -> Unit,
+    contentPadding: PaddingValues = PaddingValues(0.dp)
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    val backgrounds by produceState<List<String>?>(initialValue = null, context) {
+        value = withContext(Dispatchers.IO) { VerseCardRenderer.listBackgrounds(context) }
+    }
+    // null until the asset list loads / when no backgrounds exist. Once the
+    // user picks one manually their choice wins over the daily default.
+    var pickedBackground by remember { mutableStateOf<String?>(null) }
+    var userPickedBackground by remember { mutableStateOf(false) }
+    val selectedBackground = if (userPickedBackground) {
+        pickedBackground
+    } else {
+        VerseCardRotation.pickForEpochDay(backgrounds.orEmpty(), VerseCardRotation.epochDayToday())
+    }
+    var template by remember { mutableStateOf(VerseCardTemplate.FULL_ART) }
+    var sharing by remember { mutableStateOf(false) }
+
+    // Guards against sharing the previous render while a template/background
+    // change is still rendering (produceState keeps the old bitmap visible).
+    val renderKey = "${verse.id}|$language|$template|$selectedBackground"
+    var renderedKey by remember { mutableStateOf<String?>(null) }
+    val preview by produceState<Bitmap?>(
+        initialValue = null,
+        verse, language, template, selectedBackground
+    ) {
+        val bitmap = withContext(Dispatchers.Default) {
+            VerseCardRenderer.render(context, verse, language, template, selectedBackground)
+        }
+        value = bitmap
+        renderedKey = renderKey
+    }
+    val previewIsCurrent = preview != null && renderedKey == renderKey
+
+    val title = LocalizedText("വചന കാർഡ്", "Verse Card").get(language)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(
+                top = contentPadding.calculateTopPadding() + 4.dp,
+                bottom = contentPadding.calculateBottomPadding() + 12.dp
+            )
+            .padding(horizontal = 16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = LocalizedText("തിരികെ", "Back").get(language)
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Preview keeps the card's 4:5 shape and shrinks on short screens.
+        BoxWithConstraints(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            val bitmap = preview
+            if (bitmap != null) {
+                // Largest 4:5 card that fits the available space.
+                val cardWidth = minOf(maxWidth, maxHeight * 0.8f)
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .width(cardWidth)
+                        .aspectRatio(4f / 5f)
+                        .clip(RoundedCornerShape(16.dp))
+                )
+            } else {
+                CircularProgressIndicator()
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VerseCardTemplate.entries.forEach { option ->
+                FilterChip(
+                    selected = template == option,
+                    onClick = { template = option },
+                    label = { Text(option.title.get(language)) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        if (backgrounds == null) {
+            // Asset list still loading; reserve the picker height to avoid a jump.
+            Spacer(modifier = Modifier.height(132.dp))
+        } else if (backgrounds.isNullOrEmpty()) {
+            Text(
+                text = LocalizedText(
+                    "പശ്ചാത്തല ചിത്രങ്ങൾ ഉടൻ വരുന്നു — ഇപ്പോൾ ബ്രാൻഡ് നിറങ്ങളിൽ കാർഡ് ഉണ്ടാക്കാം.",
+                    "Background photos are coming soon — cards use brand colours for now."
+                ).get(language),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(6),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(132.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                items(backgrounds.orEmpty(), key = { it }) { fileName ->
+                    BackgroundThumbnail(
+                        fileName = fileName,
+                        selected = fileName == selectedBackground,
+                        onClick = {
+                            pickedBackground = fileName
+                            userPickedBackground = true
+                        }
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Button(
+                onClick = {
+                    val bitmap = preview ?: return@Button
+                    if (sharing) return@Button
+                    sharing = true
+                    scope.launch {
+                        try {
+                            val caption = buildString {
+                                append("\"${verse.verse.get(language)}\"\n")
+                                append("— ${verse.reference.get(language)}\n\n")
+                                append(VerseCardSpec.FOOTER)
+                            }
+                            val file = withContext(Dispatchers.IO) {
+                                VerseCardRenderer.writeCardPng(context, bitmap)
+                            }
+                            VerseCardRenderer.shareCardFile(context, file, caption, title)
+                        } catch (e: Exception) {
+                            Toast.makeText(
+                                context,
+                                LocalizedText(
+                                    "കാർഡ് പങ്കുവെക്കാൻ കഴിഞ്ഞില്ല",
+                                    "Couldn't share the card"
+                                ).get(language),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } finally {
+                            sharing = false
+                        }
+                    }
+                },
+                enabled = previewIsCurrent && !sharing,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Share,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.size(8.dp))
+                Text(LocalizedText("കാർഡ് പങ്കുവെക്കുക", "Share card").get(language))
+            }
+            OutlinedButton(
+                onClick = {
+                    val shareBody = buildString {
+                        append("\"${verse.verse.get(language)}\"\n")
+                        append("— ${verse.reference.get(language)}\n\n")
+                        append(verse.reflection.get(language))
+                    }
+                    shareText(
+                        context,
+                        if (language == AppLanguage.ML) "ഇന്നത്തെ വചനം" else "Daily Reflection",
+                        shareBody
+                    )
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(LocalizedText("വാചകമായി", "Share as text").get(language))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackgroundThumbnail(
+    fileName: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val thumbnail by produceState<Bitmap?>(initialValue = null, fileName) {
+        value = withContext(Dispatchers.IO) {
+            val px = VerseCardRenderer.thumbnailRequestPx()
+            VerseCardRenderer.decodeBackground(context, fileName, px, px)
+        }
+    }
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+        modifier = Modifier
+            .aspectRatio(4f / 5f)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .then(
+                if (selected) {
+                    Modifier.border(
+                        BorderStroke(3.dp, MaterialTheme.colorScheme.primary),
+                        shape
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .clickable { onClick() }
+    ) {
+        thumbnail?.let { bitmap ->
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
+}

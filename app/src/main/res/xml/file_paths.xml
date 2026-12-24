@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only generated verse-card PNGs in cacheDir/cards/ are shareable. -->
+<paths>
+    <cache-path
+        name="verse_cards"
+        path="cards/" />
+</paths>
