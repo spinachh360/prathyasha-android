@@ -16,7 +16,7 @@ object VerseCardSpec {
     const val WIDTH_PX = 1080
     const val HEIGHT_PX = 1350
     const val ASSETS_DIR = "cards"
-    const val FOOTER = "പ്രത്യാശ Prathyasha • prathyash-app.netlify.app"
+    const val FOOTER = "പ്രത്യാശ Prathyasha • prathyasha-app.netlify.app"
 
     private val IMAGE_EXTENSIONS = setOf("webp", "jpg", "jpeg", "png")
 
