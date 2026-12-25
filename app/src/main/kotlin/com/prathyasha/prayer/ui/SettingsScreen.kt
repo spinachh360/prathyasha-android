@@ -92,28 +92,30 @@ fun SettingsScreen(
         )
     }
 
+    var remindersEnabled by remember {
+        mutableStateOf(
+            prefs.hasRemindersOptedIn() &&
+                (hasNotificationPermission || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+        )
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasNotificationPermission = granted
         if (granted) {
-            ReminderScheduler.syncAll(context)
-        }
-    }
-
-    val enabledStates = remember {
-        mutableStateMapOf<Int, Boolean>().apply {
-            PrathyashaContent.reminderSlots.forEach { slot ->
-                this[slot.id] = prefs.isReminderEnabled(slot.id, slot.defaultEnabled)
-            }
-        }
-    }
-
-    val timeStates = remember {
-        mutableStateMapOf<Int, Pair<Int, Int>>().apply {
-            PrathyashaContent.reminderSlots.forEach { slot ->
-                this[slot.id] = prefs.getReminderTime(slot.id, slot.defaultHour, slot.defaultMinute)
-            }
+            ReminderScheduler.optInAndEnableDefaults(context)
+            remindersEnabled = true
+            Toast.makeText(
+                context,
+                if (language == AppLanguage.ML) "എല്ലാ പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകളും സജീവമാക്കി"
+                else "All daily reminders enabled",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            prefs.setRemindersOptedIn(false)
+            ReminderScheduler.cancelAll(context)
+            remindersEnabled = false
         }
     }
 
@@ -149,7 +151,7 @@ fun SettingsScreen(
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
-                    text = if (language == AppLanguage.ML) "ഭാഷ, ദൃശ്യരൂപം, ഓർമ്മപ്പെടുത്തലുകൾ" else "Language, appearance & reminders",
+                    text = if (language == AppLanguage.ML) "ഭാഷ, അക്ഷര വലിപ്പം, ഓർമ്മപ്പെടുത്തലുകൾ" else "Language, text size & reminders",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -169,7 +171,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-        // Language & Appearance Card
+        // Language & Reading Card
         item {
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -189,35 +191,6 @@ fun SettingsScreen(
                                 selected = language == langOption,
                                 onClick = { onSelectLanguage(langOption) },
                                 label = { Text(langOption.label) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                )
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = if (language == AppLanguage.ML) "തീം (Theme)" else "Appearance",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val labels = listOf(
-                            ThemeMode.SYSTEM to if (language == AppLanguage.ML) "സിസ്റ്റം" else "System",
-                            ThemeMode.LIGHT to if (language == AppLanguage.ML) "ലൈറ്റ്" else "Light",
-                            ThemeMode.DARK to if (language == AppLanguage.ML) "ഡാർക്ക്" else "Dark"
-                        )
-                        labels.forEach { (mode, label) ->
-                            FilterChip(
-                                selected = themeMode == mode,
-                                onClick = { onSelectThemeMode(mode) },
-                                label = { Text(label) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
@@ -286,7 +259,7 @@ fun SettingsScreen(
             }
         }
 
-        // Daily Prayer Reminders Card
+        // Daily Prayer Reminders Card (single toggle activates all reminders)
         item {
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -311,110 +284,45 @@ fun SettingsScreen(
                         )
                     }
 
-                    if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Button(
-                            onClick = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
-                        ) {
-                            Text(if (language == AppLanguage.ML) "നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക" else "Enable Notifications")
-                        }
-                    }
-
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    PrathyashaContent.reminderSlots.forEachIndexed { idx, slot ->
-                        val isEnabled = enabledStates[slot.id] ?: slot.defaultEnabled
-                        val (hour, minute) = timeStates[slot.id] ?: (slot.defaultHour to slot.defaultMinute)
-
-                        if (idx > 0) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable {
-                                        TimePickerDialog(
-                                            context,
-                                            { _, selectedHour, selectedMinute ->
-                                                timeStates[slot.id] = selectedHour to selectedMinute
-                                                prefs.setReminderTime(slot.id, selectedHour, selectedMinute)
-                                                if (isEnabled) {
-                                                    ReminderScheduler.scheduleDaily(context, slot.id, selectedHour, selectedMinute)
-                                                }
-                                            },
-                                            hour,
-                                            minute,
-                                            false
-                                        ).show()
-                                    }
-                            ) {
-                                Text(
-                                    text = slot.title.get(language),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Schedule,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = formatTime12h(hour, minute),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                            Switch(
-                                checked = isEnabled,
-                                onCheckedChange = { checked ->
-                                    if (checked && !hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                    }
-                                    enabledStates[slot.id] = checked
-                                    prefs.setReminderEnabled(slot.id, checked)
-                                    if (checked) {
-                                        prefs.setRemindersOptedIn(true)
-                                        if (hasNotificationPermission || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                            ReminderScheduler.scheduleDaily(context, slot.id, hour, minute)
-                                        }
-                                    } else {
-                                        ReminderScheduler.cancel(context, slot.id)
-                                    }
-                                }
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Button(
-                        onClick = {
-                            if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else {
-                                ReminderScheduler.sendTestNotification(context)
-                            }
-                        },
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            if (language == AppLanguage.ML) "ടെസ്റ്റ് നോട്ടിഫിക്കേഷൻ അയയ്ക്കുക" else "Send Test Notification"
+                            text = if (language == AppLanguage.ML) {
+                                "നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക"
+                            } else {
+                                "Enable Notifications"
+                            },
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f).padding(end = 12.dp)
+                        )
+                        Switch(
+                            checked = remindersEnabled,
+                            onCheckedChange = { checked ->
+                                if (checked) {
+                                    if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    } else {
+                                        ReminderScheduler.optInAndEnableDefaults(context)
+                                        remindersEnabled = true
+                                        Toast.makeText(
+                                            context,
+                                            if (language == AppLanguage.ML) "എല്ലാ പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകളും സജീവമാക്കി"
+                                            else "All daily reminders enabled",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                } else {
+                                    prefs.setRemindersOptedIn(false)
+                                    ReminderScheduler.cancelAll(context)
+                                    remindersEnabled = false
+                                }
+                            }
                         )
                     }
                 }
@@ -467,7 +375,7 @@ fun SettingsScreen(
             }
         }
 
-        // Check for Updates Card (zero-permission browser link)
+        // Check for Updates Card (zero-permission direct APK download link)
         item {
             Card(
                 shape = RoundedCornerShape(20.dp),
@@ -476,7 +384,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .smoothClickable(pressedScale = 0.98f) {
-                        val releasesUrl = "https://github.com/spinachh360/prathyasha-android/releases/latest"
+                        val releasesUrl = "https://github.com/spinachh360/prathyasha-android/releases/latest/download/prathyasha-release.apk"
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(releasesUrl))
                         try {
                             context.startActivity(intent)
@@ -507,16 +415,16 @@ fun SettingsScreen(
                         )
                         Text(
                             text = if (language == AppLanguage.ML) {
-                                "ഏറ്റവും പുതിയ പതിപ്പ് ബ്രൗസറിൽ തുറന്ന് ഡൗൺലോഡ് ചെയ്യുക"
+                                "ഏറ്റവും പുതിയ APK നേരിട്ട് ഡൗൺലോഡ് ചെയ്യുക"
                             } else {
-                                "Open the latest release page in your browser"
+                                "Download the latest APK directly"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Text(
-                        text = if (language == AppLanguage.ML) "തുറക്കുക →" else "Open →",
+                        text = if (language == AppLanguage.ML) "ഡൗൺലോഡ് →" else "Download →",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold

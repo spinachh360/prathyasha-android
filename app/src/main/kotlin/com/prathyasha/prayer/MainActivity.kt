@@ -21,6 +21,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +64,7 @@ import com.prathyasha.prayer.ui.AppDestination
 import com.prathyasha.prayer.ui.ArtCreditsScreen
 import com.prathyasha.prayer.ui.BibleBrowserScreen
 import com.prathyasha.prayer.ui.BibleReadingsScreen
+import com.prathyasha.prayer.ui.GuidedTourDialog
 import com.prathyasha.prayer.ui.HomeScreen
 import com.prathyasha.prayer.ui.NavTab
 import com.prathyasha.prayer.ui.NotificationPromptDialog
@@ -156,6 +157,7 @@ private fun PrathyashaApp(
     val splashVerse = PrathyashaContent.dailyVerses[splashVerseIndex]
 
     val context = LocalContext.current
+    var showGuidedTour by rememberSaveable { mutableStateOf(!prefs.hasCompletedGuidedTour()) }
     var showNotificationPrompt by rememberSaveable { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -164,9 +166,9 @@ private fun PrathyashaApp(
         if (granted) {
             ReminderScheduler.optInAndEnableDefaults(context)
             val msg = if (language == AppLanguage.ML) {
-                "പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകൾ സജീവമാക്കി"
+                "എല്ലാ പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തലുകളും സജീവമാക്കി"
             } else {
-                "Daily prayer reminders enabled"
+                "All daily reminders enabled"
             }
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         } else {
@@ -175,8 +177,8 @@ private fun PrathyashaApp(
         }
     }
 
-    LaunchedEffect(showSplash) {
-        if (!showSplash && !prefs.hasAskedNotificationPrompt() && !prefs.hasRemindersOptedIn()) {
+    LaunchedEffect(showSplash, showGuidedTour) {
+        if (!showSplash && !showGuidedTour && !prefs.hasAskedNotificationPrompt() && !prefs.hasRemindersOptedIn()) {
             delay(5_000L)
             if (!prefs.hasAskedNotificationPrompt() && !prefs.hasRemindersOptedIn()) {
                 showNotificationPrompt = true
@@ -231,8 +233,7 @@ private fun PrathyashaApp(
             NavTab("ഹോം", "Home", Icons.Rounded.Home),
             NavTab("ബൈബിൾ", "Bible", Icons.Rounded.AutoStories),
             NavTab("പ്രാർത്ഥന", "Prayers", Icons.AutoMirrored.Rounded.MenuBook),
-            NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa),
-            NavTab("ക്രമീകരണം", "Settings", Icons.Rounded.Settings)
+            NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa)
         )
     }
 
@@ -246,19 +247,18 @@ private fun PrathyashaApp(
                 setDestination(AppDestination.PRAYERS)
             }
             3 -> setDestination(AppDestination.ROSARY)
-            4 -> setDestination(AppDestination.SETTINGS)
         }
     }
 
-    // -1 avoids misleadingly highlighting Prayers while viewing drawer-only Notes
+    // -1 avoids misleadingly highlighting a bottom tab for drawer-only screens
     val selectedBottomIndex = when (destination) {
         AppDestination.HOME -> 0
         AppDestination.BIBLE -> 1
         AppDestination.BIBLE_READINGS -> 1
         AppDestination.PRAYERS -> 2
         AppDestination.ROSARY -> 3
-        AppDestination.SETTINGS -> 4
-        AppDestination.ART_CREDITS -> 4
+        AppDestination.SETTINGS -> -1
+        AppDestination.ART_CREDITS -> -1
         AppDestination.NOTES -> -1
         AppDestination.VERSE_CARD -> 0
     }
@@ -268,6 +268,9 @@ private fun PrathyashaApp(
     PrathyashaTheme(darkTheme = darkTheme) {
         AnimatedContent(
             targetState = showSplash,
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
             transitionSpec = {
                 fadeIn(tween(360, easing = SanctuaryMotion.EaseOut)) togetherWith
                     fadeOut(tween(420, easing = FastOutSlowInEasing))
@@ -289,6 +292,11 @@ private fun PrathyashaApp(
                             language = language,
                             currentDestination = destination,
                             selectedRiteTitle = selectedRite.title.get(language),
+                            themeMode = themeMode,
+                            onSelectThemeMode = { next ->
+                                themeMode = next
+                                prefs.setThemeMode(next)
+                            },
                             onSelectHome = { closeDrawerAndRun { setDestination(AppDestination.HOME) } },
                             onSelectBible = { closeDrawerAndRun { setDestination(AppDestination.BIBLE) } },
                             onSelectBibleReadings = { closeDrawerAndRun { setDestination(AppDestination.BIBLE_READINGS) } },
@@ -324,6 +332,9 @@ private fun PrathyashaApp(
                 ) {
                     AnimatedContent(
                         targetState = activePrayerId,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background),
                         transitionSpec = {
                             if (targetState != null) {
                                 (slideInHorizontally(
@@ -391,6 +402,9 @@ private fun PrathyashaApp(
                                 ) { innerPadding ->
                                     AnimatedContent(
                                         targetState = destination,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(MaterialTheme.colorScheme.background),
                                         transitionSpec = {
                                             val forward = targetState.ordinal >= initialState.ordinal
                                             val enterSlide = tween<IntOffset>(
@@ -552,6 +566,16 @@ private fun PrathyashaApp(
                     }
                 }
             }
+        }
+
+        if (!showSplash && showGuidedTour) {
+            GuidedTourDialog(
+                language = language,
+                onFinish = {
+                    showGuidedTour = false
+                    prefs.setGuidedTourCompleted(true)
+                }
+            )
         }
 
         if (showNotificationPrompt) {

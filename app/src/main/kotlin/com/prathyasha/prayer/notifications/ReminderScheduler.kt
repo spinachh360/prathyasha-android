@@ -73,14 +73,8 @@ object ReminderScheduler {
     fun optInAndEnableDefaults(context: Context) {
         val prefs = AppPreferences(context)
         prefs.setRemindersOptedIn(true)
-        val anyEnabled = PrathyashaContent.reminderSlots.any {
-            prefs.isReminderEnabled(it.id, false)
-        }
-        if (!anyEnabled) {
-            // Enable the two daily Bible quote reminders (9:30 AM & 9:30 PM local time)
-            listOf(1001, 1004).forEach { slotId ->
-                prefs.setReminderEnabled(slotId, true)
-            }
+        PrathyashaContent.reminderSlots.forEach { slot ->
+            prefs.setReminderEnabled(slot.id, true)
         }
         syncAll(context)
     }

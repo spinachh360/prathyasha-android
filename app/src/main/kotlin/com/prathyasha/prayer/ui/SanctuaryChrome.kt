@@ -32,12 +32,17 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Church
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.SwipeRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,7 +60,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,6 +86,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
+import com.prathyasha.prayer.data.LocalizedText
+import com.prathyasha.prayer.data.ThemeMode
 import com.prathyasha.prayer.ui.theme.CreamBackground
 import com.prathyasha.prayer.ui.theme.ForestMid
 import com.prathyasha.prayer.ui.theme.ForestPrimary
@@ -107,6 +117,8 @@ fun PrathyashaDrawerSheet(
     language: AppLanguage,
     currentDestination: AppDestination,
     selectedRiteTitle: String,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    onSelectThemeMode: (ThemeMode) -> Unit = {},
     onSelectHome: () -> Unit,
     onSelectBible: () -> Unit,
     onSelectBibleReadings: () -> Unit = {},
@@ -254,6 +266,82 @@ fun PrathyashaDrawerSheet(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+
+            // Quick Theme Switcher (System / Light / Dark)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = if (language == AppLanguage.ML) "ദൃശ്യരൂപം" else "Appearance",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+                )
+                val themeOptions = listOf(
+                    Triple(ThemeMode.SYSTEM, LocalizedText("സിസ്റ്റം", "System").get(language), Icons.Rounded.BrightnessAuto),
+                    Triple(ThemeMode.LIGHT, LocalizedText("ലൈറ്റ്", "Light").get(language), Icons.Rounded.LightMode),
+                    Triple(ThemeMode.DARK, LocalizedText("ഡാർക്ക്", "Dark").get(language), Icons.Rounded.DarkMode)
+                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        themeOptions.forEach { (mode, label, icon) ->
+                            val selected = themeMode == mode
+                            val pillBg by animateColorAsState(
+                                targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                animationSpec = tween(180, easing = SanctuaryMotion.EaseOut),
+                                label = "theme_pill_bg"
+                            )
+                            val contentColor by animateColorAsState(
+                                targetValue = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                animationSpec = tween(180, easing = SanctuaryMotion.EaseOut),
+                                label = "theme_pill_fg"
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(pillBg)
+                                    .smoothClickable(pressedScale = 0.95f) { onSelectThemeMode(mode) }
+                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = label,
+                                    tint = contentColor,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                    color = contentColor,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             HorizontalDivider(
@@ -660,3 +748,135 @@ fun NotificationPromptDialog(
     )
 }
 
+/**
+ * Clean 3-step quick tour shown once on a new user's first launch.
+ * Highlights the side panel (Settings & theme pills), Daily Verse sharing,
+ * and Bible reading progress tracking.
+ */
+@Composable
+fun GuidedTourDialog(
+    language: AppLanguage,
+    onFinish: () -> Unit
+) {
+    var step by rememberSaveable { mutableIntStateOf(0) }
+    val steps = remember(language) {
+        listOf(
+            Triple(
+                Icons.Rounded.SwipeRight,
+                LocalizedText("ക്വിക്ക് മെനു & തീം", "Quick Menu & Theme").get(language),
+                LocalizedText(
+                    "ക്രമീകരണങ്ങൾ, പ്രാർത്ഥനാ കുറിപ്പുകൾ, സിസ്റ്റം / ലൈറ്റ് / ഡാർക്ക് തീം എന്നിവയ്ക്കായി ഇടത് വശത്തുനിന്ന് സ്വൈപ്പ് ചെയ്യുകയോ ☰ അമർത്തുകയോ ചെയ്യുക.",
+                    "Swipe from the left edge (or tap ☰) anytime for Settings, Prayer Intentions, and System / Light / Dark theme pills."
+                ).get(language)
+            ),
+            Triple(
+                Icons.Rounded.Share,
+                LocalizedText("ദൈനംദിന വചന കാർഡുകൾ", "Daily Verse Cards").get(language),
+                LocalizedText(
+                    "ഹോം പേജിലെ ഇന്നത്തെ വചനത്തിലെ ഷെയർ ഐക്കൺ അമർത്തി മനോഹരമായ കാർഡ് ഉണ്ടാക്കി പങ്കുവെക്കാം.",
+                    "Find today's Bible verse on Home. Tap its Share icon to design and share a verse card with friends."
+                ).get(language)
+            ),
+            Triple(
+                Icons.Rounded.AutoStories,
+                LocalizedText("ബൈബിൾ വായനാ പുരോഗതി", "Track Your Reading").get(language),
+                LocalizedText(
+                    "ഏത് അദ്ധ്യായവും ഓഫ്‌ലൈനായി വായിക്കുക — 'അടുത്ത അദ്ധ്യായം' അമർത്തുമ്പോൾ പുരോഗതി (%) തനിയെ സേവ് ആകും.",
+                    "Read any chapter offline with audio. Tapping Next automatically saves your progress with checkmarks and %."
+                ).get(language)
+            )
+        )
+    }
+    val (icon, title, body) = steps[step]
+    val isLast = step == steps.lastIndex
+
+    AlertDialog(
+        onDismissRequest = onFinish,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = RoundedCornerShape(24.dp),
+        icon = {
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
+        },
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
+            )
+        },
+        text = {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    steps.indices.forEach { idx ->
+                        val active = idx == step
+                        Box(
+                            modifier = Modifier
+                                .height(6.dp)
+                                .width(if (active) 20.dp else 6.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(
+                                    if (active) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outlineVariant
+                                )
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (isLast) onFinish() else step++
+                },
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Text(
+                    text = if (isLast) {
+                        if (language == AppLanguage.ML) "തുടങ്ങാം" else "Get Started"
+                    } else {
+                        if (language == AppLanguage.ML) "അടുത്തത്" else "Next"
+                    },
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onFinish) {
+                Text(
+                    text = if (language == AppLanguage.ML) "ഒഴിവാക്കുക" else "Skip",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    )
+}

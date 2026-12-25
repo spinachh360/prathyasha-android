@@ -198,6 +198,14 @@ class AppPreferences(context: Context) {
         prefs.edit().putBoolean(KEY_NOTIFICATION_PROMPT_HANDLED, handled).apply()
     }
 
+    fun hasCompletedGuidedTour(): Boolean {
+        return prefs.getBoolean(KEY_GUIDED_TOUR_COMPLETED, false)
+    }
+
+    fun setGuidedTourCompleted(completed: Boolean) {
+        prefs.edit().putBoolean(KEY_GUIDED_TOUR_COMPLETED, completed).apply()
+    }
+
     private fun todayDateKey(): String {
         val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
         return fmt.format(java.util.Date())
@@ -348,6 +356,7 @@ class AppPreferences(context: Context) {
         private const val KEY_PRAYERS_GRID_MODE = "prayers_grid_mode"
         private const val KEY_SPLASH_ENABLED = "splash_enabled"
         private const val KEY_NOTIFICATION_PROMPT_HANDLED = "notification_prompt_handled"
+        private const val KEY_GUIDED_TOUR_COMPLETED = "guided_tour_completed"
         private const val KEY_REMINDERS_OPTED_IN = "reminders_opted_in"
         private const val KEY_REMINDER_OPT_IN_MIGRATION_DONE = "reminder_opt_in_migration_v12_done"
 
