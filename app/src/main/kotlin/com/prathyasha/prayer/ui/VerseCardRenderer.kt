@@ -155,26 +155,49 @@ object VerseCardRenderer {
         } else {
             drawVerticalGradient(canvas, FOREST_MID, FOREST_DEEP, RectF(0f, 0f, W.toFloat(), H.toFloat()))
         }
-        // Scrim: gentle at the top for the label, deep at the bottom for text.
+        // v3 backgrounds are mostly soft pastel/cream, so pick the text
+        // theme from the background's own luminance: dark ink on light
+        // grounds, white on dark grounds. Verse sits centred (the verse
+        // is the hero), with a soft scrim only strong enough for contrast.
+        val light = background != null && VerseCardContrast.isLightBackground(
+            averageLuminance(background)
+        )
         val scrim = Paint().apply {
-            shader = LinearGradient(
-                0f, 0f, 0f, H.toFloat(),
-                intArrayOf(
-                    0x590D2219.toInt(), 0x000D2219, 0x000D2219, 0xE60D2219.toInt()
-                ),
-                floatArrayOf(0f, 0.28f, 0.45f, 1f),
-                Shader.TileMode.CLAMP
-            )
+            shader = if (light) {
+                LinearGradient(
+                    0f, 0f, 0f, H.toFloat(),
+                    intArrayOf(0x40FAF6EE, 0x66FAF6EE, 0x40FAF6EE),
+                    floatArrayOf(0f, 0.5f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            } else {
+                LinearGradient(
+                    0f, 0f, 0f, H.toFloat(),
+                    intArrayOf(
+                        0x590D2219.toInt(), 0x330D2219, 0x330D2219, 0xCC0D2219.toInt()
+                    ),
+                    floatArrayOf(0f, 0.3f, 0.62f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
         }
         canvas.drawRect(0f, 0f, W.toFloat(), H.toFloat(), scrim)
 
-        drawCenteredText(canvas, label, y = 120f, size = 34f, color = GOLD, bold = true, letterSpacing = 0.18f)
-        val verseLayout = verseLayout(verseText, WHITE, maxHeight = 560f)
-        val verseTop = H - 300f - verseLayout.height
+        val labelColor = if (light) GOLD_ON_CREAM else GOLD
+        val verseColor = if (light) INK else WHITE
+        val referenceColor = if (light) GOLD_ON_CREAM else GOLD
+        val footerColor = if (light) MUTED else CREAM
+
+        drawCenteredText(canvas, label, y = 150f, size = 34f, color = labelColor, bold = true, letterSpacing = 0.18f)
+        val verseLayout = verseLayout(verseText, verseColor, maxHeight = 640f)
+        val verseTop = (H - verseLayout.height) / 2f - 60f
+        drawGoldRule(canvas, centerY = verseTop - 64f, color = labelColor)
         drawLayout(canvas, verseLayout, verseTop)
-        drawGoldRule(canvas, centerY = verseTop - 56f, color = GOLD)
-        drawCenteredText(canvas, reference, y = H - 210f, size = 40f, color = GOLD, bold = true)
-        drawFooter(canvas, color = CREAM)
+        drawCenteredText(
+            canvas, reference, y = verseTop + verseLayout.height + 96f,
+            size = 42f, color = referenceColor, bold = true
+        )
+        drawFooter(canvas, color = footerColor)
     }
 
     private fun drawCreamMinimal(
@@ -278,7 +301,9 @@ object VerseCardRenderer {
             val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.color = color
                 textSize = size
-                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                // Elegant serif for the verse itself (Canva-template feel);
+                // Malayalam falls back to the system Malayalam font.
+                typeface = Typeface.create("serif", Typeface.BOLD)
             }
             val layout = StaticLayout.Builder
                 .obtain(text, 0, text.length, paint, (W - 2 * MARGIN).toInt())
@@ -347,6 +372,32 @@ object VerseCardRenderer {
             canvas, VerseCardSpec.FOOTER, y = H - 72f,
             size = 30f, color = color, bold = false
         )
+    }
+
+    /**
+     * Average relative luminance of the background's central region (where
+     * the verse sits), sampled on a coarse grid. Used to choose dark vs
+     * light card text; see [VerseCardContrast].
+     */
+    private fun averageLuminance(bitmap: Bitmap): Double {
+        val steps = 24
+        var sum = 0.0
+        var count = 0
+        for (i in 0 until steps) {
+            for (j in 0 until steps) {
+                // Central 70% of the frame — edges (floral corners) excluded.
+                val x = ((0.15 + 0.7 * i / (steps - 1)) * (bitmap.width - 1)).toInt()
+                val y = ((0.15 + 0.7 * j / (steps - 1)) * (bitmap.height - 1)).toInt()
+                val pixel = bitmap.getPixel(x, y)
+                sum += VerseCardContrast.luminance(
+                    android.graphics.Color.red(pixel),
+                    android.graphics.Color.green(pixel),
+                    android.graphics.Color.blue(pixel)
+                )
+                count++
+            }
+        }
+        return if (count == 0) 0.0 else sum / count
     }
 
     /** Smallest width/height a thumbnail decode should target (picker grid). */

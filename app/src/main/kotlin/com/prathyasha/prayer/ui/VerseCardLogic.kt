@@ -57,6 +57,32 @@ object VerseCardSpec {
     }
 }
 
+/**
+ * Light/dark background classification for verse-card text contrast.
+ *
+ * The v3 background pack is mostly soft pastel / cream (Canva-template
+ * style), so the full-art template must switch to dark ink text on light
+ * backgrounds instead of always using white text over a dark scrim.
+ */
+object VerseCardContrast {
+
+    /** Relative luminance (0..1) of an sRGB colour, Rec. 709 coefficients. */
+    fun luminance(red: Int, green: Int, blue: Int): Double {
+        fun linear(channel: Int): Double {
+            val c = channel / 255.0
+            return if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    }
+
+    /**
+     * True when a background with this average luminance reads as light and
+     * needs dark text. Threshold sits between pastel/cream grounds
+     * (typically > 0.45) and dusk/photo grounds (typically < 0.25).
+     */
+    fun isLightBackground(averageLuminance: Double): Boolean = averageLuminance > 0.35
+}
+
 /** The three verse-card layouts the user can switch between. */
 enum class VerseCardTemplate(val key: String, val title: LocalizedText) {
     /** Full-bleed artwork, dark scrim, white verse text. */

@@ -23,7 +23,7 @@ class ArtCreditsDataTest {
     @Test
     fun allCreativeCommonsEntries_haveLicenseUrls() {
         val ccEntries = ArtCreditsData.entries.filter { it.requiresAttribution }
-        assertEquals(49, ccEntries.size) // 7 prayer art + 42 verse-card backgrounds
+        assertEquals(52, ccEntries.size) // 7 prayer art + 45 verse-card backgrounds (v3)
         ccEntries.forEach { entry ->
             assertNotNull("Missing licence URL for ${entry.prayerId}", entry.licenseUrl)
             assertTrue(

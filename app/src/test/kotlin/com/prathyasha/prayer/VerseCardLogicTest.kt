@@ -1,9 +1,11 @@
 package com.prathyasha.prayer
 
+import com.prathyasha.prayer.ui.VerseCardContrast
 import com.prathyasha.prayer.ui.VerseCardRotation
 import com.prathyasha.prayer.ui.VerseCardSpec
 import com.prathyasha.prayer.ui.VerseCardTemplate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -135,6 +137,34 @@ class VerseCardLogicTest {
         }
         assertEquals(VerseCardTemplate.FULL_ART, VerseCardTemplate.fromKey(null))
         assertEquals(VerseCardTemplate.FULL_ART, VerseCardTemplate.fromKey("nope"))
+    }
+
+    // ------------------------------------------------------------- contrast
+
+    @Test
+    fun contrast_creamIsLightAndForestIsDark() {
+        // Cream #FAF6EE and pastel grounds need dark ink text.
+        assertTrue(
+            VerseCardContrast.isLightBackground(
+                VerseCardContrast.luminance(0xFA, 0xF6, 0xEE)
+            )
+        )
+        assertTrue(
+            VerseCardContrast.isLightBackground(
+                VerseCardContrast.luminance(0xF3, 0xD9, 0xCF) // soft blush
+            )
+        )
+        // Deep forest #0D2219 and dusk grounds keep white text.
+        assertFalse(
+            VerseCardContrast.isLightBackground(
+                VerseCardContrast.luminance(0x0D, 0x22, 0x19)
+            )
+        )
+        assertFalse(
+            VerseCardContrast.isLightBackground(
+                VerseCardContrast.luminance(0x3A, 0x4A, 0x6B) // dusk blue
+            )
+        )
     }
 
     @Test
