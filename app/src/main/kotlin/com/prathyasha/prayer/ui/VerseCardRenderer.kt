@@ -174,7 +174,7 @@ object VerseCardRenderer {
                 LinearGradient(
                     0f, 0f, 0f, H.toFloat(),
                     intArrayOf(
-                        0x590D2219.toInt(), 0x330D2219, 0x330D2219, 0xCC0D2219.toInt()
+                        0x590D2219, 0x330D2219, 0x330D2219, 0xCC0D2219.toInt()
                     ),
                     floatArrayOf(0f, 0.3f, 0.62f, 1f),
                     Shader.TileMode.CLAMP

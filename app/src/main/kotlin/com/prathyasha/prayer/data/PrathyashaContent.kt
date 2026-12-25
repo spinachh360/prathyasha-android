@@ -7,12 +7,12 @@ object PrathyashaContent {
     val reminderSlots: List<ReminderSlot> = listOf(
         ReminderSlot(
             id = 1001,
-            title = LocalizedText("പ്രഭാത പ്രാർത്ഥന", "Morning Prayer"),
+            title = LocalizedText("പ്രഭാത വചനം", "Morning Word"),
             message = LocalizedText(
-                "പുതിയ പ്രഭാതത്തിന് ദൈവത്തിന് നന്ദി പറഞ്ഞ് ഈ ദിവസം സമർപ്പിക്കാം.",
-                "Pause for a moment to offer this new day to God in peace."
+                "ദൈവവചനത്തോടെ ഈ പുതിയ പ്രഭാതം ആരംഭിക്കാം.",
+                "Start your morning with a quiet Bible verse."
             ),
-            defaultHour = 6,
+            defaultHour = 9,
             defaultMinute = 30,
             defaultEnabled = false
         ),
@@ -40,13 +40,13 @@ object PrathyashaContent {
         ),
         ReminderSlot(
             id = 1004,
-            title = LocalizedText("രാത്രി പ്രാർത്ഥന", "Night Prayer"),
+            title = LocalizedText("രാത്രി വചനം", "Night Word"),
             message = LocalizedText(
-                "ഇന്നത്തെ അനുഗ്രഹങ്ങൾക്ക് നന്ദി പറഞ്ഞ് സമാധാനത്തോടെ വിശ്രമിക്കാം.",
-                "Thank God for today's blessings and rest in His protection."
+                "ഇന്നത്തെ അനുഗ്രഹങ്ങൾക്ക് നന്ദി പറഞ്ഞ് വചനസമാധാനത്തോടെ വിശ്രമിക്കാം.",
+                "End your night in peace with a Bible verse."
             ),
             defaultHour = 21,
-            defaultMinute = 0,
+            defaultMinute = 30,
             defaultEnabled = false
         )
     )

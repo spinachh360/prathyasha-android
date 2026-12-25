@@ -18,12 +18,13 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -42,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +51,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.DailyVerse
@@ -80,14 +85,15 @@ fun VerseCardScreen(
     }
     // null until the asset list loads / when no backgrounds exist. Once the
     // user picks one manually their choice wins over the daily default.
-    var pickedBackground by remember { mutableStateOf<String?>(null) }
-    var userPickedBackground by remember { mutableStateOf(false) }
+    var pickedBackground by rememberSaveable { mutableStateOf<String?>(null) }
+    var userPickedBackground by rememberSaveable { mutableStateOf(false) }
     val selectedBackground = if (userPickedBackground) {
         pickedBackground
     } else {
         VerseCardRotation.pickForEpochDay(backgrounds.orEmpty(), VerseCardRotation.epochDayToday())
     }
-    var template by remember { mutableStateOf(VerseCardTemplate.FULL_ART) }
+    var templateKey by rememberSaveable { mutableStateOf(VerseCardTemplate.FULL_ART.key) }
+    val template = VerseCardTemplate.fromKey(templateKey)
     var sharing by remember { mutableStateOf(false) }
 
     // Guards against sharing the previous render while a template/background
@@ -113,26 +119,44 @@ fun VerseCardScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(
-                top = contentPadding.calculateTopPadding() + 4.dp,
+                top = contentPadding.calculateTopPadding(),
                 bottom = contentPadding.calculateBottomPadding() + 12.dp
             )
-            .padding(horizontal = 16.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(48.dp)
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = LocalizedText("തിരികെ", "Back").get(language)
                 )
             }
+            Spacer(modifier = Modifier.width(2.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+        Spacer(modifier = Modifier.height(6.dp))
 
         // Preview keeps the card's 4:5 shape and shrinks on short screens.
         BoxWithConstraints(
@@ -168,8 +192,14 @@ fun VerseCardScreen(
             VerseCardTemplate.entries.forEach { option ->
                 FilterChip(
                     selected = template == option,
-                    onClick = { template = option },
-                    label = { Text(option.title.get(language)) },
+                    onClick = { templateKey = option.key },
+                    label = {
+                        Text(
+                            text = option.title.get(language),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -198,9 +228,13 @@ fun VerseCardScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                items(backgrounds.orEmpty(), key = { it }) { fileName ->
+                itemsIndexed(backgrounds.orEmpty(), key = { _, name -> name }) { index, fileName ->
                     BackgroundThumbnail(
                         fileName = fileName,
+                        label = LocalizedText(
+                            "പശ്ചാത്തലം ${index + 1}",
+                            "Background ${index + 1}"
+                        ).get(language),
                         selected = fileName == selectedBackground,
                         onClick = {
                             pickedBackground = fileName
@@ -248,7 +282,9 @@ fun VerseCardScreen(
                     }
                 },
                 enabled = previewIsCurrent && !sharing,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Share,
@@ -256,7 +292,11 @@ fun VerseCardScreen(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.size(8.dp))
-                Text(LocalizedText("കാർഡ് പങ്കുവെക്കുക", "Share card").get(language))
+                Text(
+                    text = LocalizedText("പങ്കുവെക്കുക", "Share card").get(language),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             OutlinedButton(
                 onClick = {
@@ -271,10 +311,17 @@ fun VerseCardScreen(
                         shareBody
                     )
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
             ) {
-                Text(LocalizedText("വാചകമായി", "Share as text").get(language))
+                Text(
+                    text = LocalizedText("വാചകമായി", "Share as text").get(language),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
+        }
         }
     }
 }
@@ -282,6 +329,7 @@ fun VerseCardScreen(
 @Composable
 private fun BackgroundThumbnail(
     fileName: String,
+    label: String,
     selected: Boolean,
     onClick: () -> Unit
 ) {
@@ -308,12 +356,13 @@ private fun BackgroundThumbnail(
                     Modifier
                 }
             )
+            .semantics { this.selected = selected }
             .clickable { onClick() }
     ) {
         thumbnail?.let { bitmap ->
             Image(
                 bitmap = bitmap.asImageBitmap(),
-                contentDescription = null,
+                contentDescription = label,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )

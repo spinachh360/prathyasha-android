@@ -6,13 +6,16 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.prathyasha.prayer.MainActivity
 import com.prathyasha.prayer.R
+import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.PrathyashaContent
+import java.util.Calendar
 
 class ReminderReceiver : BroadcastReceiver() {
 
@@ -25,12 +28,13 @@ class ReminderReceiver : BroadcastReceiver() {
         val slot = PrathyashaContent.reminderSlots.firstOrNull { it.id == slotId }
             ?: PrathyashaContent.reminderSlots.first()
 
+        val quote = pickDailyVerseQuote(slot.id, lang)
         val title = if (isTest) {
-            if (lang.code == "ml") "പ്രത്യാശ • പ്രാർത്ഥനാ ഓർമ്മപ്പെടുത്തൽ" else "Prathyasha • Prayer Reminder"
+            if (lang == AppLanguage.ML) "പ്രത്യാശ • ഇന്നത്തെ വചനം" else "Prathyasha • Daily Word"
         } else {
-            slot.title.get(lang)
+            "${if (lang == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha"} • ${slot.title.get(lang)}"
         }
-        val message = slot.message.get(lang)
+        val message = quote ?: slot.message.get(lang)
 
         showNotification(context, if (isTest) 9999 else slot.id, title, message)
 
@@ -49,16 +53,31 @@ class ReminderReceiver : BroadcastReceiver() {
         const val CHANNEL_ID = "prathyasha_prayer_reminders"
         const val EXTRA_SLOT_ID = "extra_slot_id"
         const val EXTRA_IS_TEST = "extra_is_test"
+        private const val ACCENT_FOREST = 0xFF1B4332.toInt()
+
+        internal fun pickDailyVerseQuote(
+            slotId: Int,
+            language: AppLanguage,
+            dayOfYear: Int = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+        ): String? {
+            val verses = PrathyashaContent.dailyVerses
+            if (verses.isEmpty()) return null
+            // Offset night/afternoon slots so morning and night show distinct verses
+            val offset = if (slotId >= 1003) 1 else 0
+            val idx = Math.floorMod(dayOfYear + offset, verses.size)
+            val v = verses[idx]
+            return "“${v.verse.get(language)}” — ${v.reference.get(language)}"
+        }
 
         fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "Daily Prayer Reminders",
+                    "Daily Bible & Prayer Reminders",
                     NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "Gentle reminders for Morning Prayer, Angelus, Rosary, and Night Prayer."
+                    description = "Gentle morning and night Bible quote reminders."
                 }
                 manager.createNotificationChannel(channel)
             }
@@ -77,18 +96,28 @@ class ReminderReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            val largeIcon = try {
+                BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+            } catch (_: Exception) {
+                null
+            }
+
+            val builder = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_prayer)
+                .setColor(ACCENT_FOREST)
                 .setContentTitle(title)
                 .setContentText(message)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(message))
                 .setContentIntent(pendingIntent)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .build()
+
+            if (largeIcon != null) {
+                builder.setLargeIcon(largeIcon)
+            }
 
             try {
-                NotificationManagerCompat.from(context).notify(notificationId, notification)
+                NotificationManagerCompat.from(context).notify(notificationId, builder.build())
             } catch (_: SecurityException) {
                 // Notification permission not granted yet
             }

@@ -77,8 +77,8 @@ object ReminderScheduler {
             prefs.isReminderEnabled(it.id, false)
         }
         if (!anyEnabled) {
-            // Enable the three primary daytime prayer reminders once the user opts in
-            listOf(1001, 1002, 1003).forEach { slotId ->
+            // Enable the two daily Bible quote reminders (9:30 AM & 9:30 PM local time)
+            listOf(1001, 1004).forEach { slotId ->
                 prefs.setReminderEnabled(slotId, true)
             }
         }

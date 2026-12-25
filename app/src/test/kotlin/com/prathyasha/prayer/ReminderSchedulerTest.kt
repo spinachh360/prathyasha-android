@@ -107,4 +107,30 @@ class ReminderSchedulerTest {
             )
         )
     }
+
+    @Test
+    fun computeBookProgressPercent_handlesEmptyPartialFullAndOverflow() {
+        assertEquals(0, com.prathyasha.prayer.data.AppPreferences.computeBookProgressPercent(0, 50))
+        assertEquals(0, com.prathyasha.prayer.data.AppPreferences.computeBookProgressPercent(5, 0))
+        assertEquals(24, com.prathyasha.prayer.data.AppPreferences.computeBookProgressPercent(12, 50))
+        assertEquals(100, com.prathyasha.prayer.data.AppPreferences.computeBookProgressPercent(50, 50))
+        assertEquals(100, com.prathyasha.prayer.data.AppPreferences.computeBookProgressPercent(60, 50))
+    }
+
+    @Test
+    fun pickDailyVerseQuote_returnsDistinctMorningAndNightQuotes() {
+        val morning = com.prathyasha.prayer.notifications.ReminderReceiver.pickDailyVerseQuote(
+            slotId = 1001,
+            language = com.prathyasha.prayer.data.AppLanguage.EN,
+            dayOfYear = 100
+        )
+        val night = com.prathyasha.prayer.notifications.ReminderReceiver.pickDailyVerseQuote(
+            slotId = 1004,
+            language = com.prathyasha.prayer.data.AppLanguage.EN,
+            dayOfYear = 100
+        )
+        org.junit.Assert.assertNotNull(morning)
+        org.junit.Assert.assertNotNull(night)
+        org.junit.Assert.assertNotEquals(morning, night)
+    }
 }

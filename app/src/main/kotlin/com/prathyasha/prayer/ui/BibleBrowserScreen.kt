@@ -44,6 +44,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
@@ -62,6 +64,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -160,6 +163,21 @@ fun BibleBrowserScreen(
     var autoStartTts by rememberSaveable { mutableStateOf(false) }
 
     var lastRead by remember { mutableStateOf(resolvedPrefs.getBibleLastRead()) }
+    var completedChaptersRaw by remember { mutableStateOf(resolvedPrefs.getAllCompletedBibleChapters()) }
+    val completedByBook = remember(completedChaptersRaw) {
+        buildMap<Int, MutableSet<Int>> {
+            completedChaptersRaw.forEach { key ->
+                val parts = key.split(':')
+                if (parts.size == 2) {
+                    val bId = parts[0].toIntOrNull()
+                    val ch = parts[1].toIntOrNull()
+                    if (bId != null && ch != null) {
+                        getOrPut(bId) { mutableSetOf() }.add(ch)
+                    }
+                }
+            }
+        }
+    }
     var bookSearchQuery by rememberSaveable { mutableStateOf("") }
     var showVerseSearchSheet by rememberSaveable { mutableStateOf(false) }
 
@@ -219,6 +237,7 @@ fun BibleBrowserScreen(
                 searchQuery = bookSearchQuery,
                 onSearchQueryChange = { bookSearchQuery = it },
                 lastRead = lastRead,
+                completedCounts = completedByBook.mapValues { it.value.size },
                 onOpenDrawer = onOpenDrawer,
                 onToggleLanguage = onToggleLanguage,
                 onListenClick = {
@@ -249,6 +268,7 @@ fun BibleBrowserScreen(
                         language = language,
                         book = activeBook,
                         highlightedChapter = if (lastRead?.first == activeBook.id) lastRead?.second else null,
+                        completedChapters = completedByBook[activeBook.id].orEmpty(),
                         onBack = { viewMode = BibleViewMode.HOME },
                         onSelectChapter = { ch ->
                             openReader(activeBook.id, ch, null, null, false)
@@ -260,11 +280,20 @@ fun BibleBrowserScreen(
 
             BibleViewMode.READER -> {
                 if (activeBook != null) {
+                    val isCurrentChapterCompleted = selectedChapter in completedByBook[activeBook.id].orEmpty()
                     BibleVerseReaderView(
                         language = language,
                         books = books,
                         book = activeBook,
                         chapter = selectedChapter,
+                        isChapterCompleted = isCurrentChapterCompleted,
+                        onToggleChapterCompleted = {
+                            completedChaptersRaw = resolvedPrefs.toggleBibleChapterCompleted(activeBook.id, selectedChapter)
+                        },
+                        onCompleteAndNavigateNext = { newBookId, newChapter ->
+                            completedChaptersRaw = resolvedPrefs.markBibleChapterCompleted(activeBook.id, selectedChapter)
+                            openReader(newBookId, newChapter, null, null, false)
+                        },
                         highlightFrom = activeHighlightFrom,
                         highlightTo = activeHighlightTo,
                         autoStartTts = autoStartTts,
@@ -310,6 +339,7 @@ private fun BibleHomeView(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     lastRead: Pair<Int, Int>?,
+    completedCounts: Map<Int, Int>,
     onOpenDrawer: () -> Unit,
     onToggleLanguage: () -> Unit,
     onListenClick: () -> Unit,
@@ -684,6 +714,7 @@ private fun BibleHomeView(
                         BibleBookRow(
                             book = book,
                             language = language,
+                            completedCount = completedCounts[book.id] ?: 0,
                             onClick = { onSelectBook(book) }
                         )
                     }
@@ -703,6 +734,7 @@ private fun BibleHomeView(
                         BibleBookRow(
                             book = book,
                             language = language,
+                            completedCount = completedCounts[book.id] ?: 0,
                             onClick = { onSelectBook(book) }
                         )
                     }
@@ -742,9 +774,19 @@ private fun TestamentSectionHeader(title: String) {
 private fun BibleBookRow(
     book: BibleBook,
     language: AppLanguage,
+    completedCount: Int = 0,
     onClick: () -> Unit
 ) {
-    val chapterSubtitle = if (language == AppLanguage.ML) {
+    val clampedCompleted = completedCount.coerceIn(0, book.chapterCount)
+    val percent = AppPreferences.computeBookProgressPercent(clampedCompleted, book.chapterCount)
+    val isFinished = clampedCompleted >= book.chapterCount && book.chapterCount > 0
+    val chapterSubtitle = if (clampedCompleted > 0) {
+        if (language == AppLanguage.ML) {
+            "$clampedCompleted/${book.chapterCount} അദ്ധ്യായങ്ങൾ വായിച്ചു"
+        } else {
+            "$clampedCompleted/${book.chapterCount} read • ${book.nameEn}"
+        }
+    } else if (language == AppLanguage.ML) {
         "${book.chapterCount} അദ്ധ്യായങ്ങൾ"
     } else {
         "${book.chapterCount} ${if (book.chapterCount == 1) "chapter" else "chapters"} • ${book.nameEn}"
@@ -752,7 +794,14 @@ private fun BibleBookRow(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isFinished) {
+                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            }
+        ),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
@@ -783,7 +832,56 @@ private fun BibleBookRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (clampedCompleted > 0) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    LinearProgressIndicator(
+                        progress = { clampedCompleted.toFloat() / book.chapterCount.coerceAtLeast(1) },
+                        color = if (isFinished) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                    )
+                }
             }
+            if (clampedCompleted > 0) {
+                Spacer(modifier = Modifier.width(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (isFinished) {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                    }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        if (isFinished) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(13.dp)
+                            )
+                        }
+                        Text(
+                            text = "$percent%",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isFinished) {
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            }
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
@@ -798,11 +896,15 @@ private fun BibleChapterPickerView(
     language: AppLanguage,
     book: BibleBook,
     highlightedChapter: Int?,
+    completedChapters: Set<Int> = emptySet(),
     onBack: () -> Unit,
     onSelectChapter: (Int) -> Unit,
     contentPadding: PaddingValues
 ) {
     val chapters = remember(book.id, book.chapterCount) { (1..book.chapterCount).toList() }
+    val completedCount = completedChapters.count { it in 1..book.chapterCount }
+    val progressPercent = AppPreferences.computeBookProgressPercent(completedCount, book.chapterCount)
+    val isBookFinished = completedCount >= book.chapterCount && book.chapterCount > 0
 
     Column(
         modifier = Modifier
@@ -848,6 +950,84 @@ private fun BibleChapterPickerView(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            if (completedCount > 0) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (isBookFinished) {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (isBookFinished) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                        Text(
+                            text = "$progressPercent%",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isBookFinished) {
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        // Clean reading progress strip for the book
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (isBookFinished) {
+                        if (language == AppLanguage.ML) "പുസ്തകം പൂർത്തിയാക്കി" else "Book completed"
+                    } else if (language == AppLanguage.ML) {
+                        "$completedCount / ${book.chapterCount} അദ്ധ്യായങ്ങൾ വായിച്ചു"
+                    } else {
+                        "$completedCount of ${book.chapterCount} chapters read"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isBookFinished) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (isBookFinished) FontWeight.SemiBold else FontWeight.Normal
+                )
+                Text(
+                    text = "$progressPercent%",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isBookFinished) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+                )
+            }
+            Spacer(modifier = Modifier.height(5.dp))
+            LinearProgressIndicator(
+                progress = { completedCount.toFloat() / book.chapterCount.coerceAtLeast(1) },
+                color = if (isBookFinished) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(4.dp))
+            )
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -866,19 +1046,20 @@ private fun BibleChapterPickerView(
         ) {
             items(chapters, key = { it }) { ch ->
                 val isCurrent = highlightedChapter == ch
+                val isCompleted = ch in completedChapters
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (isCurrent) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLowest
+                    color = when {
+                        isCurrent -> MaterialTheme.colorScheme.primary
+                        isCompleted -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                        else -> MaterialTheme.colorScheme.surfaceContainerLowest
                     },
                     border = BorderStroke(
                         width = if (isCurrent) 2.dp else 1.dp,
-                        color = if (isCurrent) {
-                            MaterialTheme.colorScheme.tertiary
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
+                        color = when {
+                            isCurrent -> MaterialTheme.colorScheme.tertiary
+                            isCompleted -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                            else -> MaterialTheme.colorScheme.outlineVariant
                         }
                     ),
                     modifier = Modifier
@@ -888,23 +1069,45 @@ private fun BibleChapterPickerView(
                         .clickable { onSelectChapter(ch) }
                         .semantics {
                             contentDescription = if (language == AppLanguage.ML) {
-                                "${book.nameMl} അദ്ധ്യായം $ch"
+                                "${book.nameMl} അദ്ധ്യായം $ch" + if (isCompleted) " വായിച്ചു" else ""
                             } else {
-                                "${book.nameEn} chapter $ch"
+                                "${book.nameEn} chapter $ch" + if (isCompleted) ", completed" else ""
                             }
                         }
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         Text(
                             text = "$ch",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isCurrent) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            }
+                            fontWeight = if (isCurrent || isCompleted) FontWeight.Bold else FontWeight.Medium,
+                            color = when {
+                                isCurrent -> MaterialTheme.colorScheme.onPrimary
+                                isCompleted -> MaterialTheme.colorScheme.onPrimaryContainer
+                                else -> MaterialTheme.colorScheme.onSurface
+                            },
+                            modifier = Modifier.align(Alignment.Center)
                         )
+                        if (isCompleted) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(5.dp)
+                                    .size(14.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isCurrent) MaterialTheme.colorScheme.tertiary
+                                        else MaterialTheme.colorScheme.primary
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(10.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -918,6 +1121,9 @@ private fun BibleVerseReaderView(
     books: List<BibleBook>,
     book: BibleBook,
     chapter: Int,
+    isChapterCompleted: Boolean = false,
+    onToggleChapterCompleted: () -> Unit = {},
+    onCompleteAndNavigateNext: (bookId: Int, chapter: Int) -> Unit = { _, _ -> },
     highlightFrom: Int?,
     highlightTo: Int?,
     autoStartTts: Boolean,
@@ -1350,17 +1556,64 @@ private fun BibleVerseReaderView(
                     Text(if (language == AppLanguage.ML) "മുൻ അദ്ധ്യായം" else "Previous")
                 }
 
-                Text(
-                    text = "$chapter / ${book.chapterCount}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (isChapterCompleted) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                    },
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = if (isChapterCompleted) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        }
+                    ),
+                    modifier = Modifier
+                        .heightIn(min = 36.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onToggleChapterCompleted() }
+                        .semantics {
+                            contentDescription = if (isChapterCompleted) {
+                                if (language == AppLanguage.ML) "വായിച്ചതായി അടയാളപ്പെടുത്തി" else "Marked as read, tap to undo"
+                            } else {
+                                if (language == AppLanguage.ML) "വായിച്ചതായി അടയാളപ്പെടുത്തുക" else "Mark chapter as read"
+                            }
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (isChapterCompleted) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                        Text(
+                            text = "$chapter / ${book.chapterCount}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isChapterCompleted) FontWeight.Bold else FontWeight.Medium,
+                            color = if (isChapterCompleted) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
 
                 TextButton(
                     onClick = {
                         nextTarget?.let { (bId, ch) ->
                             stopSpeaking()
-                            onNavigateChapter(bId, ch)
+                            onCompleteAndNavigateNext(bId, ch)
                         }
                     },
                     enabled = nextTarget != null,

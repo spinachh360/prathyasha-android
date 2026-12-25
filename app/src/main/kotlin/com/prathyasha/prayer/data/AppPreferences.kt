@@ -303,6 +303,38 @@ class AppPreferences(context: Context) {
         return if (bookId > 0 && chapter > 0) bookId to chapter else null
     }
 
+    fun getAllCompletedBibleChapters(): Set<String> {
+        return prefs.getStringSet(KEY_BIBLE_COMPLETED_CHAPTERS, emptySet())?.toSet() ?: emptySet()
+    }
+
+    fun getCompletedBibleChapters(bookId: Int): Set<Int> {
+        val prefix = "$bookId:"
+        return getAllCompletedBibleChapters()
+            .asSequence()
+            .filter { it.startsWith(prefix) }
+            .mapNotNull { it.removePrefix(prefix).toIntOrNull() }
+            .toSet()
+    }
+
+    fun markBibleChapterCompleted(bookId: Int, chapter: Int): Set<String> {
+        if (bookId <= 0 || chapter <= 0) return getAllCompletedBibleChapters()
+        val updated = getAllCompletedBibleChapters().toMutableSet()
+        updated.add("$bookId:$chapter")
+        prefs.edit().putStringSet(KEY_BIBLE_COMPLETED_CHAPTERS, updated).apply()
+        return updated.toSet()
+    }
+
+    fun toggleBibleChapterCompleted(bookId: Int, chapter: Int): Set<String> {
+        if (bookId <= 0 || chapter <= 0) return getAllCompletedBibleChapters()
+        val key = "$bookId:$chapter"
+        val updated = getAllCompletedBibleChapters().toMutableSet()
+        if (!updated.add(key)) {
+            updated.remove(key)
+        }
+        prefs.edit().putStringSet(KEY_BIBLE_COMPLETED_CHAPTERS, updated).apply()
+        return updated.toSet()
+    }
+
     companion object {
         const val PREFS_SETTINGS_NAME = "prathyasha_prefs"
         const val PREFS_NOTES_NAME = "prathyasha_notes_private"
@@ -342,6 +374,15 @@ class AppPreferences(context: Context) {
         private const val KEY_ROSARY_IN_PROGRESS_MEDITATIVE = "rosary_in_progress_meditative"
         private const val KEY_BIBLE_LAST_BOOK_ID = "bible_last_book_id"
         private const val KEY_BIBLE_LAST_CHAPTER = "bible_last_chapter"
+        private const val KEY_BIBLE_COMPLETED_CHAPTERS = "bible_completed_chapters"
+
+        /**
+         * Computes 0..100 integer completion percentage for a Bible book.
+         */
+        internal fun computeBookProgressPercent(completedCount: Int, totalChapters: Int): Int {
+            if (totalChapters <= 0 || completedCount <= 0) return 0
+            return ((completedCount.coerceAtMost(totalChapters) * 100f) / totalChapters).toInt()
+        }
 
         /**
          * Returns a 7-element Sunday..Saturday completion list for the week containing [referenceTimeMillis].
