@@ -1,5 +1,6 @@
 package com.prathyasha.prayer.ui
 
+import android.content.Intent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.activity.compose.BackHandler
@@ -1153,9 +1154,10 @@ private fun BibleVerseReaderView(
 
     DisposableEffect(context) {
         var engine: TextToSpeech? = null
+        val mlLocale = Locale.forLanguageTag("ml-IN")
         engine = TextToSpeech(context.applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val res = engine?.setLanguage(Locale.forLanguageTag("ml-IN"))
+                val res = engine?.setLanguage(mlLocale)
                 if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
                     ttsReady = false
                     ttsUnavailableReason = if (language == AppLanguage.ML) {
@@ -1164,7 +1166,27 @@ private fun BibleVerseReaderView(
                         "Malayalam (ml-IN) Text-to-Speech voice data is unavailable on this device. Install Malayalam voice data in system TTS settings to listen."
                     }
                 } else {
-                    engine?.setSpeechRate(0.92f)
+                    // Pick the highest-quality local ml-IN voice installed (preferring offline voices)
+                    try {
+                        val bestVoice = engine?.voices
+                            ?.asSequence()
+                            ?.filter { it.locale.language == mlLocale.language }
+                            ?.sortedWith(
+                                compareByDescending<android.speech.tts.Voice> {
+                                    it.locale.country.equals("IN", ignoreCase = true)
+                                }
+                                    .thenByDescending { !it.isNetworkConnectionRequired }
+                                    .thenByDescending { it.quality }
+                            )
+                            ?.firstOrNull()
+                        if (bestVoice != null) {
+                            engine?.voice = bestVoice
+                        }
+                    } catch (_: Exception) {
+                        // Fall back to default engine voice silently
+                    }
+                    engine?.setSpeechRate(0.88f)
+                    engine?.setPitch(0.98f)
                     ttsReady = true
                     ttsUnavailableReason = null
                 }
@@ -1204,8 +1226,8 @@ private fun BibleVerseReaderView(
         ttsEngine = engine
 
         onDispose {
-            engine?.stop()
-            engine?.shutdown()
+            engine.stop()
+            engine.shutdown()
             ttsEngine = null
             isSpeaking = false
             speakingVerseIndex = -1
@@ -1227,6 +1249,10 @@ private fun BibleVerseReaderView(
             verses.forEachIndexed { idx, v ->
                 val queueMode = if (idx == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
                 engine.speak(v.text, queueMode, null, "v_$idx")
+                if (idx < verses.lastIndex) {
+                    // Brief natural breathing pause between verses
+                    engine.playSilentUtterance(450L, TextToSpeech.QUEUE_ADD, "p_$idx")
+                }
             }
         }
     }
@@ -1422,11 +1448,36 @@ private fun BibleVerseReaderView(
                         tint = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier.size(20.dp)
                     )
-                    Text(
-                        text = ttsUnavailableReason.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = ttsUnavailableReason.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        TextButton(
+                            onClick = {
+                                try {
+                                    context.startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+                                } catch (_: Exception) {
+                                    // Settings activity unavailable on this device
+                                }
+                            },
+                            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp),
+                            modifier = Modifier.heightIn(min = 36.dp)
+                        ) {
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "വോയ്സ് ക്രമീകരണം തുറക്കുക →"
+                                } else {
+                                    "Open Voice Settings →"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+                    }
                 }
             }
         }

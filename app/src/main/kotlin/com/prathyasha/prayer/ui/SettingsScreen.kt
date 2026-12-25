@@ -452,7 +452,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(
-                            text = if (language == AppLanguage.ML) "പ്രത്യാശ (Prathyasha) v1.2.0" else "Prathyasha (പ്രത്യാശ) v1.2.0",
+                            text = if (language == AppLanguage.ML) "പ്രത്യാശ (Prathyasha) v1.3.0" else "Prathyasha (പ്രത്യാശ) v1.3.0",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
