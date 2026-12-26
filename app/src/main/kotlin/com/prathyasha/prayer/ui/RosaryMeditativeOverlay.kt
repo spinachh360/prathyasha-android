@@ -233,9 +233,13 @@ fun RosaryMeditativeOverlay(
     // Mystery selector + meditation drawers.
     var showMysteryDrawer by remember { mutableStateOf(false) }
     var showMeditationDrawer by remember { mutableStateOf(false) }
-    val completedDecades = remember { mutableStateOf<Set<Int>>(emptySet()) }
+    var completedDecades by androidx.compose.runtime.saveable.rememberSaveable(mysterySet) {
+        mutableStateOf(IntArray(0))
+    }
     LaunchedEffect(phase, decadeIndex) {
-        if (phase == 13) completedDecades.value = completedDecades.value + decadeIndex
+        if (phase == 13 && decadeIndex !in completedDecades) {
+            completedDecades = (completedDecades.toSet() + decadeIndex).toIntArray()
+        }
     }
 
     // Slow sway for god rays + continuous drift clock for embers.
@@ -512,7 +516,7 @@ fun RosaryMeditativeOverlay(
                     IconButton(
                         onClick = { showMysteryDrawer = true },
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.14f))
                             .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -521,7 +525,7 @@ fun RosaryMeditativeOverlay(
                             imageVector = Icons.Rounded.Menu,
                             contentDescription = LocalizedText("രഹസ്യങ്ങൾ", "Mysteries").get(language),
                             tint = Color.White,
-                            modifier = Modifier.size(19.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                     }
@@ -530,7 +534,7 @@ fun RosaryMeditativeOverlay(
                         IconButton(
                             onClick = { showMeditationDrawer = true },
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = 0.14f))
                                 .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -541,7 +545,7 @@ fun RosaryMeditativeOverlay(
                                     "ധ്യാനവാക്യം", "Meditation"
                                 ).get(language),
                                 tint = Color.White.copy(alpha = 0.85f),
-                                modifier = Modifier.size(19.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                         // Phase 3: calming instrumental music toggle (no vocals).
@@ -558,7 +562,7 @@ fun RosaryMeditativeOverlay(
                                 }
                             },
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = if (music.playing) 0.28f else 0.14f))
                                 .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -584,7 +588,7 @@ fun RosaryMeditativeOverlay(
                         IconButton(
                             onClick = { showPrayerText = !showPrayerText },
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = if (showPrayerText) 0.14f else 0.28f))
                                 .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -764,14 +768,14 @@ fun RosaryMeditativeOverlay(
                         // Cord: smooth loop through the beads, dipping to the
                         // crossing point between the two bottom beads.
                         val cordPath = Path()
-                        val loopPts = beadCenters.subList(0, 5) + crossPoint +
-                            beadCenters.subList(5, 10)
+                        val loopPts = listOf(crossPoint) + beadCenters.subList(5, 10) +
+                            beadCenters.subList(0, 5)
                         cordPath.moveTo(loopPts[0].x, loopPts[0].y)
                         for (i in loopPts.indices) {
                             val cur = loopPts[i]
                             val next = loopPts[(i + 1) % loopPts.size]
                             val mid = Offset((cur.x + next.x) / 2f, (cur.y + next.y) / 2f)
-                            cordPath.quadraticBezierTo(cur.x, cur.y, mid.x, mid.y)
+                            cordPath.quadraticTo(cur.x, cur.y, mid.x, mid.y)
                         }
                         cordPath.close()
                         // Braided cord to suit wooden beads: dark brown
@@ -843,7 +847,7 @@ fun RosaryMeditativeOverlay(
                             drawCircle(
                                 brush = Brush.radialGradient(
                                     colors = listOf(
-                                        GoldBright.copy(alpha = (0.34f + 0.16f * sin(celebration.value * 12.56f).toFloat()) * completeProgress),
+                                        GoldBright.copy(alpha = (0.34f + 0.16f * sin(celebration.value * 12.56f)) * completeProgress),
                                         Color.Transparent
                                     ),
                                     center = Offset(cx, cy),
@@ -857,7 +861,7 @@ fun RosaryMeditativeOverlay(
                             for (r in 0 until 12) {
                                 val a = (r * 30f + rayTurn) * PI / 180.0
                                 drawLine(
-                                    color = GoldGlow.copy(alpha = (0.10f + 0.05f * sin(celebration.value * 12.56f + r).toFloat()) * completeProgress),
+                                    color = GoldGlow.copy(alpha = (0.10f + 0.05f * sin(celebration.value * 12.56f + r)) * completeProgress),
                                     start = Offset(
                                         cx + (ringRadius * 0.55f * cos(a)).toFloat(),
                                         cy + (ringRadius * 0.55f * sin(a)).toFloat()
@@ -924,7 +928,7 @@ fun RosaryMeditativeOverlay(
                         // only cross; it glows and swells gently when the
                         // decade completes (never a second cross).
                         val crossPulse = 1f + 0.045f *
-                            sin(celebration.value * 12.56f).toFloat() * completeProgress
+                            sin(celebration.value * 12.56f) * completeProgress
                         drawOrnateCross(
                             center = hangingCrossCenter,
                             heightPx = (56f + 16f * completeProgress).dp.toPx() * crossPulse,
@@ -1190,7 +1194,7 @@ fun RosaryMeditativeOverlay(
                             1.dp, themeAccent.copy(alpha = 0.25f),
                             RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                         )
-                        .clickable { }
+                        .pointerInput(Unit) { detectTapGestures { } }
                         .navigationBarsPadding()
                         .padding(horizontal = 20.dp, vertical = 18.dp)
                 ) {
@@ -1211,7 +1215,7 @@ fun RosaryMeditativeOverlay(
                     Spacer(modifier = Modifier.height(12.dp))
                     mysterySet.mysteries.forEachIndexed { idx, m ->
                         val isActive = idx == decadeIndex
-                        val isDone = idx in completedDecades.value
+                        val isDone = idx in completedDecades
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1278,7 +1282,7 @@ fun RosaryMeditativeOverlay(
                             1.dp, themeAccent.copy(alpha = 0.25f),
                             RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
                         )
-                        .clickable { }
+                        .pointerInput(Unit) { detectTapGestures { } }
                         .navigationBarsPadding()
                         .padding(horizontal = 22.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -1629,34 +1633,34 @@ private fun DrawScope.drawOrnateCross(
     val path = Path().apply {
         // Top tip (flared), left to right with a gently domed top edge.
         moveTo(-flare, top + 0.03f * h)
-        quadraticBezierTo(-flare, top, -flare * 0.45f, top)
-        quadraticBezierTo(0f, top - 0.018f * h, flare * 0.45f, top)
-        quadraticBezierTo(flare, top, flare, top + 0.03f * h)
+        quadraticTo(-flare, top, -flare * 0.45f, top)
+        quadraticTo(0f, top - 0.018f * h, flare * 0.45f, top)
+        quadraticTo(flare, top, flare, top + 0.03f * h)
         // Concave neck into the right side of the shaft.
-        quadraticBezierTo(flare * 0.92f, top + 0.10f * h, shaft, top + 0.14f * h)
+        quadraticTo(flare * 0.92f, top + 0.10f * h, shaft, top + 0.14f * h)
         lineTo(shaft, barY - armHalf)
         // Out along the top of the crossbar, flaring at the right tip.
-        quadraticBezierTo(arm * 0.72f, barY - armHalf, arm - 0.03f * h, barY - armFlare)
-        quadraticBezierTo(arm, barY - armFlare, arm, barY - armFlare * 0.45f)
-        quadraticBezierTo(arm + 0.018f * h, barY, arm, barY + armFlare * 0.45f)
-        quadraticBezierTo(arm, barY + armFlare, arm - 0.03f * h, barY + armFlare)
-        quadraticBezierTo(arm * 0.72f, barY + armHalf, shaft, barY + armHalf)
+        quadraticTo(arm * 0.72f, barY - armHalf, arm - 0.03f * h, barY - armFlare)
+        quadraticTo(arm, barY - armFlare, arm, barY - armFlare * 0.45f)
+        quadraticTo(arm + 0.018f * h, barY, arm, barY + armFlare * 0.45f)
+        quadraticTo(arm, barY + armFlare, arm - 0.03f * h, barY + armFlare)
+        quadraticTo(arm * 0.72f, barY + armHalf, shaft, barY + armHalf)
         // Down the shaft, flaring into the bottom tip.
         lineTo(shaft, bottom - 0.14f * h)
-        quadraticBezierTo(flare * 0.92f, bottom - 0.10f * h, flare, bottom - 0.03f * h)
-        quadraticBezierTo(flare, bottom, flare * 0.45f, bottom)
-        quadraticBezierTo(0f, bottom + 0.018f * h, -flare * 0.45f, bottom)
-        quadraticBezierTo(-flare, bottom, -flare, bottom - 0.03f * h)
-        quadraticBezierTo(-flare * 0.92f, bottom - 0.10f * h, -shaft, bottom - 0.14f * h)
+        quadraticTo(flare * 0.92f, bottom - 0.10f * h, flare, bottom - 0.03f * h)
+        quadraticTo(flare, bottom, flare * 0.45f, bottom)
+        quadraticTo(0f, bottom + 0.018f * h, -flare * 0.45f, bottom)
+        quadraticTo(-flare, bottom, -flare, bottom - 0.03f * h)
+        quadraticTo(-flare * 0.92f, bottom - 0.10f * h, -shaft, bottom - 0.14f * h)
         lineTo(-shaft, barY + armHalf)
         // Left crossbar tip, mirrored.
-        quadraticBezierTo(-arm * 0.72f, barY + armHalf, -arm + 0.03f * h, barY + armFlare)
-        quadraticBezierTo(-arm, barY + armFlare, -arm, barY + armFlare * 0.45f)
-        quadraticBezierTo(-arm - 0.018f * h, barY, -arm, barY - armFlare * 0.45f)
-        quadraticBezierTo(-arm, barY - armFlare, -arm + 0.03f * h, barY - armFlare)
-        quadraticBezierTo(-arm * 0.72f, barY - armHalf, -shaft, barY - armHalf)
+        quadraticTo(-arm * 0.72f, barY + armHalf, -arm + 0.03f * h, barY + armFlare)
+        quadraticTo(-arm, barY + armFlare, -arm, barY + armFlare * 0.45f)
+        quadraticTo(-arm - 0.018f * h, barY, -arm, barY - armFlare * 0.45f)
+        quadraticTo(-arm, barY - armFlare, -arm + 0.03f * h, barY - armFlare)
+        quadraticTo(-arm * 0.72f, barY - armHalf, -shaft, barY - armHalf)
         lineTo(-shaft, top + 0.14f * h)
-        quadraticBezierTo(-flare * 0.92f, top + 0.10f * h, -flare, top + 0.03f * h)
+        quadraticTo(-flare * 0.92f, top + 0.10f * h, -flare, top + 0.03f * h)
         close()
     }
 
