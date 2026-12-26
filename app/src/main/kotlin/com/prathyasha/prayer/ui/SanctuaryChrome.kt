@@ -504,7 +504,6 @@ fun AnimatedSanctuaryNavBar(
                             alpha = pillAlpha
                         }
                         .width(tabWidth)
-                        .fillMaxHeight()
                         .padding(horizontal = 6.dp, vertical = 4.dp),
                     contentAlignment = Alignment.TopCenter
                 ) {
@@ -520,8 +519,8 @@ fun AnimatedSanctuaryNavBar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .fillMaxHeight(),
-                    verticalAlignment = Alignment.CenterVertically
+                        .heightIn(min = 56.dp),
+                    verticalAlignment = Alignment.Top
                 ) {
                     tabs.forEachIndexed { index, tab ->
                         val isSelected = selectedIndex == index
@@ -555,7 +554,8 @@ fun AnimatedSanctuaryNavBar(
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight()
+                                .heightIn(min = 56.dp)
+                                .padding(top = 4.dp, bottom = 2.dp)
                                 .semantics(mergeDescendants = true) {
                                     role = Role.Tab
                                     selected = isSelected
@@ -573,7 +573,7 @@ fun AnimatedSanctuaryNavBar(
                                     }
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                            verticalArrangement = Arrangement.Top
                         ) {
                             Box(
                                 modifier = Modifier.height(29.dp),
