@@ -128,7 +128,7 @@ fun VerseCardScreen(
         verse, language, template, format, selectedBackground
     ) {
         val bitmap = withContext(Dispatchers.Default) {
-            VerseCardRenderer.render(context, verse, language, template, selectedBackground, format)
+            VerseCardRenderer.renderPreview(context, verse, language, template, selectedBackground, format)
         }
         value = bitmap
         renderedKey = renderKey
@@ -324,11 +324,19 @@ fun VerseCardScreen(
         ) {
             Button(
                 onClick = {
-                    val bitmap = preview ?: return@Button
+                    if (preview == null) return@Button
                     if (sharing) return@Button
                     sharing = true
                     scope.launch {
                         try {
+                            // Preview is display-size; export renders
+                            // full-size only now, on share.
+                            val bitmap = withContext(Dispatchers.Default) {
+                                VerseCardRenderer.render(
+                                    context, verse, language, template,
+                                    selectedBackground, format
+                                )
+                            }
                             // Short caption only — no link; image is the branding.
                             val caption = VerseCardSpec.shareCaption(
                                 verse.verse.get(language),

@@ -215,3 +215,20 @@ fun KeepScreenOn() {
         }
     }
 }
+
+/**
+ * True when the system animator duration scale is 0 (Developer options /
+ * accessibility "remove animations"). Decorative infinite motion must
+ * stop entirely in that case; state changes snap instead of animating.
+ */
+@Composable
+fun rememberReducedMotion(): Boolean {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember(context) {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        ) == 0f
+    }
+}

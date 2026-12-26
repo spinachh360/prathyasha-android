@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -74,8 +73,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -173,17 +171,27 @@ fun RosaryMeditativeOverlay(
     val tapRipple = remember { Animatable(1f) }
     val beadBurst = remember { Animatable(1f) }
 
+    // Reduced motion (system animator scale = 0): all decorative
+    // infinite motion stops; finite transitions snap.
+    val reducedMotion = rememberReducedMotion()
+
     // Slow breathing glow (4s cycle) for a calming, meditative feel.
+    // Kept as State and read only in draw/graphicsLayer phases, so the
+    // infinite animation never recomposes the overlay.
     val breathing = rememberInfiniteTransition(label = "rosary_breathing")
-    val breathScale by breathing.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.02f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 4000, easing = SanctuaryMotion.EaseInOut),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "rosary_breath_scale"
-    )
+    val breathScaleState = if (reducedMotion) {
+        remember { mutableStateOf(1f) }
+    } else {
+        breathing.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.02f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 4000, easing = SanctuaryMotion.EaseInOut),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "rosary_breath_scale"
+        )
+    }
 
     val mystery = mysterySet.mysteries[decadeIndex]
     val completedBeads = when {
@@ -200,13 +208,18 @@ fun RosaryMeditativeOverlay(
     val advanceAt: (Offset) -> Unit = { touchPos ->
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         lastTapOffset = touchPos
-        scope.launch {
-            tapRipple.snapTo(0f)
-            tapRipple.animateTo(1f, tween(durationMillis = 2000, easing = SanctuaryMotion.EaseInOut))
-        }
-        scope.launch {
-            beadBurst.snapTo(0f)
-            beadBurst.animateTo(1f, tween(durationMillis = 2100, easing = SanctuaryMotion.EaseInOut))
+        if (reducedMotion) {
+            scope.launch { tapRipple.snapTo(1f) }
+            scope.launch { beadBurst.snapTo(1f) }
+        } else {
+            scope.launch {
+                tapRipple.snapTo(0f)
+                tapRipple.animateTo(1f, tween(durationMillis = 2000, easing = SanctuaryMotion.EaseInOut))
+            }
+            scope.launch {
+                beadBurst.snapTo(0f)
+                beadBurst.animateTo(1f, tween(durationMillis = 2100, easing = SanctuaryMotion.EaseInOut))
+            }
         }
 
         if (phase < 13) {
@@ -225,10 +238,10 @@ fun RosaryMeditativeOverlay(
 
     // Per-decade theme, smoothly cross-faded (~1.4s) between mysteries.
     val theme = DecadeThemes[decadeIndex]
-    val themeAccent by animateColorAsState(theme.accent, tween(1400), label = "decade_accent")
-    val themeBgTop by animateColorAsState(theme.bgTop, tween(1400), label = "decade_bg_top")
-    val themeBgMid by animateColorAsState(theme.bgMid, tween(1400), label = "decade_bg_mid")
-    val themeBgBottom by animateColorAsState(theme.bgBottom, tween(1400), label = "decade_bg_bottom")
+    val themeAccent by animateColorAsState(theme.accent, tween(if (reducedMotion) 0 else 1400), label = "decade_accent")
+    val themeBgTop by animateColorAsState(theme.bgTop, tween(if (reducedMotion) 0 else 1400), label = "decade_bg_top")
+    val themeBgMid by animateColorAsState(theme.bgMid, tween(if (reducedMotion) 0 else 1400), label = "decade_bg_mid")
+    val themeBgBottom by animateColorAsState(theme.bgBottom, tween(if (reducedMotion) 0 else 1400), label = "decade_bg_bottom")
 
     // Mystery selector + meditation drawers.
     var showMysteryDrawer by remember { mutableStateOf(false) }
@@ -244,42 +257,57 @@ fun RosaryMeditativeOverlay(
 
     // Slow sway for god rays + continuous drift clock for embers.
     val ambient = rememberInfiniteTransition(label = "rosary_ambient")
-    val raySway by ambient.animateFloat(
-        initialValue = -4f, targetValue = 4f,
-        animationSpec = infiniteRepeatable(tween(14000, easing = SanctuaryMotion.EaseInOut), RepeatMode.Reverse),
-        label = "god_ray_sway"
-    )
-    val emberClock by ambient.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(60000, easing = LinearEasing), RepeatMode.Restart),
-        label = "ember_clock"
-    )
-    val nextHintPulse by ambient.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2400, easing = SanctuaryMotion.EaseInOut), RepeatMode.Reverse),
-        label = "next_bead_hint"
-    )
-    val progressFraction by animateFloatAsState(
+    // State objects, read only inside Canvas draw blocks below.
+    val raySwayState = if (reducedMotion) {
+        remember { mutableStateOf(0f) }
+    } else {
+        ambient.animateFloat(
+            initialValue = -4f, targetValue = 4f,
+            animationSpec = infiniteRepeatable(tween(14000, easing = SanctuaryMotion.EaseInOut), RepeatMode.Reverse),
+            label = "god_ray_sway"
+        )
+    }
+    val emberClockState = if (reducedMotion) {
+        remember { mutableStateOf(0f) }
+    } else {
+        ambient.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(60000, easing = LinearEasing), RepeatMode.Restart),
+            label = "ember_clock"
+        )
+    }
+    val nextHintPulseState = if (reducedMotion) {
+        remember { mutableStateOf(0.5f) }
+    } else {
+        ambient.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(2400, easing = SanctuaryMotion.EaseInOut), RepeatMode.Reverse),
+            label = "next_bead_hint"
+        )
+    }
+    val progressFractionState = animateFloatAsState(
         targetValue = completedBeads / 10f,
-        animationSpec = tween(650, easing = SanctuaryMotion.EaseOut),
+        animationSpec = tween(if (reducedMotion) 0 else 650, easing = SanctuaryMotion.EaseOut),
         label = "decade_progress"
     )
     // Arch intro (phase 0) morphs into the circular bead ring on first tap.
     val introProgress by animateFloatAsState(
         targetValue = if (phase == 0) 0f else 1f,
-        animationSpec = tween(durationMillis = 900, easing = SanctuaryMotion.EaseInOut),
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else 900, easing = SanctuaryMotion.EaseInOut),
         label = "rosary_arch_morph"
     )
     val completeProgress by animateFloatAsState(
         targetValue = if (phase == 13) 1f else 0f,
-        animationSpec = tween(durationMillis = 1200, easing = SanctuaryMotion.EaseInOut),
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else 1200, easing = SanctuaryMotion.EaseInOut),
         label = "rosary_complete_glow"
     )
     // Decade-complete celebration: one slow golden light trail around the
     // ring (~3.2s). Purely decorative; tap-to-advance works throughout.
     val celebration = remember { Animatable(0f) }
     LaunchedEffect(phase, decadeIndex) {
-        if (phase == 13) {
+        if (phase == 13 && reducedMotion) {
+            celebration.snapTo(1f)
+        } else if (phase == 13) {
             celebration.snapTo(0f)
             celebration.animateTo(
                 1f,
@@ -374,16 +402,31 @@ fun RosaryMeditativeOverlay(
                 }
         ) {
             // Ambient aura + subtle stardust + finger-tap ripple ring
-            val auraAlpha by animateFloatAsState(
+            val auraAlphaState = animateFloatAsState(
                 targetValue = if (phase == 13) 0.38f else 0.14f + (completedBeads * 0.018f),
-                animationSpec = tween(420, easing = SanctuaryMotion.EaseOut),
+                animationSpec = tween(if (reducedMotion) 0 else 420, easing = SanctuaryMotion.EaseOut),
                 label = "meditative_aura"
             )
-            Canvas(modifier = Modifier.fillMaxSize()) {
+            // Ambient layer: brushes/ember params cached with
+            // drawWithCache (rebuilt only on size/accent change);
+            // animated values are read in the draw phase only.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithCache {
+                        val rayBrush = Brush.verticalGradient(
+                            colors = listOf(
+                                themeAccent.copy(alpha = 0.075f),
+                                Color.Transparent
+                            ),
+                            startY = 0f,
+                            endY = size.height * 0.78f
+                        )
+                        onDrawBehind {
                 // God rays from top centre, slow sway, very subtle.
                 val rayOrigin = Offset(size.width / 2f, -size.height * 0.06f)
                 for (r in 0 until 5) {
-                    val baseAngle = -26f + r * 13f + raySway
+                    val baseAngle = -26f + r * 13f + raySwayState.value
                     val spread = 4.5f
                     val len = size.height * 0.78f
                     fun rayPoint(deg: Float): Offset {
@@ -399,26 +442,16 @@ fun RosaryMeditativeOverlay(
                         lineTo(rayPoint(baseAngle + spread).x, rayPoint(baseAngle + spread).y)
                         close()
                     }
-                    drawPath(
-                        path = wedge,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                themeAccent.copy(alpha = 0.075f),
-                                Color.Transparent
-                            ),
-                            startY = 0f,
-                            endY = len
-                        )
-                    )
+                    drawPath(path = wedge, brush = rayBrush)
                 }
 
                 val center = Offset(size.width / 2f, size.height * 0.36f)
                 val auraRadius = size.minDimension * 0.68f *
-                    breathScale
+                    breathScaleState.value
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            themeAccent.copy(alpha = auraAlpha),
+                            themeAccent.copy(alpha = auraAlphaState.value),
                             Color.Transparent
                         ),
                         center = center,
@@ -434,13 +467,13 @@ fun RosaryMeditativeOverlay(
                     val depth = 0.25f + ((i * 29) % 10) / 10f * 0.75f
                     val fx = ((i * 73 + 13) % 100) / 100f
                     val fy0 = ((i * 37 + 11) % 100) / 100f
-                    val rise = (emberClock * (0.25f + depth * 0.55f)) % 1f
+                    val rise = (emberClockState.value * (0.25f + depth * 0.55f)) % 1f
                     var fy = fy0 - rise
                     if (fy < 0f) fy += 1f
-                    val sway = sin((emberClock * 6.28f + i * 1.3f).toDouble()).toFloat() *
+                    val sway = sin((emberClockState.value * 6.28f + i * 1.3f).toDouble()).toFloat() *
                         6.dp.toPx() * depth
                     val twinkle = 0.6f + 0.4f *
-                        sin((emberClock * 25f + i * 2.1f).toDouble()).toFloat()
+                        sin((emberClockState.value * 25f + i * 2.1f).toDouble()).toFloat()
                     drawCircle(
                         color = themeAccent.copy(
                             alpha = (0.04f + depth * 0.13f) * twinkle
@@ -481,7 +514,9 @@ fun RosaryMeditativeOverlay(
                         center = lastTapOffset
                     )
                 }
-            }
+                        }
+                    }
+            )
 
             Column(
                 modifier = Modifier
@@ -654,8 +689,14 @@ fun RosaryMeditativeOverlay(
                         modifier = Modifier
                             .fillMaxWidth(artWidthFraction)
                             .aspectRatio(artAspect)
-                            .offset(y = (-58f * introProgress).dp)
-                            .scale(breathScale)
+                            .graphicsLayer {
+                                // Draw-phase reads: breathing scale
+                                // never recomposes the overlay.
+                                val breath = breathScaleState.value
+                                scaleX = breath
+                                scaleY = breath
+                                translationY = (-58f * introProgress).dp.toPx()
+                            }
                             .clip(archShape)
                             .border(
                                 width = 1.dp,
@@ -741,7 +782,7 @@ fun RosaryMeditativeOverlay(
                     Canvas(
                         modifier = Modifier
                             .fillMaxSize()
-                            .alpha(introProgress)
+                            .graphicsLayer { alpha = introProgress }
                     ) {
                         val cx = size.width / 2f
                         val cy = size.height * 0.34f
@@ -797,13 +838,13 @@ fun RosaryMeditativeOverlay(
                             )
                         )
                         // Progress arc following the teardrop cord.
-                        if (progressFraction > 0.001f) {
+                        if (progressFractionState.value > 0.001f) {
                             val measure = PathMeasure()
                             measure.setPath(cordPath, false)
                             val segment = Path()
                             measure.getSegment(
                                 0f,
-                                measure.length * progressFraction,
+                                measure.length * progressFractionState.value,
                                 segment,
                                 true
                             )
@@ -1021,9 +1062,9 @@ fun RosaryMeditativeOverlay(
                             if (isNext) {
                                 drawCircle(
                                     color = themeAccent.copy(
-                                        alpha = 0.35f + 0.40f * nextHintPulse
+                                        alpha = 0.35f + 0.40f * nextHintPulseState.value
                                     ),
-                                    radius = beadRadius * (1.45f + 0.22f * nextHintPulse),
+                                    radius = beadRadius * (1.45f + 0.22f * nextHintPulseState.value),
                                     center = beadCenter,
                                     style = Stroke(width = 1.6.dp.toPx())
                                 )

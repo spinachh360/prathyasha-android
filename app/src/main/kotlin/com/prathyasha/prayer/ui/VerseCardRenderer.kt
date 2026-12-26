@@ -11,6 +11,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.util.LruCache
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -49,6 +50,22 @@ object VerseCardRenderer {
     private const val GOLD_ON_CREAM = 0xFF8A6520.toInt() // SacredGold — AA on cream
     private const val WHITE = 0xFFFFFFFF.toInt()
 
+    /**
+     * Decoded backgrounds (thumbnails + card art) cached by file+sample
+     * size, ~8 MB. Cached bitmaps are shared: callers must NOT recycle
+     * bitmaps returned by [decodeBackground] / [renderPreview].
+     */
+    private val backgroundCache = object : LruCache<String, Bitmap>(8 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int =
+            (value.byteCount / 1024).coerceAtLeast(1)
+    }
+
+    /** Rendered display-size previews, ~12 MB; full-size renders are not cached. */
+    private val previewCache = object : LruCache<String, Bitmap>(12 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int =
+            (value.byteCount / 1024).coerceAtLeast(1)
+    }
+
     private const val JPEG_QUALITY = 85
     private const val JPEG_TARGET_BYTES = 300 * 1024
 
@@ -82,8 +99,14 @@ object VerseCardRenderer {
             ) {
                 sample *= 2
             }
+            val cacheKey = "$fileName@$sample"
+            backgroundCache.get(cacheKey)?.let { return it }
             val options = BitmapFactory.Options().apply { inSampleSize = sample }
-            context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
+            val decoded = context.assets.open(path).use {
+                BitmapFactory.decodeStream(it, null, options)
+            }
+            if (decoded != null) backgroundCache.put(cacheKey, decoded)
+            decoded
         } catch (e: Exception) {
             null
         }
@@ -115,9 +138,53 @@ object VerseCardRenderer {
             VerseCardTemplate.DARK_GREEN_GOLD ->
                 drawDarkGreenGold(canvas, format, background, label, verseText, reference)
         }
-        background?.recycle()
+        // Background bitmaps come from the LRU cache; never recycle them.
         return bitmap
     }
+
+    /**
+     * Display-size preview (max ~720 px wide) instead of holding the
+     * full export bitmap (up to 1080x1920) in memory while browsing.
+     * The share flow renders full-size on demand via [render].
+     * Call off the main thread.
+     */
+    fun renderPreview(
+        context: Context,
+        verse: DailyVerse,
+        language: AppLanguage,
+        template: VerseCardTemplate,
+        backgroundFileName: String?,
+        format: VerseCardFormat = VerseCardFormat.FEED
+    ): Bitmap {
+        val cacheKey = "${verse.id}|$language|$template|$format|$backgroundFileName"
+        previewCache.get(cacheKey)?.let { return it }
+        val scale = minOf(1f, PREVIEW_MAX_WIDTH_PX.toFloat() / format.widthPx)
+        val w = (format.widthPx * scale).toInt().coerceAtLeast(1)
+        val h = (format.heightPx * scale).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.scale(scale, scale)
+        val background = backgroundFileName?.let { decodeBackground(context, it, w, h) }
+        val verseText = "\u201c${verse.verse.get(language)}\u201d"
+        val reference = "\u2014 ${verse.reference.get(language)}"
+        val label = if (language == AppLanguage.ML) {
+            "ഇന്നത്തെ വചനം"
+        } else {
+            "DAILY REFLECTION"
+        }
+        when (template) {
+            VerseCardTemplate.FULL_ART ->
+                drawFullArt(canvas, format, background, verseText, reference)
+            VerseCardTemplate.CREAM_MINIMAL ->
+                drawCreamMinimal(canvas, format, background, label, verseText, reference)
+            VerseCardTemplate.DARK_GREEN_GOLD ->
+                drawDarkGreenGold(canvas, format, background, label, verseText, reference)
+        }
+        previewCache.put(cacheKey, bitmap)
+        return bitmap
+    }
+
+    private const val PREVIEW_MAX_WIDTH_PX = 720
 
     /**
      * Writes [bitmap] as a JPEG under `cacheDir/cards/` at quality 85,
