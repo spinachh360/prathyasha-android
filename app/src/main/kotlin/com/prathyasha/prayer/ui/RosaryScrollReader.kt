@@ -159,7 +159,7 @@ internal fun RosaryScrollReader(
                         val (secId, label) = pills[i]
                         val selected = activeSection == secId
                         val bg by animateColorAsState(
-                            targetValue = if (selected) Color(0xFF2E7CF6)
+                            targetValue = if (selected) Color(0xFF14795E)
                             else Color.White,
                             animationSpec = tween(180),
                             label = "scroll_pill_bg_$secId"
@@ -175,7 +175,7 @@ internal fun RosaryScrollReader(
                             color = bg,
                             border = BorderStroke(
                                 1.dp,
-                                if (selected) Color(0xFF2E7CF6)
+                                if (selected) Color(0xFF14795E)
                                 else MaterialTheme.colorScheme.outlineVariant
                             ),
                             modifier = Modifier
@@ -336,8 +336,8 @@ internal fun RosaryScrollReader(
                     // Curved pearl bead arc in a light-blue tinted box (reference layout).
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFFEAF3FE),
-                        border = BorderStroke(1.dp, Color(0xFFCFE3FB)),
+                        color = Color(0xFFE6F2EC),
+                        border = BorderStroke(1.dp, Color(0xFFC4E0D2)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
@@ -378,7 +378,7 @@ internal fun RosaryScrollReader(
                                 Surface(
                                     shape = CircleShape,
                                     color = Color.White,
-                                    border = BorderStroke(1.dp, Color(0xFFCFE3FB)),
+                                    border = BorderStroke(1.dp, Color(0xFFC4E0D2)),
                                     modifier = Modifier
                                         .size(40.dp)
                                         .clip(CircleShape)
@@ -403,7 +403,7 @@ internal fun RosaryScrollReader(
                                         Icon(
                                             imageVector = Icons.Rounded.OpenInFull,
                                             contentDescription = null,
-                                            tint = Color(0xFF2E7CF6),
+                                            tint = Color(0xFF14795E),
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -415,7 +415,7 @@ internal fun RosaryScrollReader(
                     if (decade < 5) {
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Color(0xFFEAF3FE),
+                            color = Color(0xFFE6F2EC),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(50))
@@ -433,7 +433,7 @@ internal fun RosaryScrollReader(
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF2E7CF6),
+                                color = Color(0xFF14795E),
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)
                             )
                         }
@@ -645,7 +645,7 @@ private fun BeadArc(
         // Chain through the beads
         for (i in 0 until 10) {
             drawLine(
-                color = Color(0xFFB9D2F2),
+                color = Color(0xFFB9D8C6),
                 start = beadPos(i),
                 end = beadPos(i + 1),
                 strokeWidth = 1.6.dp.toPx(),
@@ -669,7 +669,7 @@ private fun BeadArc(
             } else {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color.White, Color(0xFFD7E6F7), Color(0xFFA9C3E4)),
+                        colors = listOf(Color.White, Color(0xFFDCEDE3), Color(0xFFA9CDB8)),
                         center = Offset(center.x - radius * 0.3f, center.y - radius * 0.3f),
                         radius = radius * 1.35f
                     ),
@@ -677,7 +677,7 @@ private fun BeadArc(
                     center = center
                 )
                 drawCircle(
-                    color = Color(0xFF9DBBDD),
+                    color = Color(0xFF8FB8A2),
                     radius = radius,
                     center = center,
                     style = Stroke(width = 0.8.dp.toPx())

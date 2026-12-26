@@ -270,9 +270,9 @@ fun RosaryMeditativeOverlay(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF0A101E),
-                            Color(0xFF17263F),
-                            Color(0xFF0B1220)
+                            Color(0xFF071410),
+                            Color(0xFF14332A),
+                            Color(0xFF0D1712)
                         )
                     )
                 )
@@ -525,8 +525,8 @@ fun RosaryMeditativeOverlay(
                                         Brush.verticalGradient(
                                             colors = listOf(
                                                 Color.Transparent,
-                                                Color(0xFF0A101E).copy(alpha = 0.45f * completeProgress),
-                                                Color(0xFF0A101E).copy(alpha = 0.88f * completeProgress)
+                                                Color(0xFF071410).copy(alpha = 0.45f * completeProgress),
+                                                Color(0xFF071410).copy(alpha = 0.88f * completeProgress)
                                             )
                                         )
                                     )
@@ -582,7 +582,7 @@ fun RosaryMeditativeOverlay(
                         val crossCenter = Offset(crossX, crossY)
                         // Mask the chain line behind the cross (filled, no outline).
                         drawCircle(
-                            color = Color(0xFF111C30),
+                            color = Color(0xFF0E211A),
                             radius = 16.dp.toPx(),
                             center = crossCenter
                         )
