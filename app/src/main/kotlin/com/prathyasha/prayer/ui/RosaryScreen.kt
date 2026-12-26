@@ -17,8 +17,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,12 +37,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.OpenInFull
@@ -56,8 +52,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -95,9 +89,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.LocalizedText
@@ -110,62 +101,11 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
 import com.prathyasha.prayer.ui.theme.CreamBackground
-import com.prathyasha.prayer.ui.theme.DarkSacredGold
 import com.prathyasha.prayer.ui.theme.ForestBannerDark
 import com.prathyasha.prayer.ui.theme.ForestDeep
 import com.prathyasha.prayer.ui.theme.ForestMid
-import com.prathyasha.prayer.ui.theme.ForestOverlayScrim
-import com.prathyasha.prayer.ui.theme.ForestPillDark
-import com.prathyasha.prayer.ui.theme.ForestPrimaryContainer
 import com.prathyasha.prayer.ui.theme.GoldAmber
 import com.prathyasha.prayer.ui.theme.GoldGlow
-
-internal data class RosaryStepItem(
-    val sectionLabel: LocalizedText,
-    val beadLabel: LocalizedText,
-    val prayerId: String,
-    val decadeNumber: Int = 0, // 0 = Opening/Closing, 1..5 = Decade
-    val beadInDecade: Int = 0  // 1..10 for Hail Mary beads
-)
-
-internal fun buildRosarySteps(): List<RosaryStepItem> {
-    val steps = mutableListOf<RosaryStepItem>()
-    steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("കുരിശടയാളം", "Sign of the Cross"), "sign_of_cross"))
-    steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("വിശ്വാസപ്രമാണം", "Apostles' Creed"), "creed"))
-    steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("സ്വർഗ്ഗസ്ഥനായ പിതാവേ", "Our Father"), "our_father"))
-    for (i in 1..3) {
-        steps.add(
-            RosaryStepItem(
-                LocalizedText("ആരംഭം", "Opening"),
-                LocalizedText("നന്മ നിറഞ്ഞ മറിയമേ ($i/3)", "Hail Mary ($i/3)"),
-                "hail_mary"
-            )
-        )
-    }
-    steps.add(RosaryStepItem(LocalizedText("ആരംഭം", "Opening"), LocalizedText("ത്രിത്വസ്തുതി", "Glory Be"), "glory_be"))
-
-    for (decade in 1..5) {
-        val label = LocalizedText("രഹസ്യം $decade", "Decade $decade")
-        steps.add(RosaryStepItem(label, LocalizedText("സ്വർഗ്ഗസ്ഥനായ പിതാവേ", "Our Father"), "our_father", decade, 0))
-        for (bead in 1..10) {
-            steps.add(
-                RosaryStepItem(
-                    label,
-                    LocalizedText("നന്മ നിറഞ്ഞ മറിയമേ ($bead/10)", "Hail Mary ($bead/10)"),
-                    "hail_mary",
-                    decade,
-                    bead
-                )
-            )
-        }
-        steps.add(RosaryStepItem(label, LocalizedText("ത്രിത്വസ്തുതി", "Glory Be"), "glory_be", decade, 10))
-        steps.add(RosaryStepItem(label, LocalizedText("ഫാത്തിമ ജപം", "Fatima Prayer"), "fatima_prayer", decade, 10))
-    }
-
-    steps.add(RosaryStepItem(LocalizedText("സമാപനം", "Closing"), LocalizedText("പരിശുദ്ധ രാജ്ഞീ", "Hail, Holy Queen"), "hail_holy_queen"))
-    steps.add(RosaryStepItem(LocalizedText("സമാപനം", "Closing"), LocalizedText("കുരിശടയാളം", "Sign of the Cross"), "sign_of_cross"))
-    return steps
-}
 
 @Composable
 fun RosaryScreen(
@@ -1254,92 +1194,14 @@ fun RosaryScreen(
             }
         } else {
             // ===== QUICK COUNTER TAB =====
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 24.dp,
-                        bottom = contentPadding.calculateBottomPadding() + 24.dp
-                    ),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = if (language == AppLanguage.ML) "ലളിതമായ ജപ കൗണ്ടർ" else "Simple Prayer Counter",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = if (language == AppLanguage.ML) {
-                        "ദൈവകരുണ ജപമാല, നൊവേന, അല്ലെങ്കിൽ സ്തുതികൾക്കായി"
-                    } else {
-                        "Ideal for Divine Mercy Chaplet, litanies, or daily aspirations"
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(10, 33, 50, 100).forEach { target ->
-                        FilterChip(
-                            selected = quickTarget == target,
-                            onClick = { quickTarget = target },
-                            label = { Text("$target") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                Box(
-                    modifier = Modifier
-                        .size(210.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
-                        .smoothClickable(pressedScale = 0.92f) {
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            quickCount++
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "$quickCount",
-                            style = MaterialTheme.typography.displayLarge.copy(fontSize = 54.sp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "/ $quickTarget",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.tertiaryContainer
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Icon(
-                            imageVector = Icons.Rounded.Add,
-                            contentDescription = LocalizedText("എണ്ണുക", "Count").get(language),
-                            tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                OutlinedButton(onClick = { quickCount = 0 }) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (language == AppLanguage.ML) "പുനഃസജ്ജമാക്കുക" else "Reset Counter")
-                }
+            RosaryQuickCounter(
+                language = language,
+                quickCount = quickCount,
+                quickTarget = quickTarget,
+                onQuickCountChange = { quickCount = it },
+                onQuickTargetChange = { quickTarget = it },
+                bottomPadding = contentPadding.calculateBottomPadding()
+            )
             }
         }
     }
@@ -1409,209 +1271,5 @@ fun RosaryScreen(
             language = language,
             onDismiss = { showGuidePopup = false }
         )
-    }
-}
-
-@Composable
-private fun MysteryGridCard(
-    mysterySet: RosaryMysterySet,
-    language: AppLanguage,
-    isToday: Boolean,
-    completedToday: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier
-            .height(148.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .smoothClickable(pressedScale = 0.96f, onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        border = if (isToday) {
-            BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary)
-        } else {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        }
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Image(
-                painter = painterResource(id = mysterySet.artworkRes()),
-                contentDescription = mysterySet.title.get(language),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.08f),
-                                Color.Transparent,
-                                ForestOverlayScrim.copy(alpha = 0.88f)
-                            )
-                        )
-                    )
-            )
-            if (isToday) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = if (completedToday) ForestMid else DarkSacredGold,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                ) {
-                    Text(
-                        text = if (completedToday) {
-                            if (language == AppLanguage.ML) "ചൊല്ലി" else "Prayed"
-                        } else {
-                            if (language == AppLanguage.ML) "ഇന്ന്" else "Today"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (completedToday) Color.White else ForestPillDark,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
-            }
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(10.dp)
-            ) {
-                Text(
-                    text = mysterySet.title.get(language),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = mysterySet.recommendedDays.get(language),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ForestPrimaryContainer,
-                    maxLines = 1
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RosaryGuidePopupDialog(
-    language: AppLanguage,
-    onDismiss: () -> Unit
-) {
-    // Text guide (original wording) replacing an uncredited chart image.
-    val steps = listOf(
-        LocalizedText(
-            "കുരിശിൽ തുടങ്ങുക: കുരിശുവരച്ച് വിശ്വാസപ്രമാണം ചൊല്ലുക.",
-            "Begin at the crucifix: make the Sign of the Cross and pray the Apostles' Creed."
-        ),
-        LocalizedText(
-            "ആദ്യത്തെ വലിയ മുത്തിൽ സ്വർഗ്ഗസ്ഥനായ പിതാവേ ചൊല്ലുക.",
-            "On the first large bead, pray the Our Father."
-        ),
-        LocalizedText(
-            "അടുത്ത മൂന്ന് ചെറിയ മുത്തുകളിൽ ഓരോന്നിലും നന്മനിറഞ്ഞ മറിയമേ ചൊല്ലുക.",
-            "On the next three small beads, pray a Hail Mary on each."
-        ),
-        LocalizedText(
-            "ത്രിത്വസ്തുതി ചൊല്ലി, ആദ്യ രഹസ്യം ധ്യാനിക്കുക.",
-            "Pray the Glory Be, then announce and meditate on the first mystery."
-        ),
-        LocalizedText(
-            "ഓരോ ദശകത്തിലും: ഒരു സ്വർഗ്ഗസ്ഥനായ പിതാവേ, പത്ത് നന്മനിറഞ്ഞ മറിയമേ, ഒരു ത്രിത്വസ്തുതി.",
-            "For each decade: one Our Father, ten Hail Marys, and one Glory Be."
-        ),
-        LocalizedText(
-            "അഞ്ച് ദശകങ്ങളും പൂർത്തിയാക്കി, സലാം രാജ്ഞി ചൊല്ലി അവസാനിപ്പിക്കുക.",
-            "Complete all five decades and finish with the Hail, Holy Queen."
-        )
-    )
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 24.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shadowElevation = 8.dp
-        ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (language == AppLanguage.ML) {
-                            "ജപമാല ചൊല്ലേണ്ട വിധം"
-                        } else {
-                            "How to Pray the Rosary"
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
-                    )
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = LocalizedText("അടയ്ക്കുക", "Close").get(language),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(CreamBackground)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    steps.forEachIndexed { index, step ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(
-                                text = "${index + 1}.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = step.get(language),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Button(
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(
-                        text = if (language == AppLanguage.ML) "മടങ്ങുക" else "Close",
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-        }
     }
 }
