@@ -85,16 +85,17 @@ internal fun RosaryScrollReader(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
-    // Item layout: 0 = intro, 1 = Begin, 2..6 = decades 1..5, 7 = End
+    // Item layout: 0 = sticky pills, 1 = intro, 2 = Begin,
+    // 3..7 = decades 1..5, 8 = End
     fun sectionOfItem(item: Int): Int = when {
-        item <= 1 -> 0
-        item in 2..6 -> item - 1
+        item <= 2 -> 0
+        item in 3..7 -> item - 2
         else -> 6
     }
     fun itemOfSection(section: Int): Int = when (section) {
-        0 -> 1
-        in 1..5 -> section + 1
-        else -> 7
+        0 -> 2
+        in 1..5 -> section + 2
+        else -> 8
     }
 
     val activeSection by remember {
