@@ -23,9 +23,12 @@ import kotlinx.coroutines.launch
  * as the original delegated `verses` property did inside the utterance
  * listener, and the engine is created once per composition context.
  */
+/** Why TTS cannot speak; UI localizes so language toggle re-renders it. */
+internal enum class TtsUnavailableKind { MISSING_MALAYALAM_VOICE, ENGINE_FAILED }
+
 internal class BibleTtsState {
     var ttsReady by mutableStateOf(false)
-    var ttsUnavailableReason by mutableStateOf<String?>(null)
+    var ttsUnavailableKind by mutableStateOf<TtsUnavailableKind?>(null)
     var isSpeaking by mutableStateOf(false)
     var speakingVerseIndex by mutableIntStateOf(-1)
     var ttsEngine by mutableStateOf<TextToSpeech?>(null)
@@ -71,11 +74,7 @@ internal fun rememberBibleTts(
                 val res = engine?.setLanguage(mlLocale)
                 if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
                     state.ttsReady = false
-                    state.ttsUnavailableReason = if (language == AppLanguage.ML) {
-                        "ഈ ഉപകരണത്തിൽ മലയാളം ശബ്ദവായന (ml-IN) ലഭ്യമല്ല. സിസ്റ്റം ക്രമീകരണങ്ങളിൽ Google TTS മലയാളം ശബ്ദം ഡൗൺലോഡ് ചെയ്യുക."
-                    } else {
-                        "Malayalam (ml-IN) Text-to-Speech voice data is unavailable on this device. Install Malayalam voice data in system TTS settings to listen."
-                    }
+                    state.ttsUnavailableKind = TtsUnavailableKind.MISSING_MALAYALAM_VOICE
                 } else {
                     // Pick the highest-quality local ml-IN voice installed (preferring offline voices)
                     try {
@@ -99,15 +98,11 @@ internal fun rememberBibleTts(
                     engine?.setSpeechRate(0.88f)
                     engine?.setPitch(0.98f)
                     state.ttsReady = true
-                    state.ttsUnavailableReason = null
+                    state.ttsUnavailableKind = null
                 }
             } else {
                 state.ttsReady = false
-                state.ttsUnavailableReason = if (language == AppLanguage.ML) {
-                    "ശബ്ദവായന (Text-to-Speech) ആരംഭിക്കാൻ കഴിഞ്ഞില്ല."
-                } else {
-                    "Text-to-Speech could not be initialized on this device."
-                }
+                state.ttsUnavailableKind = TtsUnavailableKind.ENGINE_FAILED
             }
         }
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {

@@ -50,6 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.semantics.heading
@@ -75,6 +78,7 @@ fun PrayerNotesScreen(
     var notes by remember { mutableStateOf(prefs.getPrayerNotes()) }
     var draft by rememberSaveable { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
+    val draftFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -134,7 +138,7 @@ fun PrayerNotesScreen(
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().focusRequester(draftFocusRequester),
                     placeholder = {
                         Text(
                             if (language == AppLanguage.ML) {
@@ -190,13 +194,29 @@ fun PrayerNotesScreen(
             ) {
                 Text(
                     text = if (language == AppLanguage.ML) {
-                        "ഇതുവരെ പ്രാർത്ഥനാ കുറിപ്പുകളൊന്നുമില്ല."
+                        "ഇതുവരെ പ്രാർത്ഥനാ കുറിപ്പുകളൊന്നുമില്ല. മുകളിൽ നിങ്ങളുടെ ആദ്യ പ്രാർത്ഥനാ നിയോഗം എഴുതാം — അത് ഈ ഫോണിൽ മാത്രം സൂക്ഷിക്കും."
                     } else {
-                        "No prayer intentions saved yet."
+                        "No prayer intentions saved yet. Write your first one above — it stays privately on this phone."
                     },
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = { draftFocusRequester.requestFocus() },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        text = if (language == AppLanguage.ML) "നിയോഗം എഴുതുക" else "Write an intention",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         } else {
             LazyColumn(

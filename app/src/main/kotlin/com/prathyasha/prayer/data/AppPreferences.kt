@@ -231,6 +231,15 @@ class AppPreferences(context: Context) {
         prefs.edit().putBoolean(KEY_NOTIFICATION_PROMPT_HANDLED, handled).apply()
     }
 
+    /** True once the system POST_NOTIFICATIONS dialog has been shown. */
+    fun hasRequestedNotificationPermission(): Boolean {
+        return prefs.getBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, false)
+    }
+
+    fun setNotificationPermissionRequested() {
+        prefs.edit().putBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, true).apply()
+    }
+
     fun hasCompletedGuidedTour(): Boolean {
         return prefs.getBoolean(KEY_GUIDED_TOUR_COMPLETED, false)
     }
@@ -447,6 +456,7 @@ class AppPreferences(context: Context) {
         private const val KEY_PRAYERS_GRID_MODE = "prayers_grid_mode"
         private const val KEY_SPLASH_ENABLED = "splash_enabled"
         private const val KEY_NOTIFICATION_PROMPT_HANDLED = "notification_prompt_handled"
+        private const val KEY_NOTIFICATION_PERMISSION_REQUESTED = "notification_permission_requested"
         private const val KEY_GUIDED_TOUR_COMPLETED = "guided_tour_completed"
         private const val KEY_REMINDERS_OPTED_IN = "reminders_opted_in"
         private const val KEY_REMINDER_OPT_IN_MIGRATION_DONE = "reminder_opt_in_migration_v12_done"

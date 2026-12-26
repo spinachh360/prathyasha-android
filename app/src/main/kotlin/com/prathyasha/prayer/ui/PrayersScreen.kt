@@ -75,6 +75,8 @@ import com.prathyasha.prayer.ui.theme.GoldGlow
 import com.prathyasha.prayer.ui.theme.ScrimMedium
 import com.prathyasha.prayer.ui.theme.ScrimSoft
 import com.prathyasha.prayer.data.LocalizedText
+import com.prathyasha.prayer.data.PrayersEmptyReason
+import com.prathyasha.prayer.data.prayersEmptyReason
 
 @Composable
 fun PrayersScreen(
@@ -311,22 +313,43 @@ fun PrayersScreen(
             }
         }
 
-        // Empty state / List / Visual Artwork Grid
+        // Empty state / List / Visual Artwork Grid.
+        // Each empty reason explains why and offers one clear action:
+        // zero bookmarks -> browse all; search -> clear search; filter -> clear filters.
         if (filteredPrayers.isEmpty()) {
+            val emptyReason = prayersEmptyReason(onlySaved, bookmarks.size, searchQuery)
             SanctuaryEmptyState(
-                message = if (language == AppLanguage.ML) {
-                    "ഈ തിരച്ചിലിൽ പ്രാർത്ഥനകൾ ലഭ്യമല്ല."
-                } else {
-                    "No prayers match your filter yet."
+                message = when (emptyReason) {
+                    PrayersEmptyReason.NO_BOOKMARKS -> if (language == AppLanguage.ML) {
+                        "ഇതുവരെ പ്രാർത്ഥനകളൊന്നും സൂക്ഷിച്ചിട്ടില്ല. ഏതെങ്കിലും പ്രാർത്ഥനയിലെ ബുക്ക്മാർക്ക് അടയാളം തൊട്ടാൽ അത് ഇവിടെ കാണാം."
+                    } else {
+                        "No saved prayers yet. Tap the bookmark on any prayer and it will appear here."
+                    }
+                    PrayersEmptyReason.NO_SEARCH_RESULTS -> if (language == AppLanguage.ML) {
+                        "\u201c$searchQuery\u201d എന്നതിന് പ്രാർത്ഥനകൾ കണ്ടെത്തിയില്ല. മറ്റൊരു വാക്ക് ശ്രമിക്കുക."
+                    } else {
+                        "No prayers match \u201c$searchQuery\u201d. Try another word."
+                    }
+                    PrayersEmptyReason.NO_FILTER_RESULTS -> if (language == AppLanguage.ML) {
+                        "ഈ വിഭാഗത്തിൽ പ്രാർത്ഥനകൾ ലഭ്യമല്ല."
+                    } else {
+                        "No prayers match your filter yet."
+                    }
                 },
                 modifier = Modifier.fillMaxSize()
             ) {
                 Button(
                     onClick = {
-                        searchQuery = ""
-                        selectedCategoryName = null
-                        onlySaved = false
-                        selectedLifeNeedKey = null
+                        when (emptyReason) {
+                            PrayersEmptyReason.NO_BOOKMARKS -> onlySaved = false
+                            PrayersEmptyReason.NO_SEARCH_RESULTS -> searchQuery = ""
+                            PrayersEmptyReason.NO_FILTER_RESULTS -> {
+                                searchQuery = ""
+                                selectedCategoryName = null
+                                onlySaved = false
+                                selectedLifeNeedKey = null
+                            }
+                        }
                     },
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -336,7 +359,14 @@ fun PrayersScreen(
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(
-                        text = if (language == AppLanguage.ML) "ഫിൽട്ടറുകൾ മായ്ക്കുക" else "Clear Filters",
+                        text = when (emptyReason) {
+                            PrayersEmptyReason.NO_BOOKMARKS ->
+                                if (language == AppLanguage.ML) "എല്ലാ പ്രാർത്ഥനകളും കാണുക" else "Browse all prayers"
+                            PrayersEmptyReason.NO_SEARCH_RESULTS ->
+                                if (language == AppLanguage.ML) "തിരച്ചിൽ മായ്ക്കുക" else "Clear search"
+                            PrayersEmptyReason.NO_FILTER_RESULTS ->
+                                if (language == AppLanguage.ML) "ഫിൽട്ടറുകൾ മായ്ക്കുക" else "Clear Filters"
+                        },
                         fontWeight = FontWeight.SemiBold
                     )
                 }

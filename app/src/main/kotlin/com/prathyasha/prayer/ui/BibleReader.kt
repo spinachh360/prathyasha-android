@@ -41,6 +41,8 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.TextDecrease
 import androidx.compose.material.icons.rounded.TextIncrease
 import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -52,6 +54,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -103,21 +107,29 @@ internal fun BibleVerseReaderView(
 
     var verses by remember(book.id, chapter) { mutableStateOf<List<BibleVerse>>(emptyList()) }
     var isLoading by remember(book.id, chapter) { mutableStateOf(true) }
+    var loadFailed by remember(book.id, chapter) { mutableStateOf(false) }
+    var loadAttempt by remember(book.id, chapter) { mutableIntStateOf(0) }
 
     // TextToSpeech state (see BibleTts.kt)
     val tts = rememberBibleTts(language) { verses }
     val ttsReady = tts.ttsReady
-    val ttsUnavailableReason = tts.ttsUnavailableReason
+    val ttsUnavailableKind = tts.ttsUnavailableKind
     val isSpeaking = tts.isSpeaking
     val speakingVerseIndex = tts.speakingVerseIndex
     val stopSpeaking: () -> Unit = tts::stopSpeaking
     val startSpeaking: () -> Unit = { tts.startSpeaking(verses) }
 
     // Load chapter verses offline on IO dispatcher
-    LaunchedEffect(book.id, chapter, repository) {
+    LaunchedEffect(book.id, chapter, repository, loadAttempt) {
         stopSpeaking()
         isLoading = true
-        verses = withContext(Dispatchers.IO) { repository.verses(book.id, chapter) }
+        loadFailed = false
+        try {
+            verses = withContext(Dispatchers.IO) { repository.verses(book.id, chapter) }
+        } catch (_: Exception) {
+            verses = emptyList()
+            loadFailed = true
+        }
         isLoading = false
     }
 
@@ -144,7 +156,7 @@ internal fun BibleVerseReaderView(
             if (ttsReady && verses.isNotEmpty()) {
                 startSpeaking()
                 onConsumedAutoTts()
-            } else if (ttsUnavailableReason != null) {
+            } else if (ttsUnavailableKind != null) {
                 onConsumedAutoTts()
             }
         }
@@ -281,7 +293,7 @@ internal fun BibleVerseReaderView(
 
         // Honest TTS unavailable banner
         AnimatedVisibility(
-            visible = ttsUnavailableReason != null,
+            visible = ttsUnavailableKind != null,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
@@ -306,27 +318,53 @@ internal fun BibleVerseReaderView(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = ttsUnavailableReason.orEmpty(),
+                            text = when (ttsUnavailableKind) {
+                                TtsUnavailableKind.MISSING_MALAYALAM_VOICE ->
+                                    if (language == AppLanguage.ML) {
+                                        "ഈ ഉപകരണത്തിൽ മലയാളം ശബ്ദവായന (ml-IN) ലഭ്യമല്ല. മലയാളം ശബ്ദം ഡൗൺലോഡ് ചെയ്താൽ അദ്ധ്യായം കേൾക്കാം."
+                                    } else {
+                                        "Malayalam (ml-IN) voice data is not installed on this device. Download it to listen to this chapter."
+                                    }
+                                else ->
+                                    if (language == AppLanguage.ML) {
+                                        "ശബ്ദവായന (Text-to-Speech) ആരംഭിക്കാൻ കഴിഞ്ഞില്ല. ക്രമീകരണങ്ങളിൽ ശബ്ദം പരിശോധിക്കുക."
+                                    } else {
+                                        "Text-to-Speech could not start on this device. Check the voice in settings."
+                                    }
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         TextButton(
                             onClick = {
-                                try {
-                                    context.startActivity(Intent("com.android.settings.TTS_SETTINGS"))
-                                } catch (_: Exception) {
-                                    // Settings activity unavailable on this device
+                                // Install-voice-data first, then TTS settings,
+                                // then app settings — never a silent dead tap.
+                                val intents = listOf(
+                                    Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+                                    Intent("com.android.settings.TTS_SETTINGS"),
+                                    Intent(
+                                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                        android.net.Uri.parse("package:" + context.packageName)
+                                    )
+                                )
+                                for (intent in intents) {
+                                    try {
+                                        context.startActivity(intent)
+                                        break
+                                    } catch (_: Exception) {
+                                        // Try the next route.
+                                    }
                                 }
                             },
                             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp),
-                            modifier = Modifier.heightIn(min = 36.dp)
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text(
                                 text = if (language == AppLanguage.ML) {
-                                    "വോയ്സ് ക്രമീകരണം തുറക്കുക →"
+                                    "മലയാളം ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്യുക →"
                                 } else {
-                                    "Open Voice Settings →"
+                                    "Install Malayalam voice →"
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -358,6 +396,43 @@ internal fun BibleVerseReaderView(
                         }
                     }
                 )
+            }
+        } else if (verses.isEmpty()) {
+            // Loaded but no verses (or DB read failed): explain + retry,
+            // never a silent blank chapter.
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = if (language == AppLanguage.ML) {
+                        "ഈ അദ്ധ്യായം തുറക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ മറ്റൊരു അദ്ധ്യായം തിരഞ്ഞെടുക്കുക."
+                    } else {
+                        "This chapter could not be opened. Try again, or choose another chapter."
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = { loadAttempt++ },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        text = if (language == AppLanguage.ML) "വീണ്ടും ശ്രമിക്കുക" else "Try again",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         } else {
             LazyColumn(

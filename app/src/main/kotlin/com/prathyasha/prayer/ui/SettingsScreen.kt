@@ -1,6 +1,8 @@
 package com.prathyasha.prayer.ui
 
 import android.Manifest
+import android.app.Activity
+import android.provider.Settings
 import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -44,6 +46,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +69,11 @@ import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.ThemeMode
 import com.prathyasha.prayer.notifications.ReminderScheduler
 import com.prathyasha.prayer.data.LocalizedText
+import com.prathyasha.prayer.data.NotificationEnableAction
+import com.prathyasha.prayer.data.isNotificationPermanentlyDenied
+import com.prathyasha.prayer.data.notificationEnableAction
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 
 @Composable
 fun SettingsScreen(
@@ -105,6 +113,58 @@ fun SettingsScreen(
         )
     }
 
+    // Permanent-denial detection: requested before + no rationale means
+    // "don't ask again" — re-launching the dialog would silently fail,
+    // so the toggle explains and routes to app settings instead.
+    var permissionRequested by remember {
+        mutableStateOf(prefs.hasRequestedNotificationPermission())
+    }
+    val activity = context as? Activity
+    fun shouldShowRationale(): Boolean =
+        activity?.shouldShowRequestPermissionRationale(
+            Manifest.permission.POST_NOTIFICATIONS
+        ) ?: false
+    var permanentlyDenied by remember {
+        mutableStateOf(
+            isNotificationPermanentlyDenied(
+                permissionGranted = hasNotificationPermission,
+                permissionRequired = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+                hasRequestedBefore = permissionRequested,
+                shouldShowRationale = shouldShowRationale()
+            )
+        )
+    }
+    // Re-check on return (e.g. after enabling in system settings).
+    // lifecycle-runtime-compose is not a dependency; the host activity
+    // is the LifecycleOwner.
+    val lifecycleOwner = context as? androidx.activity.ComponentActivity
+    DisposableEffect(lifecycleOwner) {
+        if (lifecycleOwner == null) return@DisposableEffect onDispose {}
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    ContextCompat.checkSelfPermission(
+                        context, Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                } else {
+                    true
+                }
+                hasNotificationPermission = granted
+                permanentlyDenied = isNotificationPermanentlyDenied(
+                    permissionGranted = granted,
+                    permissionRequired = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+                    hasRequestedBefore = permissionRequested,
+                    shouldShowRationale = shouldShowRationale()
+                )
+                if (granted && prefs.hasRemindersOptedIn()) {
+                    remindersEnabled = true
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -122,6 +182,12 @@ fun SettingsScreen(
             prefs.setRemindersOptedIn(false)
             ReminderScheduler.cancelAll(context)
             remindersEnabled = false
+            permanentlyDenied = isNotificationPermanentlyDenied(
+                permissionGranted = false,
+                permissionRequired = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+                hasRequestedBefore = true,
+                shouldShowRationale = shouldShowRationale()
+            )
         }
     }
 
@@ -331,7 +397,20 @@ fun SettingsScreen(
 
                     val onToggleReminders: (Boolean) -> Unit = { checked ->
                                 if (checked) {
-                                    if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    val enableAction = notificationEnableAction(
+                                        permissionGranted = hasNotificationPermission,
+                                        permissionRequired = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+                                        hasRequestedBefore = permissionRequested,
+                                        shouldShowRationale = shouldShowRationale()
+                                    )
+                                    if (enableAction == NotificationEnableAction.OPEN_APP_SETTINGS) {
+                                        // Permanently denied: never re-ask;
+                                        // the explanation + settings button
+                                        // below is the one clear action.
+                                        permanentlyDenied = true
+                                    } else if (enableAction == NotificationEnableAction.REQUEST_PERMISSION) {
+                                        prefs.setNotificationPermissionRequested()
+                                        permissionRequested = true
                                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                     } else {
                                         ReminderScheduler.optInAndEnableDefaults(context)
@@ -373,6 +452,52 @@ fun SettingsScreen(
                             checked = remindersEnabled,
                             onCheckedChange = null
                         )
+                    }
+                    if (permanentlyDenied && !hasNotificationPermission) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "ഈ ഫോണിൽ പ്രത്യാശയ്ക്കുള്ള നോട്ടിഫിക്കേഷനുകൾ ഓഫ് ചെയ്തിരിക്കുന്നു. ഓർമ്മപ്പെടുത്തലുകൾ ലഭിക്കാൻ ഫോൺ ക്രമീകരണങ്ങളിൽ നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക."
+                            } else {
+                                "Notifications for Prathyasha are turned off on this phone. Allow them in phone settings to receive reminders."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Button(
+                            onClick = {
+                                try {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            Uri.fromParts("package", context.packageName, null)
+                                        )
+                                    )
+                                } catch (_: Exception) {
+                                    try {
+                                        context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                                    } catch (_: Exception) {
+                                        // No settings activity on this device.
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) {
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "ഫോൺ ക്രമീകരണം തുറക്കുക"
+                                } else {
+                                    "Open phone settings"
+                                },
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
             }

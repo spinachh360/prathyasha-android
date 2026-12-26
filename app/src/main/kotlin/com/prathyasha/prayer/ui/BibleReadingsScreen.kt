@@ -41,6 +41,8 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -85,6 +87,8 @@ import com.prathyasha.prayer.data.LectionaryReading
 import com.prathyasha.prayer.data.LectionaryRepository
 import com.prathyasha.prayer.data.LiturgicalRite
 import com.prathyasha.prayer.data.ReadingType
+import com.prathyasha.prayer.data.LectionaryEmptyAction
+import com.prathyasha.prayer.data.lectionaryEmptyAction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.prathyasha.prayer.ui.theme.CreamBackground
@@ -103,6 +107,7 @@ fun BibleReadingsScreen(
     onOpenDrawer: () -> Unit,
     onOpenBiblePassage: (bookId: Int, chapter: Int, verseFrom: Int, verseTo: Int) -> Unit = { _, _, _, _ -> },
     onOpenNotes: () -> Unit = {},
+    onOpenBible: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
@@ -492,6 +497,34 @@ fun BibleReadingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        // One clear action: back to today when browsing
+                        // another date, otherwise into the offline Bible.
+                        val emptyAction = lectionaryEmptyAction(dayOffset)
+                        Button(
+                            onClick = {
+                                when (emptyAction) {
+                                    LectionaryEmptyAction.BACK_TO_TODAY -> dayOffset = 0
+                                    LectionaryEmptyAction.OPEN_BIBLE -> onOpenBible()
+                                }
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) {
+                            Text(
+                                text = when (emptyAction) {
+                                    LectionaryEmptyAction.BACK_TO_TODAY ->
+                                        if (language == AppLanguage.ML) "ഇന്നത്തെ വായനകളിലേക്ക് മടങ്ങുക" else "Back to today's readings"
+                                    LectionaryEmptyAction.OPEN_BIBLE ->
+                                        if (language == AppLanguage.ML) "ബൈബിൾ തുറക്കുക" else "Open the Bible"
+                                },
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
             }

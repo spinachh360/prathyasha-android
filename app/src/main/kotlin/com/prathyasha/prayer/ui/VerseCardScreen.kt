@@ -40,6 +40,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -91,7 +92,10 @@ fun VerseCardScreen(
     val scope = rememberCoroutineScope()
 
     val backgrounds by produceState<List<String>?>(initialValue = null, context) {
-        value = withContext(Dispatchers.IO) { VerseCardRenderer.listBackgrounds(context) }
+        // Asset-list failure degrades to the brand-colour note, not a crash.
+        value = withContext(Dispatchers.IO) {
+            runCatching { VerseCardRenderer.listBackgrounds(context) }.getOrDefault(emptyList())
+        }
     }
     // null until the asset list loads / when no backgrounds exist. Once the
     // user picks one manually their choice wins over the daily default.
@@ -121,15 +125,24 @@ fun VerseCardScreen(
     // bitmap visible).
     val renderKey = "${verse.id}|$language|$template|$format|$selectedBackground"
     var renderedKey by remember { mutableStateOf<String?>(null) }
+    var previewFailed by remember { mutableStateOf(false) }
+    var previewAttempt by remember { mutableIntStateOf(0) }
     val preview by produceState<Bitmap?>(
         initialValue = null,
-        verse, language, template, format, selectedBackground
+        verse, language, template, format, selectedBackground, previewAttempt
     ) {
+        previewFailed = false
         val bitmap = withContext(Dispatchers.Default) {
-            VerseCardRenderer.renderPreview(context, verse, language, template, selectedBackground, format)
+            runCatching {
+                VerseCardRenderer.renderPreview(context, verse, language, template, selectedBackground, format)
+            }.getOrNull()
         }
-        value = bitmap
-        renderedKey = renderKey
+        if (bitmap == null) {
+            previewFailed = true
+        } else {
+            value = bitmap
+            renderedKey = renderKey
+        }
     }
     val previewIsCurrent = preview != null && renderedKey == renderKey
 
@@ -223,6 +236,28 @@ fun VerseCardScreen(
                         .aspectRatio(format.aspectRatio)
                         .clip(RoundedCornerShape(16.dp))
                 )
+            } else if (previewFailed) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(24.dp)
+                ) {
+                    Text(
+                        text = LocalizedText(
+                            "വചന കാർഡ് ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.",
+                            "The verse card could not be made. Please try again."
+                        ).get(language),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Button(
+                        onClick = { previewAttempt++ },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text(LocalizedText("വീണ്ടും ശ്രമിക്കുക", "Try again").get(language))
+                    }
+                }
             } else {
                 SanctuaryLoadingState(
                     label = if (language == AppLanguage.ML) {

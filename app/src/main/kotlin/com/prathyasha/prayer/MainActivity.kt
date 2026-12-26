@@ -505,6 +505,7 @@ private fun PrathyashaApp(
                                                     setDestination(AppDestination.BIBLE)
                                                 },
                                                 onOpenNotes = { setDestination(AppDestination.NOTES) },
+                                                onOpenBible = { setDestination(AppDestination.BIBLE) },
                                                 contentPadding = innerPadding
                                             )
                                             AppDestination.PRAYERS -> PrayersScreen(
@@ -641,6 +642,7 @@ private fun PrathyashaApp(
                             Manifest.permission.POST_NOTIFICATIONS
                         ) == PackageManager.PERMISSION_GRANTED
                         if (!granted) {
+                            prefs.setNotificationPermissionRequested()
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         } else {
                             ReminderScheduler.optInAndEnableDefaults(context)
