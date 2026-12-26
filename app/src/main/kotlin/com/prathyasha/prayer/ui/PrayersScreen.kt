@@ -3,6 +3,7 @@ package com.prathyasha.prayer.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -34,8 +36,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +58,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.Prayer
 import com.prathyasha.prayer.data.PrayerCategory
@@ -218,76 +220,62 @@ fun PrayersScreen(
             )
         )
 
-        // Category chips
+        // Category chips — compact pills
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
-                FilterChip(
+                CompactPill(
+                    text = if (language == AppLanguage.ML) "എല്ലാം" else "All",
                     selected = selectedCategory == null && !onlySaved,
                     onClick = {
                         selectedCategoryName = null
                         onlySaved = false
-                    },
-                    label = { Text(if (language == AppLanguage.ML) "എല്ലാം" else "All") },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                    }
                 )
             }
             item {
-                FilterChip(
+                CompactPill(
+                    text = if (language == AppLanguage.ML) "സൂക്ഷിച്ചവ" else "Saved",
                     selected = onlySaved,
-                    onClick = { onlySaved = !onlySaved },
-                    label = { Text(if (language == AppLanguage.ML) "സൂക്ഷിച്ചവ" else "Saved") },
+                    selectedColor = MaterialTheme.colorScheme.tertiary,
+                    selectedContentColor = MaterialTheme.colorScheme.onTertiary,
                     leadingIcon = {
                         Icon(
                             imageVector = if (onlySaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                     },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.tertiary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onTertiary,
-                        selectedLeadingIconColor = MaterialTheme.colorScheme.onTertiary
-                    )
+                    onClick = { onlySaved = !onlySaved }
                 )
             }
             items(PrayerCategory.entries) { category ->
-                FilterChip(
+                CompactPill(
+                    text = category.title.get(language),
                     selected = selectedCategory == category,
                     onClick = {
                         selectedCategoryName = if (selectedCategory == category) null else category.name
-                    },
-                    label = { Text(category.title.get(language)) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                    }
                 )
             }
         }
 
-        // Life-need chips (UX: find by need in one tap, Malayalam first)
+        // Life-need pills (UX: find by need in one tap, Malayalam first)
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(LifeNeeds.all) { need ->
-                FilterChip(
+                CompactPill(
+                    text = need.title.get(language),
                     selected = selectedLifeNeedKey == need.key,
+                    selectedColor = MaterialTheme.colorScheme.tertiary,
+                    selectedContentColor = MaterialTheme.colorScheme.onTertiary,
                     onClick = {
                         selectedLifeNeedKey = if (selectedLifeNeedKey == need.key) null else need.key
-                    },
-                    label = { Text(need.title.get(language)) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.tertiary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onTertiary
-                    )
+                    }
                 )
             }
         }
@@ -296,7 +284,7 @@ fun PrayersScreen(
         if (searchQuery.isEmpty() && selectedCategory == null && !onlySaved &&
             selectedLifeNeedKey == null && recentPrayers.isNotEmpty()
         ) {
-            Column(modifier = Modifier.padding(top = 6.dp)) {
+            Column(modifier = Modifier.padding(top = 4.dp)) {
                 Text(
                     text = if (language == AppLanguage.ML) "അടുത്തിടെ തുറന്നവ" else "Recently opened",
                     style = MaterialTheme.typography.titleSmall,
@@ -304,15 +292,15 @@ fun PrayersScreen(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(recentPrayers, key = { it.id }) { prayer ->
-                        FilterChip(
+                        CompactPill(
+                            text = prayer.title.get(language),
                             selected = false,
-                            onClick = { onOpenPrayer(prayer.id) },
-                            label = { Text(prayer.title.get(language), maxLines = 1) },
-                            modifier = Modifier.heightIn(min = 48.dp)
+                            maxWidth = 220.dp,
+                            onClick = { onOpenPrayer(prayer.id) }
                         )
                     }
                 }
@@ -381,6 +369,50 @@ fun PrayersScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+
+/** Compact pill chip: 40dp tall, fully rounded, single-line 13.5sp text. */
+@Composable
+private fun CompactPill(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    selectedColor: Color = MaterialTheme.colorScheme.primary,
+    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    maxWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified,
+    leadingIcon: (@Composable () -> Unit)? = null
+) {
+    val container = if (selected) selectedColor else MaterialTheme.colorScheme.surfaceContainerLowest
+    val content = if (selected) selectedContentColor else MaterialTheme.colorScheme.onSurface
+    Surface(
+        modifier = modifier
+            .height(40.dp)
+            .then(if (maxWidth != androidx.compose.ui.unit.Dp.Unspecified) Modifier.widthIn(max = maxWidth) else Modifier)
+            .clip(CircleShape)
+            .clickable { onClick() },
+        shape = CircleShape,
+        color = container,
+        contentColor = content,
+        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier.height(40.dp).padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            if (leadingIcon != null) leadingIcon()
+            Text(
+                text = text,
+                fontSize = 13.5.sp,
+                lineHeight = 20.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
