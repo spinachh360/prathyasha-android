@@ -512,43 +512,9 @@ fun RosaryMeditativeOverlay(
                                         )
                                     )
                             )
-                            // Dark gradient scrim so the quote stays readable over the
-                            // bright lower part of the Jesus image (white-on-white fix).
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .fillMaxWidth()
-                                    .fillMaxSize(0.42f)
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color.Transparent,
-                                                Color(0xFF0A101E).copy(alpha = 0.55f * completeProgress),
-                                                Color(0xFF0A101E).copy(alpha = 0.82f * completeProgress)
-                                            )
-                                        )
-                                    )
-                            )
-                            Text(
-                                text = if (language == AppLanguage.ML) {
-                                    "\u201cഞാൻ നിന്നെ സ്നേഹിക്കുന്നു\u201d"
-                                } else {
-                                    "\u201cI love you\u201d"
-                                },
-                                style = TextStyle(
-                                    fontSize = 16.sp,
-                                    fontStyle = FontStyle.Italic,
-                                    fontWeight = FontWeight.Medium,
-                                    shadow = Shadow(
-                                        color = Color.Black.copy(alpha = 0.85f * completeProgress),
-                                        offset = Offset(0f, 2f),
-                                        blurRadius = 8f
-                                    )
-                                ),
-                                color = GoldPearlCream.copy(alpha = completeProgress),
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp)
-                            )
+                            // Quote lives BELOW the circle (see under the ring):
+                            // inside the image it clipped at the circle edges and
+                            // stayed unreadable over the bright robe, scrim or not.
                         }
                     }
 
@@ -755,6 +721,35 @@ fun RosaryMeditativeOverlay(
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
+
+                // Decade-complete quote below the circle on the dark background:
+                // full width, no clipping, guaranteed contrast.
+                if (completeProgress > 0.01f) {
+                    Text(
+                        text = if (language == AppLanguage.ML) {
+                            "\u201cഞാൻ നിന്നെ സ്നേഹിക്കുന്നു\u201d"
+                        } else {
+                            "\u201cI love you\u201d"
+                        },
+                        style = TextStyle(
+                            fontSize = 21.sp,
+                            lineHeight = 30.sp,
+                            fontStyle = FontStyle.Italic,
+                            fontWeight = FontWeight.Medium,
+                            shadow = Shadow(
+                                color = Color.Black.copy(alpha = 0.6f * completeProgress),
+                                offset = Offset(0f, 2f),
+                                blurRadius = 8f
+                            )
+                        ),
+                        color = GoldPearlCream.copy(alpha = completeProgress),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 32.dp)
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
 
                 // Fixed-height scrollable prayer text box so the Rosary ring NEVER shifts vertically
                 Box(
