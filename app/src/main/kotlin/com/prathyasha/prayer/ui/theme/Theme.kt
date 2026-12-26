@@ -5,6 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 
 private val LightColorScheme = lightColorScheme(
     primary = ForestPrimary,
@@ -61,13 +63,23 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun PrathyashaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    malayalam: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val context = LocalContext.current
+    // Bundled Noto Sans Malayalam when the font pack is present in
+    // assets/fonts/; null (device fallback) until the owner uploads it.
+    val malayalamFamily = remember(malayalam) {
+        if (malayalam) MalayalamFont.family(context) else null
+    }
+    val typography = remember(malayalam, malayalamFamily) {
+        typographyFor(malayalam, malayalamFamily)
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = typography,
         content = content
     )
 }

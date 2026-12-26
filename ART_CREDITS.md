@@ -196,3 +196,9 @@ verified from the credited URL.
 | `verse_card_88` | `card_bg_88.webp` | [Spring's flowers - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Spring%27s_flowers_-_panoramio.jpg) | patano | CC BY-SA 3.0 |
 | `verse_card_89` | `card_bg_89.webp` | [Rose-gold blush finale](https://github.com/spinachh360/prathyasha-android) | Prathyasha (generated) | Generated in-app artwork |
 | `verse_card_90` | `card_bg_90.webp` | [Palm tree on a beach in Lagos with sand and a beautiful sea.jpg](https://commons.wikimedia.org/wiki/File:Palm_tree_on_a_beach_in_Lagos_with_sand_and_a_beautiful_sea.jpg) | Dammy25 | CC BY-SA 4.0 |
+
+## Font
+
+| Asset | Source | Licence |
+|---|---|---|
+| Noto Sans Malayalam (Regular/Medium/SemiBold/Bold, subset) in `app/src/main/assets/fonts/` | [Google Noto Fonts](https://github.com/notofonts/noto-fonts) © Google LLC | SIL Open Font License 1.1 |

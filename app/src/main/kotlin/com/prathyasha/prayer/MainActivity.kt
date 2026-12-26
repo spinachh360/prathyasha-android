@@ -283,7 +283,7 @@ private fun PrathyashaApp(
 
     val isExpandedWidth = LocalConfiguration.current.screenWidthDp >= 600
 
-    PrathyashaTheme(darkTheme = darkTheme) {
+    PrathyashaTheme(darkTheme = darkTheme, malayalam = language == AppLanguage.ML) {
         // Pre-warm under the splash: parse the lectionary on IO and
         // compose Home underneath, so dismissing the splash reveals a
         // ready screen instead of starting composition from zero.
