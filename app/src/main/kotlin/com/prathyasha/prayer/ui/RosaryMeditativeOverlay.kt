@@ -64,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -196,20 +197,18 @@ fun RosaryMeditativeOverlay(
         }
     }
 
-    // Decade complete: rest in the glow, then gently auto-advance.
-    // Tapping sooner still advances immediately via advanceAt.
-    LaunchedEffect(phase, decadeIndex) {
-        if (phase == 13 && decadeIndex < 4) {
-            delay(3500)
-            if (phase == 13) {
-                decadeIndex++
-                phase = 0
-                onProgressChange(decadeIndex, phase)
-            }
-        }
-    }
-
     var showPrayerText by remember { mutableStateOf(true) }
+    // Arch intro (phase 0) morphs into the circular bead ring on first tap.
+    val introProgress by animateFloatAsState(
+        targetValue = if (phase == 0) 0f else 1f,
+        animationSpec = tween(durationMillis = 900, easing = SanctuaryMotion.EaseInOut),
+        label = "rosary_arch_morph"
+    )
+    val completeProgress by animateFloatAsState(
+        targetValue = if (phase == 13) 1f else 0f,
+        animationSpec = tween(durationMillis = 1200, easing = SanctuaryMotion.EaseInOut),
+        label = "rosary_complete_glow"
+    )
     val canStepBack = decadeIndex > 0 || phase > 0
     val stepBack: () -> Unit = {
         if (canStepBack) {
@@ -459,25 +458,72 @@ fun RosaryMeditativeOverlay(
                         .aspectRatio(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    // Mystery artwork framed cleanly in exact center
-                    val artFraction = 0.68f
-                    Image(
-                        painter = painterResource(id = mysterySet.artworkRes()),
-                        contentDescription = mystery.title.get(language),
-                        contentScale = ContentScale.Crop,
+                    // Arch-shaped intro artwork morphs into the circular ring centre.
+                    val artWidthFraction = 0.88f - (0.20f * introProgress)
+                    val artAspect = 0.88f + (0.12f * introProgress)
+                    val archTopPercent = (50f * introProgress).toInt().coerceIn(0, 50)
+                    val archShape = RoundedCornerShape(
+                        topStartPercent = 50,
+                        topEndPercent = 50,
+                        bottomStartPercent = archTopPercent,
+                        bottomEndPercent = archTopPercent
+                    )
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth(artFraction)
-                            .aspectRatio(1f)
+                            .fillMaxWidth(artWidthFraction)
+                            .aspectRatio(artAspect)
                             .scale(breathScale)
-                            .clip(CircleShape)
+                            .clip(archShape)
                             .border(
                                 width = 1.dp,
-                                color = Color.White.copy(alpha = if (phase == 13) 0.55f else 0.16f),
-                                shape = CircleShape
+                                color = Color.White.copy(alpha = 0.16f + completeProgress * 0.4f),
+                                shape = archShape
+                            ),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Image(
+                            painter = painterResource(id = mysterySet.artworkRes()),
+                            contentDescription = mystery.title.get(language),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        // Decade complete: crossfade to Jesus face (existing Divine Mercy art).
+                        if (completeProgress > 0.01f) {
+                            Image(
+                                painter = painterResource(id = R.drawable.art_divine_mercy_short),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                alpha = completeProgress,
+                                modifier = Modifier.fillMaxSize()
                             )
-                    )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.radialGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                GoldBright.copy(alpha = 0.28f * completeProgress)
+                                            )
+                                        )
+                                    )
+                            )
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "\u201cഞാൻ നിന്നെ സ്നേഹിക്കുന്നു\u201d"
+                                } else {
+                                    "\u201cI love you\u201d"
+                                },
+                                fontSize = 15.sp,
+                                fontStyle = FontStyle.Italic,
+                                color = Color.White.copy(alpha = completeProgress),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(bottom = 26.dp)
+                            )
+                        }
+                    }
 
-                    Canvas(modifier = Modifier.fillMaxSize()) {
+                    Canvas(modifier = Modifier.fillMaxSize().alpha(introProgress)) {
                         val cx = size.width / 2f
                         val cy = size.height / 2f
                         val ringRadius = size.minDimension * 0.44f
@@ -495,7 +541,7 @@ fun RosaryMeditativeOverlay(
                         val crossAngle = (-122.7) * PI / 180.0
                         val crossX = cx + (crossDist * cos(crossAngle)).toFloat()
                         val crossY = cy + (crossDist * sin(crossAngle)).toFloat()
-                        val crossColor = Color.White.copy(alpha = 0.5f)
+                        val crossColor = if (phase == 13) GoldBright else Color.White.copy(alpha = 0.5f)
                         drawLine(
                             color = crossColor,
                             start = Offset(crossX, crossY - 10.dp.toPx()),
@@ -566,6 +612,12 @@ fun RosaryMeditativeOverlay(
                                     radius = 16.dp.toPx() + (b * 28.dp.toPx()),
                                     center = beadCenter,
                                     style = Stroke(width = 2.8.dp.toPx() * (1f - b * 0.5f))
+                                )
+                                drawCircle(
+                                    color = GoldBright.copy(alpha = (1f - b) * 0.4f),
+                                    radius = 12.dp.toPx() + (b * 46.dp.toPx()),
+                                    center = beadCenter,
+                                    style = Stroke(width = 1.6.dp.toPx() * (1f - b * 0.5f))
                                 )
                             }
 
