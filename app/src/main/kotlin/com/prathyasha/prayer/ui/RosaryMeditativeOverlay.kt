@@ -43,7 +43,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Menu
@@ -115,7 +114,6 @@ import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.LocalizedText
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.RosaryMysterySet
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -231,34 +229,6 @@ fun RosaryMeditativeOverlay(
     val themeBgTop by animateColorAsState(theme.bgTop, tween(1400), label = "decade_bg_top")
     val themeBgMid by animateColorAsState(theme.bgMid, tween(1400), label = "decade_bg_mid")
     val themeBgBottom by animateColorAsState(theme.bgBottom, tween(1400), label = "decade_bg_bottom")
-
-    // Breathing pacer 4-4-4-4 (off by default; never blocks taps).
-    var breathingOn by remember { mutableStateOf(false) }
-    var breathPhase by remember { mutableIntStateOf(0) }
-    val breathAura = remember { Animatable(1f) }
-    LaunchedEffect(breathingOn) {
-        if (!breathingOn) {
-            breathPhase = 0
-            breathAura.animateTo(1f, tween(600))
-            return@LaunchedEffect
-        }
-        while (true) {
-            breathPhase = 0 // inhale
-            breathAura.animateTo(1.28f, tween(4000, easing = SanctuaryMotion.EaseInOut))
-            breathPhase = 1 // hold full
-            delay(4000)
-            breathPhase = 2 // exhale
-            breathAura.animateTo(0.82f, tween(4000, easing = SanctuaryMotion.EaseInOut))
-            breathPhase = 3 // hold empty
-            delay(4000)
-        }
-    }
-    val breathLabel = listOf(
-        LocalizedText("ശ്വാസം ഉള്ളിലേക്ക്…", "Breathe in…"),
-        LocalizedText("പിടിച്ചുനിർത്തുക…", "Hold…"),
-        LocalizedText("സാവധാനം പുറത്തേക്ക്…", "Breathe out…"),
-        LocalizedText("നിശബ്ദതയിൽ വിശ്രമിക്കുക…", "Rest in silence…")
-    )[breathPhase].get(language)
 
     // Mystery selector + meditation drawers.
     var showMysteryDrawer by remember { mutableStateOf(false) }
@@ -440,7 +410,7 @@ fun RosaryMeditativeOverlay(
 
                 val center = Offset(size.width / 2f, size.height * 0.36f)
                 val auraRadius = size.minDimension * 0.68f *
-                    (if (breathingOn) breathAura.value else breathScale)
+                    breathScale
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
@@ -556,24 +526,6 @@ fun RosaryMeditativeOverlay(
                     }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // Breathing pacer 4-4-4-4 toggle.
-                        IconButton(
-                            onClick = { breathingOn = !breathingOn },
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = if (breathingOn) 0.28f else 0.14f))
-                                .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Air,
-                                contentDescription = LocalizedText(
-                                    "ശ്വാസധ്യാനം", "Breathing pacer"
-                                ).get(language),
-                                tint = if (breathingOn) themeAccent else Color.White.copy(alpha = 0.75f),
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
                         // Meditation drawer (reflection + fruit).
                         IconButton(
                             onClick = { showMeditationDrawer = true },
@@ -674,21 +626,6 @@ fun RosaryMeditativeOverlay(
                     maxLines = 2
                 )
 
-                // Fixed-height breathing pacer label (no layout shift).
-                Box(
-                    modifier = Modifier.height(22.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (breathingOn) {
-                        Text(
-                            text = breathLabel,
-                            fontSize = 12.sp,
-                            letterSpacing = 1.sp,
-                            color = themeAccent.copy(alpha = 0.9f),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
                 Spacer(modifier = Modifier.height(6.dp))
 
                 // Natural teardrop decade rosary (loop + crossing cord +
