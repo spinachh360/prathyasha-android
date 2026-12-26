@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 class RosaryAmbientMusicState internal constructor(
     val available: Boolean,
     private val onToggle: () -> Unit,
-    playingState: () -> Boolean
+    private val playingState: () -> Boolean
 ) {
     val playing: Boolean get() = playingState()
     fun toggle() = onToggle()
