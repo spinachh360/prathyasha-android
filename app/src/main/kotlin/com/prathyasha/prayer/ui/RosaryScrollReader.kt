@@ -70,7 +70,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun RosaryScrollReader(
+internal fun RosaryScrollReader(
     language: AppLanguage,
     mysterySet: RosaryMysterySet,
     steps: List<RosaryStepItem>,
