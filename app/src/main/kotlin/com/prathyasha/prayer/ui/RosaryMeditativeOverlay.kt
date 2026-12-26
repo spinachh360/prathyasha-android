@@ -229,7 +229,7 @@ fun RosaryMeditativeOverlay(
             celebration.snapTo(0f)
             celebration.animateTo(
                 1f,
-                tween(durationMillis = 3200, easing = SanctuaryMotion.EaseInOut)
+                tween(durationMillis = 4800, easing = SanctuaryMotion.EaseInOut)
             )
         } else {
             celebration.snapTo(0f)
@@ -639,7 +639,7 @@ fun RosaryMeditativeOverlay(
                             drawCircle(
                                 brush = Brush.radialGradient(
                                     colors = listOf(
-                                        GoldBright.copy(alpha = 0.30f * completeProgress),
+                                        GoldBright.copy(alpha = (0.34f + 0.16f * sin(celebration.value * 12.56f).toFloat()) * completeProgress),
                                         Color.Transparent
                                     ),
                                     center = Offset(cx, cy),
@@ -653,33 +653,33 @@ fun RosaryMeditativeOverlay(
                             for (r in 0 until 12) {
                                 val a = (r * 30f + rayTurn) * PI / 180.0
                                 drawLine(
-                                    color = GoldGlow.copy(alpha = 0.055f * completeProgress),
+                                    color = GoldGlow.copy(alpha = (0.10f + 0.05f * sin(celebration.value * 12.56f + r).toFloat()) * completeProgress),
                                     start = Offset(
                                         cx + (ringRadius * 0.55f * cos(a)).toFloat(),
                                         cy + (ringRadius * 0.55f * sin(a)).toFloat()
                                     ),
                                     end = Offset(
-                                        cx + (ringRadius * 1.10f * cos(a)).toFloat(),
-                                        cy + (ringRadius * 1.10f * sin(a)).toFloat()
+                                        cx + (ringRadius * 1.22f * cos(a)).toFloat(),
+                                        cy + (ringRadius * 1.22f * sin(a)).toFloat()
                                     ),
-                                    strokeWidth = 5.dp.toPx(),
+                                    strokeWidth = 9.dp.toPx(),
                                     cap = StrokeCap.Round
                                 )
                             }
                             // Light trail: bright head + fading tail, one lap.
                             val cp = celebration.value
                             if (cp > 0f && cp < 1f) {
-                                val headDeg = -90f + 360f * cp
+                                val headDeg = -90f + 720f * cp
                                 val envelope = sin(cp * PI).toFloat().coerceIn(0f, 1f)
-                                for (k in 44 downTo 0) {
-                                    val aDeg = headDeg - k * 2.1f
+                                for (k in 80 downTo 0) {
+                                    val aDeg = headDeg - k * 2.2f
                                     val a = aDeg * PI / 180.0
-                                    val fade = (1f - k / 44f)
+                                    val fade = (1f - k / 80f)
                                     drawCircle(
                                         color = GoldBright.copy(
-                                            alpha = fade * fade * 0.75f * envelope
+                                            alpha = fade * fade * 0.95f * envelope
                                         ),
-                                        radius = (1.2f + fade * 3.4f).dp.toPx(),
+                                        radius = (1.4f + fade * 5.2f).dp.toPx(),
                                         center = Offset(
                                             cx + (ringRadius * cos(a)).toFloat(),
                                             cy + (ringRadius * sin(a)).toFloat()
@@ -694,13 +694,13 @@ fun RosaryMeditativeOverlay(
                                 drawCircle(
                                     brush = Brush.radialGradient(
                                         colors = listOf(
-                                            GoldPearlCream.copy(alpha = 0.85f * envelope),
+                                            GoldPearlCream.copy(alpha = 0.98f * envelope),
                                             Color.Transparent
                                         ),
                                         center = head,
-                                        radius = 20.dp.toPx()
+                                        radius = 36.dp.toPx()
                                     ),
-                                    radius = 20.dp.toPx(),
+                                    radius = 36.dp.toPx(),
                                     center = head
                                 )
                             }
@@ -708,17 +708,17 @@ fun RosaryMeditativeOverlay(
                             val sparkleEnvelope =
                                 (0.35f + 0.65f * sin(celebration.value * PI).toFloat()) *
                                     completeProgress
-                            for (i in 0 until 42) {
+                            for (i in 0 until 110) {
                                 val fx = ((i * 61 + 17) % 100) / 100f
-                                val fy = ((i * 43 + 7) % 100) / 100f
+                                val fy = (((i * 43 + 7) % 100) / 100f - celebration.value * (0.06f + (i % 5) * 0.025f)).let { it - kotlin.math.floor(it) }
                                 val twinkle = 0.5f + 0.5f * sin(
                                     (celebration.value * 6.28f + i * 1.7f).toDouble()
                                 ).toFloat()
                                 drawCircle(
                                     color = GoldPearlHighlight.copy(
-                                        alpha = 0.10f + 0.38f * twinkle * sparkleEnvelope
+                                        alpha = (0.12f + 0.73f * twinkle * twinkle) * sparkleEnvelope
                                     ),
-                                    radius = (0.9f + (i % 3) * 0.6f).dp.toPx(),
+                                    radius = (0.9f + (i % 4) * 0.7f).dp.toPx(),
                                     center = Offset(size.width * fx, size.height * fy)
                                 )
                             }
@@ -736,8 +736,8 @@ fun RosaryMeditativeOverlay(
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
-                                    Color(0xFF0B1C16),
-                                    Color(0xFF0B1C16).copy(alpha = 0.72f),
+                                    Color(0xFF0B1C16).copy(alpha = 1f - completeProgress),
+                                    Color(0xFF0B1C16).copy(alpha = 0.72f * (1f - completeProgress)),
                                     Color.Transparent
                                 ),
                                 center = crossCenter,
@@ -747,7 +747,7 @@ fun RosaryMeditativeOverlay(
                             center = crossCenter
                         )
                         // Soft radiant glow, strongest when the decade completes.
-                        val crossGlow = 0.18f + completeProgress * 0.55f
+                        val crossGlow = 0.18f * (1f - completeProgress)
                         drawCircle(
                             brush = Brush.radialGradient(
                                 colors = listOf(
@@ -765,7 +765,7 @@ fun RosaryMeditativeOverlay(
                         drawOrnateCross(
                             center = crossCenter,
                             heightPx = 33.dp.toPx(),
-                            alpha = 1f
+                            alpha = 1f - completeProgress
                         )
 
                         // Larger Our Father bead above the ring, lit once prayed.
@@ -809,6 +809,16 @@ fun RosaryMeditativeOverlay(
                             )
                         }
 
+                        // Beads swell/glow as the celebration light trail passes them.
+                        fun trailSwell(beadDeg: Double): Float {
+                            if (completeProgress <= 0.01f || celebration.value <= 0f || celebration.value >= 1f) return 0f
+                            val head = -90.0 + 720.0 * celebration.value
+                            var diff = (head - beadDeg) % 360.0
+                            if (diff < 0) diff += 360.0
+                            val env = sin(celebration.value * PI).toFloat().coerceIn(0f, 1f)
+                            return if (diff < 55.0) ((1.0 - diff / 55.0).toFloat() * env) else 0f
+                        }
+
                         // 10 evenly spaced, LARGE golden pearl beads on the exact circle
                         for (i in 0 until 10) {
                             val angleDeg = -90.0 + ((i + 1) * (360.0 / 11.0))
@@ -846,7 +856,7 @@ fun RosaryMeditativeOverlay(
 
                             val beadRadius = when {
                                 isCurrent -> 11.5.dp.toPx() * popScale
-                                lit -> 10.5.dp.toPx()
+                                lit -> 10.5.dp.toPx() * (1f + 0.38f * trailSwell(angleDeg))
                                 else -> 8.5.dp.toPx()
                             }
 
@@ -855,7 +865,7 @@ fun RosaryMeditativeOverlay(
                                 drawCircle(
                                     brush = Brush.radialGradient(
                                         colors = listOf(
-                                            GoldBright.copy(alpha = if (isCurrent) 0.58f else 0.28f),
+                                            GoldBright.copy(alpha = if (isCurrent) 0.58f else 0.28f + 0.55f * trailSwell(angleDeg)),
                                             Color.Transparent
                                         ),
                                         center = beadCenter,
@@ -902,8 +912,9 @@ fun RosaryMeditativeOverlay(
                     // covers the mystery title above.
                     if (completeProgress > 0.01f) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
-                            val crossH = 64.dp.toPx() *
-                                (0.82f + 0.18f * completeProgress)
+                            val crossH = 68.dp.toPx() *
+                                (0.82f + 0.18f * completeProgress) *
+                                (1f + 0.045f * sin(celebration.value * 12.56f).toFloat() * completeProgress)
                             drawOrnateCross(
                                 center = Offset(
                                     size.width / 2f,
