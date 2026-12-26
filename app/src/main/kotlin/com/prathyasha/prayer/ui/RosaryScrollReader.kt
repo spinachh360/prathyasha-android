@@ -478,7 +478,6 @@ internal fun RosaryScrollReader(
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
-                    }
                 }
             }
         }
