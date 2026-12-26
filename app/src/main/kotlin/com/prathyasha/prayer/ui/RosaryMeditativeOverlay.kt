@@ -1,6 +1,9 @@
 package com.prathyasha.prayer.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -14,6 +17,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,7 +43,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FormatQuote
@@ -75,8 +83,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
@@ -212,6 +224,72 @@ fun RosaryMeditativeOverlay(
     }
 
     var showPrayerText by remember { mutableStateOf(true) }
+
+    // Per-decade theme, smoothly cross-faded (~1.4s) between mysteries.
+    val theme = DecadeThemes[decadeIndex]
+    val themeAccent by animateColorAsState(theme.accent, tween(1400), label = "decade_accent")
+    val themeBgTop by animateColorAsState(theme.bgTop, tween(1400), label = "decade_bg_top")
+    val themeBgMid by animateColorAsState(theme.bgMid, tween(1400), label = "decade_bg_mid")
+    val themeBgBottom by animateColorAsState(theme.bgBottom, tween(1400), label = "decade_bg_bottom")
+
+    // Breathing pacer 4-4-4-4 (off by default; never blocks taps).
+    var breathingOn by remember { mutableStateOf(false) }
+    var breathPhase by remember { mutableIntStateOf(0) }
+    val breathAura = remember { Animatable(1f) }
+    LaunchedEffect(breathingOn) {
+        if (!breathingOn) {
+            breathPhase = 0
+            breathAura.animateTo(1f, tween(600))
+            return@LaunchedEffect
+        }
+        while (true) {
+            breathPhase = 0 // inhale
+            breathAura.animateTo(1.28f, tween(4000, easing = SanctuaryMotion.EaseInOut))
+            breathPhase = 1 // hold full
+            delay(4000)
+            breathPhase = 2 // exhale
+            breathAura.animateTo(0.82f, tween(4000, easing = SanctuaryMotion.EaseInOut))
+            breathPhase = 3 // hold empty
+            delay(4000)
+        }
+    }
+    val breathLabel = listOf(
+        LocalizedText("ശ്വാസം ഉള്ളിലേക്ക്…", "Breathe in…"),
+        LocalizedText("പിടിച്ചുനിർത്തുക…", "Hold…"),
+        LocalizedText("സാവധാനം പുറത്തേക്ക്…", "Breathe out…"),
+        LocalizedText("നിശബ്ദതയിൽ വിശ്രമിക്കുക…", "Rest in silence…")
+    )[breathPhase].get(language)
+
+    // Mystery selector + meditation drawers.
+    var showMysteryDrawer by remember { mutableStateOf(false) }
+    var showMeditationDrawer by remember { mutableStateOf(false) }
+    val completedDecades = remember { mutableStateOf<Set<Int>>(emptySet()) }
+    LaunchedEffect(phase, decadeIndex) {
+        if (phase == 13) completedDecades.value = completedDecades.value + decadeIndex
+    }
+
+    // Slow sway for god rays + continuous drift clock for embers.
+    val ambient = rememberInfiniteTransition(label = "rosary_ambient")
+    val raySway by ambient.animateFloat(
+        initialValue = -4f, targetValue = 4f,
+        animationSpec = infiniteRepeatable(tween(14000, easing = SanctuaryMotion.EaseInOut), RepeatMode.Reverse),
+        label = "god_ray_sway"
+    )
+    val emberClock by ambient.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(60000, easing = LinearEasing), RepeatMode.Restart),
+        label = "ember_clock"
+    )
+    val nextHintPulse by ambient.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = SanctuaryMotion.EaseInOut), RepeatMode.Reverse),
+        label = "next_bead_hint"
+    )
+    val progressFraction by animateFloatAsState(
+        targetValue = completedBeads / 10f,
+        animationSpec = tween(650, easing = SanctuaryMotion.EaseOut),
+        label = "decade_progress"
+    )
     // Arch intro (phase 0) morphs into the circular bead ring on first tap.
     val introProgress by animateFloatAsState(
         targetValue = if (phase == 0) 0f else 1f,
@@ -295,15 +373,16 @@ fun RosaryMeditativeOverlay(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF071410),
-                            Color(0xFF14332A),
-                            Color(0xFF0D1712)
-                        )
+                        colors = listOf(themeBgTop, themeBgMid, themeBgBottom)
                     )
                 )
                 .pointerInput(phase, decadeIndex) {
-                    detectTapGestures { offset -> advanceAt(offset) }
+                    // Tap advances; long-press steps back one bead
+                    // (detectTapGestures guarantees they never both fire).
+                    detectTapGestures(
+                        onTap = { offset -> advanceAt(offset) },
+                        onLongPress = { stepBack() }
+                    )
                 }
                 .semantics {
                     onClick(label = nextActionLabel) {
@@ -327,31 +406,73 @@ fun RosaryMeditativeOverlay(
                 label = "meditative_aura"
             )
             Canvas(modifier = Modifier.fillMaxSize()) {
+                // God rays from top centre, slow sway, very subtle.
+                val rayOrigin = Offset(size.width / 2f, -size.height * 0.06f)
+                for (r in 0 until 5) {
+                    val baseAngle = -26f + r * 13f + raySway
+                    val spread = 4.5f
+                    val len = size.height * 0.78f
+                    fun rayPoint(deg: Float): Offset {
+                        val rad = deg * PI / 180.0
+                        return Offset(
+                            rayOrigin.x + (len * sin(rad)).toFloat(),
+                            rayOrigin.y + (len * cos(rad)).toFloat()
+                        )
+                    }
+                    val wedge = Path().apply {
+                        moveTo(rayOrigin.x, rayOrigin.y)
+                        lineTo(rayPoint(baseAngle - spread).x, rayPoint(baseAngle - spread).y)
+                        lineTo(rayPoint(baseAngle + spread).x, rayPoint(baseAngle + spread).y)
+                        close()
+                    }
+                    drawPath(
+                        path = wedge,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                themeAccent.copy(alpha = 0.075f),
+                                Color.Transparent
+                            ),
+                            startY = 0f,
+                            endY = len
+                        )
+                    )
+                }
+
                 val center = Offset(size.width / 2f, size.height * 0.36f)
+                val auraRadius = size.minDimension * 0.68f *
+                    (if (breathingOn) breathAura.value else breathScale)
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            GoldLuminous.copy(alpha = auraAlpha),
+                            themeAccent.copy(alpha = auraAlpha),
                             Color.Transparent
                         ),
                         center = center,
-                        radius = size.minDimension * 0.68f
+                        radius = auraRadius
                     ),
                     center = center,
-                    radius = size.minDimension * 0.68f
+                    radius = auraRadius
                 )
 
-                // Subtle drifting dust motes, synced to the breathing cycle.
-                val drift = (breathScale - 1f) / 0.02f
-                for (i in 0 until 26) {
-                    val fx = ((i * 73) % 100) / 100f
-                    val fy = ((i * 37 + 11) % 100) / 100f
-                    val mx = size.width * fx
-                    val my = size.height * fy - drift * 14.dp.toPx() * ((i % 3) + 1) / 3f
+                // Drifting golden embers with depth (enhanced dust motes):
+                // nearer embers are larger, brighter and rise faster.
+                for (i in 0 until 42) {
+                    val depth = 0.25f + ((i * 29) % 10) / 10f * 0.75f
+                    val fx = ((i * 73 + 13) % 100) / 100f
+                    val fy0 = ((i * 37 + 11) % 100) / 100f
+                    val rise = (emberClock * (0.25f + depth * 0.55f)) % 1f
+                    var fy = fy0 - rise
+                    if (fy < 0f) fy += 1f
+                    val sway = sin((emberClock * 6.28f + i * 1.3f).toDouble()).toFloat() *
+                        6.dp.toPx() * depth
+                    val twinkle = 0.6f + 0.4f *
+                        sin((emberClock * 25f + i * 2.1f).toDouble()).toFloat()
                     drawCircle(
-                        color = GoldGlow.copy(alpha = 0.05f + (i % 4) * 0.018f),
-                        radius = (1.1f + (i % 3) * 0.7f).dp.toPx(),
-                        center = Offset(mx, my)
+                        color = themeAccent.copy(
+                            alpha = (0.04f + depth * 0.13f) * twinkle
+                        ),
+                        radius = (0.8f + depth * 1.7f).dp.toPx(),
+                        center = Offset(size.width * fx + sway, size.height * fy)
                     )
                 }
 
@@ -402,6 +523,7 @@ fun RosaryMeditativeOverlay(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier
@@ -417,7 +539,59 @@ fun RosaryMeditativeOverlay(
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    IconButton(
+                        onClick = { showMysteryDrawer = true },
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Menu,
+                            contentDescription = LocalizedText("രഹസ്യങ്ങൾ", "Mysteries").get(language),
+                            tint = Color.White,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // Breathing pacer 4-4-4-4 toggle.
+                        IconButton(
+                            onClick = { breathingOn = !breathingOn },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = if (breathingOn) 0.28f else 0.14f))
+                                .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Air,
+                                contentDescription = LocalizedText(
+                                    "ശ്വാസധ്യാനം", "Breathing pacer"
+                                ).get(language),
+                                tint = if (breathingOn) themeAccent else Color.White.copy(alpha = 0.75f),
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
+                        // Meditation drawer (reflection + fruit).
+                        IconButton(
+                            onClick = { showMeditationDrawer = true },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.14f))
+                                .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SelfImprovement,
+                                contentDescription = LocalizedText(
+                                    "ധ്യാനവാക്യം", "Meditation"
+                                ).get(language),
+                                tint = Color.White.copy(alpha = 0.85f),
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
                         // Phase 3: calming instrumental music toggle (no vocals).
                         IconButton(
                             onClick = {
@@ -432,7 +606,7 @@ fun RosaryMeditativeOverlay(
                                 }
                             },
                             modifier = Modifier
-                                .size(48.dp)
+                                .size(44.dp)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = if (music.playing) 0.28f else 0.14f))
                                 .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -458,7 +632,7 @@ fun RosaryMeditativeOverlay(
                         IconButton(
                             onClick = { showPrayerText = !showPrayerText },
                             modifier = Modifier
-                                .size(48.dp)
+                                .size(44.dp)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = if (showPrayerText) 0.14f else 0.28f))
                                 .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -483,7 +657,7 @@ fun RosaryMeditativeOverlay(
                     },
                     fontSize = 13.sp,
                     letterSpacing = 1.2.sp,
-                    color = GoldGlow.copy(alpha = 0.9f),
+                    color = themeAccent.copy(alpha = 0.95f),
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center
                 )
@@ -500,7 +674,22 @@ fun RosaryMeditativeOverlay(
                     maxLines = 2
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                // Fixed-height breathing pacer label (no layout shift).
+                Box(
+                    modifier = Modifier.height(22.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (breathingOn) {
+                        Text(
+                            text = breathLabel,
+                            fontSize = 12.sp,
+                            letterSpacing = 1.sp,
+                            color = themeAccent.copy(alpha = 0.9f),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
 
                 // Natural teardrop decade rosary (loop + crossing cord +
                 // Our Father bead + hanging cross), fixed position.
@@ -648,14 +837,49 @@ fun RosaryMeditativeOverlay(
                             cordPath.quadraticBezierTo(cur.x, cur.y, mid.x, mid.y)
                         }
                         cordPath.close()
+                        // Braided cord to suit wooden beads: dark brown
+                        // base with a dashed gold thread over it.
                         drawPath(
                             path = cordPath,
-                            color = GoldGlow.copy(alpha = 0.45f),
-                            style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round)
+                            color = Color(0xFF4A2E17).copy(alpha = 0.85f),
+                            style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
                         )
+                        drawPath(
+                            path = cordPath,
+                            color = GoldGlow.copy(alpha = 0.55f),
+                            style = Stroke(
+                                width = 1.2.dp.toPx(),
+                                cap = StrokeCap.Round,
+                                pathEffect = PathEffect.dashPathEffect(
+                                    floatArrayOf(5.dp.toPx(), 5.dp.toPx())
+                                )
+                            )
+                        )
+                        // Progress arc following the teardrop cord.
+                        if (progressFraction > 0.001f) {
+                            val measure = PathMeasure()
+                            measure.setPath(cordPath, false)
+                            val segment = Path()
+                            measure.getSegment(
+                                0f,
+                                measure.length * progressFraction,
+                                segment,
+                                true
+                            )
+                            drawPath(
+                                path = segment,
+                                color = themeAccent.copy(alpha = 0.18f),
+                                style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
+                            )
+                            drawPath(
+                                path = segment,
+                                color = themeAccent.copy(alpha = 0.90f),
+                                style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+                            )
+                        }
                         // Crossing cords from the bottom beads to the knot,
                         // then down through the Our Father bead to the cross.
-                        val cordColor = GoldGlow.copy(alpha = 0.55f)
+                        val cordColor = Color(0xFF6B4423).copy(alpha = 0.85f)
                         drawLine(cordColor, beadCenters[4], Offset(cx - size.width * 0.045f, size.height * 0.675f), 1.4.dp.toPx(), StrokeCap.Round)
                         drawLine(cordColor, beadCenters[5], Offset(cx + size.width * 0.045f, size.height * 0.675f), 1.4.dp.toPx(), StrokeCap.Round)
                         drawLine(cordColor, knotPoint, ofCenter, 1.4.dp.toPx(), StrokeCap.Round)
@@ -771,46 +995,15 @@ fun RosaryMeditativeOverlay(
                             glow = completeProgress > 0.01f
                         )
 
-                        // Larger Our Father bead on the cord below the loop,
-                        // lit once prayed.
-                        val ofRadius = 15.dp.toPx()
-                        val ofAlpha = 1f
-                        if (phase >= 1) {
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(GoldBright.copy(alpha = 0.55f * ofAlpha), Color.Transparent),
-                                    center = ofCenter,
-                                    radius = ofRadius * 2.2f
-                                ),
-                                radius = ofRadius * 2.2f,
-                                center = ofCenter
-                            )
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(
-                                        GoldPearlCream.copy(alpha = ofAlpha),
-                                        GoldRich.copy(alpha = ofAlpha),
-                                        GoldDeep.copy(alpha = ofAlpha)
-                                    ),
-                                    center = Offset(ofCenter.x - ofRadius * 0.3f, ofCenter.y - ofRadius * 0.3f),
-                                    radius = ofRadius * 1.35f
-                                ),
-                                radius = ofRadius,
-                                center = ofCenter
-                            )
-                        } else {
-                            drawCircle(
-                                color = CreamBackground.copy(alpha = 0.22f * ofAlpha),
-                                radius = ofRadius,
-                                center = ofCenter
-                            )
-                            drawCircle(
-                                color = GoldGlow.copy(alpha = 0.55f * ofAlpha),
-                                radius = ofRadius,
-                                center = ofCenter,
-                                style = Stroke(width = 1.2.dp.toPx())
-                            )
-                        }
+                        // Larger wooden Our Father bead on the cord below
+                        // the loop, carved groove, warmed once prayed.
+                        drawWoodenBead(
+                            center = ofCenter,
+                            radius = 15.dp.toPx(),
+                            index = 10,
+                            lit = phase >= 1,
+                            groove = true
+                        )
 
                         // Beads swell/glow as the celebration light trail
                         // passes them along the teardrop path (trail order:
@@ -870,7 +1063,7 @@ fun RosaryMeditativeOverlay(
                                 drawCircle(
                                     brush = Brush.radialGradient(
                                         colors = listOf(
-                                            GoldBright.copy(alpha = if (isCurrent) 0.58f else 0.28f + 0.55f * trailSwell(i)),
+                                            themeAccent.copy(alpha = if (isCurrent) 0.50f else 0.24f + 0.50f * trailSwell(i)),
                                             Color.Transparent
                                         ),
                                         center = beadCenter,
@@ -881,34 +1074,26 @@ fun RosaryMeditativeOverlay(
                                 )
                             }
 
-                            // 3D-shaded bead body (pearl gold when prayed, translucent ivory when waiting)
-                            if (lit) {
+                            // Next-bead hint: gentle pulsing accent ring
+                            // around the bead to pray next (visible on wood).
+                            val isNext = i == completedBeads && phase in 1..10
+                            if (isNext) {
                                 drawCircle(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(
-                                            GoldPearlCream,
-                                            GoldRich,
-                                            GoldDeep
-                                        ),
-                                        center = Offset(bx - beadRadius * 0.3f, by - beadRadius * 0.3f),
-                                        radius = beadRadius * 1.35f
+                                    color = themeAccent.copy(
+                                        alpha = 0.35f + 0.40f * nextHintPulse
                                     ),
-                                    radius = beadRadius,
-                                    center = beadCenter
-                                )
-                            } else {
-                                drawCircle(
-                                    color = Color.White.copy(alpha = 0.06f),
-                                    radius = beadRadius,
-                                    center = beadCenter
-                                )
-                                drawCircle(
-                                    color = Color.White.copy(alpha = 0.5f),
-                                    radius = beadRadius,
+                                    radius = beadRadius * (1.45f + 0.22f * nextHintPulse),
                                     center = beadCenter,
-                                    style = Stroke(width = 1.dp.toPx())
+                                    style = Stroke(width = 1.6.dp.toPx())
                                 )
                             }
+                            // Solid wooden bead (warmed honey-amber when prayed).
+                            drawWoodenBead(
+                                center = beadCenter,
+                                radius = beadRadius,
+                                index = i,
+                                lit = lit
+                            )
                         }
                     }
                 }
@@ -988,7 +1173,7 @@ fun RosaryMeditativeOverlay(
                             Text(
                                 text = label,
                                 fontSize = 16.sp,
-                                color = GoldGlow,
+                                color = themeAccent,
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
                             )
@@ -1030,9 +1215,9 @@ fun RosaryMeditativeOverlay(
                     }
                     Text(
                         text = if (language == AppLanguage.ML) {
-                            "ഓരോ മണിയും ചൊല്ലാൻ സ്ക്രീനിൽ തൊടുക"
+                            "തൊടുക: അടുത്ത മണി • അമർത്തിപ്പിടിക്കുക: മുൻ മണി"
                         } else {
-                            "Tap anywhere to pray the next bead"
+                            "Tap: next bead • Long-press: previous bead"
                         },
                         fontSize = 12.sp,
                         color = Color.White.copy(alpha = 0.45f),
@@ -1040,8 +1225,326 @@ fun RosaryMeditativeOverlay(
                     )
                 }
             }
+
+            // ---- Frosted glass drawers (emerald) ----
+            if (showMysteryDrawer || showMeditationDrawer) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .clickable {
+                            showMysteryDrawer = false
+                            showMeditationDrawer = false
+                        }
+                )
+            }
+            AnimatedVisibility(
+                visible = showMysteryDrawer,
+                enter = slideInVertically(tween(320, easing = SanctuaryMotion.EaseOut)) { it },
+                exit = slideOutVertically(tween(220, easing = SanctuaryMotion.EaseOut)) { it },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(Color(0xFF0E241C).copy(alpha = 0.97f))
+                        .border(
+                            1.dp, themeAccent.copy(alpha = 0.25f),
+                            RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                        )
+                        .clickable { }
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 18.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .width(40.dp).height(4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.25f))
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = mysterySet.title.get(language),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    mysterySet.mysteries.forEachIndexed { idx, m ->
+                        val isActive = idx == decadeIndex
+                        val isDone = idx in completedDecades.value
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    if (isActive) Color.White.copy(alpha = 0.10f)
+                                    else Color.White.copy(alpha = 0.03f)
+                                )
+                                .border(
+                                    1.dp,
+                                    if (isActive) themeAccent.copy(alpha = 0.55f)
+                                    else Color.White.copy(alpha = 0.07f),
+                                    RoundedCornerShape(16.dp)
+                                )
+                                .clickable {
+                                    decadeIndex = idx
+                                    phase = 0
+                                    onProgressChange(idx, 0)
+                                    showMysteryDrawer = false
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "${idx + 1}. ${m.title.get(language)}",
+                                fontSize = 15.sp,
+                                color = Color.White,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (isDone) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(themeAccent),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = Color(0xFF10231B),
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+            }
+            AnimatedVisibility(
+                visible = showMeditationDrawer,
+                enter = slideInVertically(tween(320, easing = SanctuaryMotion.EaseOut)) { it },
+                exit = slideOutVertically(tween(220, easing = SanctuaryMotion.EaseOut)) { it },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .background(Color(0xFF0E241C).copy(alpha = 0.97f))
+                        .border(
+                            1.dp, themeAccent.copy(alpha = 0.25f),
+                            RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                        )
+                        .clickable { }
+                        .navigationBarsPadding()
+                        .padding(horizontal = 22.dp, vertical = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(40.dp).height(4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.25f))
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "${decadeIndex + 1}. ${mystery.title.get(language)}",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = themeAccent,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    // Reflection + fruit come from existing app data only.
+                    Text(
+                        text = mystery.reflection.get(language),
+                        fontSize = 16.sp,
+                        lineHeight = 26.sp,
+                        fontStyle = FontStyle.Italic,
+                        color = Color.White.copy(alpha = 0.95f),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = mystery.fruit.get(language),
+                        fontSize = 14.sp,
+                        color = themeAccent.copy(alpha = 0.9f),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Button(
+                        onClick = { showMeditationDrawer = false },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = themeAccent,
+                            contentColor = Color(0xFF10231B)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = LocalizedText("ധ്യാനം തുടരുക", "Continue meditation")
+                                .get(language),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
         }
     }
+}
+
+/** Per-decade colour theme: accent/glow/background tint shifts subtly
+ *  within the emerald family (never the navy of the reference prototype).
+ *  Indexed by decade 0..4, so it works for every mystery set. */
+private data class DecadeTheme(
+    val accent: Color,
+    val bgTop: Color,
+    val bgMid: Color,
+    val bgBottom: Color
+)
+
+private val DecadeThemes = listOf(
+    // 1 gold on base emerald
+    DecadeTheme(Color(0xFFF5C864), Color(0xFF071410), Color(0xFF14332A), Color(0xFF0D1712)),
+    // 2 soft blue-teal hint
+    DecadeTheme(Color(0xFF8FD0D8), Color(0xFF06161A), Color(0xFF12343A), Color(0xFF0B1714)),
+    // 3 warm amber hint
+    DecadeTheme(Color(0xFFFDBA74), Color(0xFF141007), Color(0xFF2E2A12), Color(0xFF121207)),
+    // 4 candle gold
+    DecadeTheme(Color(0xFFFCD34D), Color(0xFF121407), Color(0xFF2A3312), Color(0xFF0E150B)),
+    // 5 violet hint blended into emerald-charcoal
+    DecadeTheme(Color(0xFFC4B5FD), Color(0xFF0D1216), Color(0xFF26332F), Color(0xFF0E1411))
+)
+
+/**
+ * Solid wooden bead: radial-gradient sphere (tan highlight top-left ->
+ * warm brown -> dark walnut edge), subtle concentric grain arcs clipped
+ * to the bead, soft drop shadow, deterministic per-bead variation.
+ * Lit beads are the same wood warmed from within (honey-amber + halo).
+ */
+private fun DrawScope.drawWoodenBead(
+    center: Offset,
+    radius: Float,
+    index: Int,
+    lit: Boolean,
+    groove: Boolean = false
+) {
+    if (radius <= 0f) return
+    // Deterministic variation so beads don't look cloned.
+    val v = ((index * 37) % 5 - 2) * 0.035f
+    fun vary(c: Color): Color =
+        if (v >= 0f) lerp(c, Color.White, v) else lerp(c, Color.Black, -v)
+
+    // Soft drop shadow.
+    drawOval(
+        color = Color.Black.copy(alpha = 0.38f),
+        topLeft = Offset(center.x - radius * 0.92f, center.y + radius * 0.55f),
+        size = Size(radius * 1.84f, radius * 0.72f)
+    )
+    if (lit) {
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFF5C451).copy(alpha = 0.42f), Color.Transparent),
+                center = center,
+                radius = radius * 2.15f
+            ),
+            radius = radius * 2.15f,
+            center = center
+        )
+    }
+    val bodyColors = if (lit) {
+        listOf(
+            vary(Color(0xFFFFE9B8)), vary(Color(0xFFF0BE6E)),
+            vary(Color(0xFFC97B2D)), vary(Color(0xFF7A4416))
+        )
+    } else {
+        listOf(
+            vary(Color(0xFFE6C493)), vary(Color(0xFFC08A4E)),
+            vary(Color(0xFF8A5A2E)), vary(Color(0xFF4E3018))
+        )
+    }
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = bodyColors,
+            center = Offset(center.x - radius * 0.34f, center.y - radius * 0.36f),
+            radius = radius * 1.45f
+        ),
+        radius = radius,
+        center = center
+    )
+    // Concentric grain arcs, clipped inside the bead.
+    val clip = Path().apply {
+        addOval(
+            androidx.compose.ui.geometry.Rect(
+                center.x - radius, center.y - radius,
+                center.x + radius, center.y + radius
+            )
+        )
+    }
+    clipPath(clip) {
+        val grain = Color(0xFF3E2410).copy(alpha = if (lit) 0.20f else 0.26f)
+        val grainLight = Color(0xFFFFE2B0).copy(alpha = if (lit) 0.22f else 0.14f)
+        for (g in 0 until 3) {
+            val gr = radius * (0.42f + g * 0.26f)
+            val gc = Offset(
+                center.x + radius * 0.16f * ((index + g) % 3 - 1),
+                center.y + radius * 0.10f * ((index * 2 + g) % 3 - 1)
+            )
+            drawArc(
+                color = if (g % 2 == 0) grain else grainLight,
+                startAngle = ((index * 47 + g * 83) % 360).toFloat(),
+                sweepAngle = 210f,
+                useCenter = false,
+                topLeft = Offset(gc.x - gr, gc.y - gr),
+                size = Size(gr * 2f, gr * 2f),
+                style = Stroke(width = (radius * 0.055f).coerceAtLeast(0.7f))
+            )
+        }
+        // Small wood knot on some beads.
+        if (index % 3 == 1) {
+            drawCircle(
+                color = Color(0xFF3E2410).copy(alpha = 0.30f),
+                radius = radius * 0.13f,
+                center = Offset(center.x + radius * 0.34f, center.y + radius * 0.30f)
+            )
+        }
+    }
+    if (groove) {
+        // Carved ring groove (Our Father bead).
+        drawCircle(
+            color = Color(0xFF3E2410).copy(alpha = 0.38f),
+            radius = radius * 0.62f,
+            center = center,
+            style = Stroke(width = (radius * 0.09f).coerceAtLeast(1f))
+        )
+        drawArc(
+            color = Color(0xFFFFE2B0).copy(alpha = 0.28f),
+            startAngle = 200f,
+            sweepAngle = 120f,
+            useCenter = false,
+            topLeft = Offset(center.x - radius * 0.62f, center.y - radius * 0.62f),
+            size = Size(radius * 1.24f, radius * 1.24f),
+            style = Stroke(width = (radius * 0.045f).coerceAtLeast(0.7f))
+        )
+    }
+    // Dark walnut rim + specular highlight.
+    drawCircle(
+        color = Color(0xFF2E1B0C).copy(alpha = 0.55f),
+        radius = radius,
+        center = center,
+        style = Stroke(width = (radius * 0.07f).coerceAtLeast(0.8f))
+    )
+    drawCircle(
+        color = Color.White.copy(alpha = if (lit) 0.80f else 0.48f),
+        radius = radius * 0.17f,
+        center = Offset(center.x - radius * 0.36f, center.y - radius * 0.40f)
+    )
 }
 
 /**
