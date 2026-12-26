@@ -50,12 +50,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prathyasha.prayer.data.AppLanguage
-import com.prathyasha.prayer.data.LocalizedText
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.RosaryMysterySet
 import kotlinx.coroutines.launch
@@ -528,6 +529,7 @@ private fun BeadDot(
         modifier = Modifier
             .size(32.dp)
             .clip(CircleShape)
+            .semantics { contentDescription = label }
             .smoothClickable(pressedScale = 0.88f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -544,7 +546,4 @@ private fun BeadDot(
                 )
         )
     }
-    // label kept for accessibility semantics in future; bead position is visual.
-    @Suppress("UNUSED_EXPRESSION")
-    label
 }
