@@ -68,10 +68,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -216,6 +221,20 @@ fun RosaryMeditativeOverlay(
         animationSpec = tween(durationMillis = 1200, easing = SanctuaryMotion.EaseInOut),
         label = "rosary_complete_glow"
     )
+    // Decade-complete celebration: one slow golden light trail around the
+    // ring (~3.2s). Purely decorative; tap-to-advance works throughout.
+    val celebration = remember { Animatable(0f) }
+    LaunchedEffect(phase, decadeIndex) {
+        if (phase == 13) {
+            celebration.snapTo(0f)
+            celebration.animateTo(
+                1f,
+                tween(durationMillis = 3200, easing = SanctuaryMotion.EaseInOut)
+            )
+        } else {
+            celebration.snapTo(0f)
+        }
+    }
     val canStepBack = decadeIndex > 0 || phase > 0
     val stepBack: () -> Unit = {
         if (canStepBack) {
@@ -502,6 +521,12 @@ fun RosaryMeditativeOverlay(
                         modifier = Modifier
                             .fillMaxWidth(artWidthFraction)
                             .aspectRatio(artAspect)
+                            .graphicsLayer {
+                                val shrink = 1f - 0.055f * completeProgress
+                                scaleX = shrink
+                                scaleY = shrink
+                                translationY = 17.dp.toPx() * completeProgress
+                            }
                             .scale(breathScale)
                             .clip(archShape)
                             .border(
@@ -585,7 +610,17 @@ fun RosaryMeditativeOverlay(
                         }
                     }
 
-                    Canvas(modifier = Modifier.fillMaxSize().alpha(introProgress)) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .alpha(introProgress)
+                            .graphicsLayer {
+                                val shrink = 1f - 0.055f * completeProgress
+                                scaleX = shrink
+                                scaleY = shrink
+                                translationY = 17.dp.toPx() * completeProgress
+                            }
+                    ) {
                         val cx = size.width / 2f
                         val cy = size.height / 2f
                         val ringRadius = size.minDimension * 0.44f
@@ -597,6 +632,97 @@ fun RosaryMeditativeOverlay(
                             center = Offset(cx, cy),
                             style = Stroke(width = 1.1.dp.toPx())
                         )
+
+                        // Decade-complete celebration: halo, gentle rays, one slow
+                        // golden light trail around the ring, soft sparkle dust.
+                        if (completeProgress > 0.01f) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        GoldBright.copy(alpha = 0.30f * completeProgress),
+                                        Color.Transparent
+                                    ),
+                                    center = Offset(cx, cy),
+                                    radius = ringRadius * 1.12f
+                                ),
+                                radius = ringRadius * 1.12f,
+                                center = Offset(cx, cy)
+                            )
+                            // Slow, faint rays behind the ring.
+                            val rayTurn = celebration.value * 14f
+                            for (r in 0 until 12) {
+                                val a = (r * 30f + rayTurn) * PI / 180.0
+                                drawLine(
+                                    color = GoldGlow.copy(alpha = 0.055f * completeProgress),
+                                    start = Offset(
+                                        cx + (ringRadius * 0.55f * cos(a)).toFloat(),
+                                        cy + (ringRadius * 0.55f * sin(a)).toFloat()
+                                    ),
+                                    end = Offset(
+                                        cx + (ringRadius * 1.10f * cos(a)).toFloat(),
+                                        cy + (ringRadius * 1.10f * sin(a)).toFloat()
+                                    ),
+                                    strokeWidth = 5.dp.toPx(),
+                                    cap = StrokeCap.Round
+                                )
+                            }
+                            // Light trail: bright head + fading tail, one lap.
+                            val cp = celebration.value
+                            if (cp > 0f && cp < 1f) {
+                                val headDeg = -90f + 360f * cp
+                                val envelope = sin(cp * PI).toFloat().coerceIn(0f, 1f)
+                                for (k in 44 downTo 0) {
+                                    val aDeg = headDeg - k * 2.1f
+                                    val a = aDeg * PI / 180.0
+                                    val fade = (1f - k / 44f)
+                                    drawCircle(
+                                        color = GoldBright.copy(
+                                            alpha = fade * fade * 0.75f * envelope
+                                        ),
+                                        radius = (1.2f + fade * 3.4f).dp.toPx(),
+                                        center = Offset(
+                                            cx + (ringRadius * cos(a)).toFloat(),
+                                            cy + (ringRadius * sin(a)).toFloat()
+                                        )
+                                    )
+                                }
+                                val ha = headDeg * PI / 180.0
+                                val head = Offset(
+                                    cx + (ringRadius * cos(ha)).toFloat(),
+                                    cy + (ringRadius * sin(ha)).toFloat()
+                                )
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            GoldPearlCream.copy(alpha = 0.85f * envelope),
+                                            Color.Transparent
+                                        ),
+                                        center = head,
+                                        radius = 20.dp.toPx()
+                                    ),
+                                    radius = 20.dp.toPx(),
+                                    center = head
+                                )
+                            }
+                            // Soft sparkle dust, strongest mid-celebration.
+                            val sparkleEnvelope =
+                                (0.35f + 0.65f * sin(celebration.value * PI).toFloat()) *
+                                    completeProgress
+                            for (i in 0 until 42) {
+                                val fx = ((i * 61 + 17) % 100) / 100f
+                                val fy = ((i * 43 + 7) % 100) / 100f
+                                val twinkle = 0.5f + 0.5f * sin(
+                                    (celebration.value * 6.28f + i * 1.7f).toDouble()
+                                ).toFloat()
+                                drawCircle(
+                                    color = GoldPearlHighlight.copy(
+                                        alpha = 0.10f + 0.38f * twinkle * sparkleEnvelope
+                                    ),
+                                    radius = (0.9f + (i % 3) * 0.6f).dp.toPx(),
+                                    center = Offset(size.width * fx, size.height * fy)
+                                )
+                            }
+                        }
 
                         // Elegant gold cross on the ring, midway between the Our Father
                         // bead (top) and the last Hail Mary bead, so it never overlaps
@@ -634,49 +760,22 @@ fun RosaryMeditativeOverlay(
                             radius = 26.dp.toPx(),
                             center = crossCenter
                         )
-                        // Latin cross proportions: tall vertical, shorter crossbar
-                        // set above centre, rounded caps, gentle gold gradient feel
-                        // via a bright core over a deeper gold under-stroke.
-                        val crossHalfH = 15.dp.toPx()
-                        val crossHalfW = 9.5.dp.toPx()
-                        val crossBarY = crossY - 4.5.dp.toPx()
-                        drawLine(
-                            color = GoldDeep.copy(alpha = 0.9f),
-                            start = Offset(crossX, crossY - crossHalfH),
-                            end = Offset(crossX, crossY + crossHalfH),
-                            strokeWidth = 6.5.dp.toPx(),
-                            cap = StrokeCap.Butt
-                        )
-                        drawLine(
-                            color = GoldDeep.copy(alpha = 0.9f),
-                            start = Offset(crossX - crossHalfW, crossBarY),
-                            end = Offset(crossX + crossHalfW, crossBarY),
-                            strokeWidth = 6.5.dp.toPx(),
-                            cap = StrokeCap.Butt
-                        )
-                        val crossCore = if (phase == 13) GoldPearlCream else GoldBright
-                        drawLine(
-                            color = crossCore,
-                            start = Offset(crossX, crossY - crossHalfH),
-                            end = Offset(crossX, crossY + crossHalfH),
-                            strokeWidth = 5.dp.toPx(),
-                            cap = StrokeCap.Butt
-                        )
-                        drawLine(
-                            color = crossCore,
-                            start = Offset(crossX - crossHalfW, crossBarY),
-                            end = Offset(crossX + crossHalfW, crossBarY),
-                            strokeWidth = 5.dp.toPx(),
-                            cap = StrokeCap.Butt
+                        // Ornate flared-end (budded) gold cross, same design as
+                        // the large decade-complete cross, scaled down.
+                        drawOrnateCross(
+                            center = crossCenter,
+                            heightPx = 33.dp.toPx(),
+                            alpha = 1f
                         )
 
                         // Larger Our Father bead above the ring, lit once prayed.
                         val ofCenter = Offset(cx, cy - ringRadius)
                         val ofRadius = 15.dp.toPx()
+                        val ofAlpha = 1f - completeProgress * 0.88f
                         if (phase >= 1) {
                             drawCircle(
                                 brush = Brush.radialGradient(
-                                    colors = listOf(GoldBright.copy(alpha = 0.55f), Color.Transparent),
+                                    colors = listOf(GoldBright.copy(alpha = 0.55f * ofAlpha), Color.Transparent),
                                     center = ofCenter,
                                     radius = ofRadius * 2.2f
                                 ),
@@ -685,7 +784,11 @@ fun RosaryMeditativeOverlay(
                             )
                             drawCircle(
                                 brush = Brush.radialGradient(
-                                    colors = listOf(GoldPearlCream, GoldRich, GoldDeep),
+                                    colors = listOf(
+                                        GoldPearlCream.copy(alpha = ofAlpha),
+                                        GoldRich.copy(alpha = ofAlpha),
+                                        GoldDeep.copy(alpha = ofAlpha)
+                                    ),
                                     center = Offset(ofCenter.x - ofRadius * 0.3f, ofCenter.y - ofRadius * 0.3f),
                                     radius = ofRadius * 1.35f
                                 ),
@@ -694,12 +797,12 @@ fun RosaryMeditativeOverlay(
                             )
                         } else {
                             drawCircle(
-                                color = CreamBackground.copy(alpha = 0.22f),
+                                color = CreamBackground.copy(alpha = 0.22f * ofAlpha),
                                 radius = ofRadius,
                                 center = ofCenter
                             )
                             drawCircle(
-                                color = GoldGlow.copy(alpha = 0.55f),
+                                color = GoldGlow.copy(alpha = 0.55f * ofAlpha),
                                 radius = ofRadius,
                                 center = ofCenter,
                                 style = Stroke(width = 1.2.dp.toPx())
@@ -791,6 +894,25 @@ fun RosaryMeditativeOverlay(
                                     style = Stroke(width = 1.dp.toPx())
                                 )
                             }
+                        }
+                    }
+                    // Large ornate gold cross, top centre above the ring,
+                    // fading/scaling in gently on decade complete. Drawn in
+                    // the space freed by the ring shifting down; it never
+                    // covers the mystery title above.
+                    if (completeProgress > 0.01f) {
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val crossH = 64.dp.toPx() *
+                                (0.82f + 0.18f * completeProgress)
+                            drawOrnateCross(
+                                center = Offset(
+                                    size.width / 2f,
+                                    size.height * 0.055f
+                                ),
+                                heightPx = crossH,
+                                alpha = completeProgress,
+                                glow = true
+                            )
                         }
                     }
                 }
@@ -1043,4 +1165,114 @@ fun RosaryCompletedDialog(
             }
         }
     )
+}
+
+/**
+ * Ornate gold cross with flared, budded (trefoil-style) ends, matching the
+ * reference design Robin chose: tall vertical, crossbar above centre, every
+ * arm widening into a rounded flare at its tip. Drawn as a single Path with
+ * a vertical gold gradient and a deep-gold outline.
+ */
+private fun DrawScope.drawOrnateCross(
+    center: Offset,
+    heightPx: Float,
+    alpha: Float,
+    glow: Boolean = false
+) {
+    if (alpha <= 0.01f || heightPx <= 0f) return
+    val h = heightPx
+    val shaft = 0.072f * h      // half-width of the narrow shaft
+    val flare = 0.142f * h      // half-width at the flared tips
+    val arm = 0.295f * h        // half-length of the crossbar
+    val armHalf = 0.072f * h    // half-thickness of the crossbar shaft
+    val armFlare = 0.132f * h   // half-thickness at crossbar tips
+    val barY = -0.17f * h       // crossbar centre, above middle
+    val top = -0.5f * h
+    val bottom = 0.5f * h
+
+    val path = Path().apply {
+        // Top tip (flared), left to right with a gently domed top edge.
+        moveTo(-flare, top + 0.03f * h)
+        quadraticBezierTo(-flare, top, -flare * 0.45f, top)
+        quadraticBezierTo(0f, top - 0.018f * h, flare * 0.45f, top)
+        quadraticBezierTo(flare, top, flare, top + 0.03f * h)
+        // Concave neck into the right side of the shaft.
+        quadraticBezierTo(flare * 0.92f, top + 0.10f * h, shaft, top + 0.14f * h)
+        lineTo(shaft, barY - armHalf)
+        // Out along the top of the crossbar, flaring at the right tip.
+        quadraticBezierTo(arm * 0.72f, barY - armHalf, arm - 0.03f * h, barY - armFlare)
+        quadraticBezierTo(arm, barY - armFlare, arm, barY - armFlare * 0.45f)
+        quadraticBezierTo(arm + 0.018f * h, barY, arm, barY + armFlare * 0.45f)
+        quadraticBezierTo(arm, barY + armFlare, arm - 0.03f * h, barY + armFlare)
+        quadraticBezierTo(arm * 0.72f, barY + armHalf, shaft, barY + armHalf)
+        // Down the shaft, flaring into the bottom tip.
+        lineTo(shaft, bottom - 0.14f * h)
+        quadraticBezierTo(flare * 0.92f, bottom - 0.10f * h, flare, bottom - 0.03f * h)
+        quadraticBezierTo(flare, bottom, flare * 0.45f, bottom)
+        quadraticBezierTo(0f, bottom + 0.018f * h, -flare * 0.45f, bottom)
+        quadraticBezierTo(-flare, bottom, -flare, bottom - 0.03f * h)
+        quadraticBezierTo(-flare * 0.92f, bottom - 0.10f * h, -shaft, bottom - 0.14f * h)
+        lineTo(-shaft, barY + armHalf)
+        // Left crossbar tip, mirrored.
+        quadraticBezierTo(-arm * 0.72f, barY + armHalf, -arm + 0.03f * h, barY + armFlare)
+        quadraticBezierTo(-arm, barY + armFlare, -arm, barY + armFlare * 0.45f)
+        quadraticBezierTo(-arm - 0.018f * h, barY, -arm, barY - armFlare * 0.45f)
+        quadraticBezierTo(-arm, barY - armFlare, -arm + 0.03f * h, barY - armFlare)
+        quadraticBezierTo(-arm * 0.72f, barY - armHalf, -shaft, barY - armHalf)
+        lineTo(-shaft, top + 0.14f * h)
+        quadraticBezierTo(-flare * 0.92f, top + 0.10f * h, -flare, top + 0.03f * h)
+        close()
+    }
+
+    withTransform({ translate(center.x, center.y) }) {
+        if (glow) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        GoldBright.copy(alpha = 0.45f * alpha),
+                        Color.Transparent
+                    ),
+                    center = Offset(0f, -0.05f * h),
+                    radius = 0.85f * h
+                ),
+                radius = 0.85f * h,
+                center = Offset(0f, -0.05f * h)
+            )
+            // Soft halo copies of the cross itself for a radiant edge.
+            for (scale in listOf(1.14f, 1.07f)) {
+                withTransform({ scale(scale, scale, Offset(0f, 0f)) }) {
+                    drawPath(
+                        path = path,
+                        color = GoldBright.copy(alpha = 0.16f * alpha)
+                    )
+                }
+            }
+        }
+        drawPath(
+            path = path,
+            brush = Brush.verticalGradient(
+                colors = listOf(
+                    GoldPearlCream.copy(alpha = alpha),
+                    GoldBright.copy(alpha = alpha),
+                    GoldRich.copy(alpha = alpha),
+                    GoldDeep.copy(alpha = alpha)
+                ),
+                startY = top,
+                endY = bottom
+            )
+        )
+        drawPath(
+            path = path,
+            color = GoldDeep.copy(alpha = 0.85f * alpha),
+            style = Stroke(width = (h * 0.016f).coerceAtLeast(1f), join = StrokeJoin.Round)
+        )
+        // Bright centre ridge for a polished-metal feel.
+        drawLine(
+            color = GoldPearlHighlight.copy(alpha = 0.55f * alpha),
+            start = Offset(0f, top + 0.05f * h),
+            end = Offset(0f, bottom - 0.05f * h),
+            strokeWidth = (h * 0.02f).coerceAtLeast(1f),
+            cap = StrokeCap.Round
+        )
+    }
 }
