@@ -245,7 +245,7 @@ object PrathyashaContent {
                     "Forgive our failures as we choose to forgive those who have hurt us.\n\n" +
                     "Lead us away from temptation and shelter us from every harm. Amen."
             ),
-            durationMinutes = 1,
+            durationMinutes = 2,
             tags = listOf("father", "rosary", "basic", "essential")
         ),
         Prayer(
@@ -261,7 +261,7 @@ object PrathyashaContent {
                     "Blessed are you among all women, and blessed is Jesus, the fruit of your womb.\n\n" +
                     "Holy Mary, Mother of God, intercede for us sinners now and in the hour of our death. Amen."
             ),
-            durationMinutes = 1,
+            durationMinutes = 2,
             tags = listOf("mary", "rosary", "basic", "marian")
         ),
         Prayer(
@@ -345,7 +345,7 @@ object PrathyashaContent {
                     "(Pray one Hail Mary)\n\n" +
                     "Let us pray: Father, pour Your grace into our hearts so that, having heard of Christ's incarnation, we may be guided by His Cross to the joy of the Resurrection. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 2,
             tags = listOf("angelus", "daily", "noon", "evening", "marian")
         ),
         Prayer(
@@ -421,7 +421,7 @@ object PrathyashaContent {
                 "Remember, most gracious Virgin Mary, that no soul who sought your protection and intercession was ever turned away.\n\n" +
                     "Inspired by this confidence, I come before you today with my humble needs. Hear my prayer with a mother's mercy and bring it to Christ. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("mary", "marian", "intercession")
         ),
 
@@ -437,7 +437,7 @@ object PrathyashaContent {
                 "Divine Healer Jesus, reach out with Your compassionate hand to all who carry illness, pain, or exhaustion.\n\n" +
                     "Restore peace to troubled minds and healing strength to weary bodies. Keep our hearts anchored in hope and aware of Your nearness. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("healing", "sick", "peace", "hope")
         ),
         Prayer(
@@ -451,7 +451,7 @@ object PrathyashaContent {
                 "Lord of the Holy Family of Nazareth, make our home a sanctuary of warmth, harmony, and faith.\n\n" +
                     "Grant wisdom to parents, courage to children, and gentle health to our elders. Fill our conversations with patience, gratitude, and mutual forgiveness. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("family", "home", "peace")
         ),
         Prayer(
@@ -465,7 +465,7 @@ object PrathyashaContent {
                 "Jesus, God of hope, shine Your steady light whenever the road ahead feels unclear.\n\n" +
                     "Calm my fears about tomorrow and teach me to trust that Your timing and mercy are always working for my good. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("hope", "prathyasha", "comfort", "peace")
         ),
         Prayer(
@@ -479,7 +479,7 @@ object PrathyashaContent {
                 "My loving God, I am genuinely sorry for every moment I turned away from Your goodness.\n\n" +
                     "Trusting in Your boundless mercy, I resolve to begin anew with a kinder, more faithful heart. Forgive me and walk with me. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("mercy", "confession", "forgiveness")
         ),
 
@@ -495,7 +495,7 @@ object PrathyashaContent {
                 "Beloved Saint Alphonsa of Kerala, who met quiet suffering with humility and a gentle smile, teach us your deep love for Christ.\n\n" +
                     "Intercede for our families, strengthen the sick, and help us carry our daily crosses with peaceful faith. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("alphonsa", "kerala", "saint", "healing")
         ),
         Prayer(
@@ -509,14 +509,14 @@ object PrathyashaContent {
                 "Saint Joseph, humble protector of the Holy Family, inspire us by your quiet courage and faithful service.\n\n" +
                     "We place our work, our providers, and our family needs under your watchful intercession. Guard and guide our home. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("joseph", "saint", "family", "work")
         ),
         Prayer(
             id = "divine_mercy_short",
             category = PrayerCategory.SAINTS,
-            title = LocalizedText("ദൈവകരുണയുടെ ജപം", "Divine Mercy Prayer"),
-            subtitle = LocalizedText("കരുണയുടെ പ്രാർത്ഥന", "Trust in Jesus' mercy"),
+            title = LocalizedText("ദൈവകരുണയുടെ ചെറിയ പ്രാർത്ഥന", "Short Prayer to the Divine Mercy"),
+            subtitle = LocalizedText("ചെറിയ പ്രാർത്ഥന • കരുണയുടെ പ്രാർത്ഥന", "Short prayer • Trust in Jesus' mercy"),
             body = LocalizedText(
                 "നിത്യപിതാവേ, ഞങ്ങളുടെയും ലോകം മുഴുവന്റെയും വീണ്ടെടുപ്പിനായി അവിടുത്തെ പ്രിയപുത്രന്റെ സ്നേഹവും ത്യാഗവും ഞങ്ങൾ അങ്ങേയ്ക്ക് സമർപ്പിക്കുന്നു.\n\n" +
                     "അവിടുത്തെ അളവറ്റ കരുണയാൽ ഞങ്ങളിലും ലോകമെങ്ങും സമാധാനം വർഷിക്കണമേ.\n\n" +
@@ -525,7 +525,7 @@ object PrathyashaContent {
                     "For the sake of His mercy, pour compassion and peace upon humanity.\n\n" +
                     "Jesus, I place my complete trust in You. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("mercy", "divine mercy", "jesus")
         ),
         Prayer(
@@ -549,8 +549,8 @@ object PrathyashaContent {
         Prayer(
             id = "marian_litany",
             category = PrayerCategory.DEVOTIONS,
-            title = LocalizedText("പരിശുദ്ധ മറിയത്തിന്റെ ലുത്തിനിയ", "Marian Litany (ലുത്തിനിയ)"),
-            subtitle = LocalizedText("ജപമാലയ്ക്ക് ശേഷം ചൊല്ലുന്ന സ്തുതികൾ", "Invocations after the Rosary"),
+            title = LocalizedText("പരിശുദ്ധ മറിയത്തിന്റെ ചെറിയ ലുത്തിനിയ", "Short Marian Litany (ലുത്തിനിയ)"),
+            subtitle = LocalizedText("ചെറിയ രൂപം • ജപമാലയ്ക്ക് ശേഷം ചൊല്ലുന്ന സ്തുതികൾ", "Short form • Invocations after the Rosary"),
             body = LocalizedText(
                 "കർത്താവേ, ഞങ്ങളുടെ മേൽ കരുണയായിരിക്കണമേ.\n" +
                     "മിശിഹായേ, ഞങ്ങളുടെ മേൽ കരുണയായിരിക്കണമേ.\n" +
@@ -566,9 +566,9 @@ object PrathyashaContent {
                     "സമാധാനത്തിന്റെ രാജ്ഞീ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n" +
                     "പരിശുദ്ധ ജപമാലയുടെ രാജ്ഞീ — ഞങ്ങൾക്കുവേണ്ടി അപേക്ഷിക്കണമേ.\n\n" +
                     "ലോകത്തിന്റെ പാപങ്ങൾ നീക്കുന്ന ദൈവത്തിന്റെ കുഞ്ഞാടേ, ഞങ്ങളെ കരുണയോടെ സ്വീകരിക്കണമേ. ആമ്മേൻ.",
-                "Lord, look upon us with mercy.\n" +
-                    "Christ, hear our humble prayer.\n" +
-                    "Lord, renew our hearts in peace.\n\n" +
+                "Lord, have mercy on us.\n" +
+                    "Christ, have mercy on us.\n" +
+                    "Lord, hear our prayer.\n\n" +
                     "Holy Mary — pray for us.\n" +
                     "Holy Mother of God — pray for us.\n" +
                     "Mother of Christian hope — pray for us.\n" +
@@ -579,16 +579,16 @@ object PrathyashaContent {
                     "Queen of families — pray for us.\n" +
                     "Queen of peace — pray for us.\n" +
                     "Queen of the Holy Rosary — pray for us.\n\n" +
-                    "Lamb of God, who heals the wounds of the world, grant us Your lasting peace. Amen."
+                    "Lamb of God, who takes away the sins of the world, receive us in Your mercy. Amen."
             ),
-            durationMinutes = 4,
+            durationMinutes = 3,
             tags = listOf("litany", "luthi", "marian", "rosary", "devotion")
         ),
         Prayer(
             id = "way_of_the_cross",
             category = PrayerCategory.DEVOTIONS,
-            title = LocalizedText("കുരിശിന്റെ വഴി (14 സ്ഥലങ്ങൾ)", "Way of the Cross (14 Stations)"),
-            subtitle = LocalizedText("കർത്താവിന്റെ പീഡാസഹന ധ്യാനം", "Lenten & Friday meditation"),
+            title = LocalizedText("കുരിശിന്റെ വഴി — 14 സ്ഥലങ്ങൾ (ചെറിയ രൂപം)", "Way of the Cross — 14 Stations (Short Form)"),
+            subtitle = LocalizedText("ചെറിയ രൂപം • കർത്താവിന്റെ പീഡാസഹന ധ്യാനം", "Short form • Lenten & Friday meditation"),
             body = LocalizedText(
                 "ആരാധ്യനായ ഈശോയേ, അവിടുത്തെ കുരിശിന്റെ സ്നേഹവഴിയിലൂടെ ഇന്ന് ഞങ്ങളും നടക്കാൻ ആഗ്രഹിക്കുന്നു.\n\n" +
                     "1. ഈശോയെ മരണത്തിന് വിധിക്കുന്നു — അനീതിയിലും നിശബ്ദനായി സ്നേഹിച്ച നാഥനെ ധ്യാനിക്കാം.\n" +
@@ -623,14 +623,14 @@ object PrathyashaContent {
                     "14. Laid in the tomb — Anchor our waiting in the promise of Easter morning.\n\n" +
                     "Lord, by Your Cross, keep hope alive in our hearts. Amen."
             ),
-            durationMinutes = 8,
+            durationMinutes = 4,
             tags = listOf("cross", "stations", "lent", "friday", "devotion")
         ),
         Prayer(
             id = "novena_perpetual_help",
             category = PrayerCategory.DEVOTIONS,
-            title = LocalizedText("നിത്യസഹായ മാതാവിനോടുള്ള നൊവേന", "Our Lady of Perpetual Help Novena"),
-            subtitle = LocalizedText("സഹായത്തിനും സംരക്ഷണത്തിനും", "Beloved Kerala Wednesday devotion"),
+            title = LocalizedText("നിത്യസഹായ മാതാവിനോടുള്ള പ്രാർത്ഥന", "Prayer to Our Lady of Perpetual Help"),
+            subtitle = LocalizedText("ചെറിയ പ്രാർത്ഥന • സഹായത്തിനും സംരക്ഷണത്തിനും", "Short prayer • Beloved Kerala Wednesday devotion"),
             body = LocalizedText(
                 "നിത്യസഹായ മാതാവേ, അവിടുത്തെ സ്നേഹനിർഭരമായ സംരക്ഷണത്തിൽ വിശ്വസിച്ച് ഞാൻ ഇന്ന് അമ്മയുടെ സന്നിധിയിൽ എത്തുന്നു.\n\n" +
                     "എന്റെ ജീവിതത്തിലെ ആശങ്കകളും കുടുംബത്തിന്റെ ആവശ്യങ്ങളും അമ്മയുടെ കരങ്ങളിൽ ഞാൻ സമർപ്പിക്കുന്നു. അവിടുത്തെ പ്രിയപുത്രനായ ഈശോയോട് എനിക്കുവേണ്ടി മാധ്യസ്ഥ്യം വഹിക്കണമേ.\n\n" +
@@ -639,14 +639,14 @@ object PrathyashaContent {
                     "Present our needs to your beloved Son, Jesus. Be our steady comfort in anxious moments, our guide in hard decisions, and a shield of peace around our home.\n\n" +
                     "Keep us faithful to Christ all the days of our life. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 2,
             tags = listOf("novena", "perpetual help", "mary", "wednesday", "kerala")
         ),
         Prayer(
             id = "novena_st_jude",
             category = PrayerCategory.DEVOTIONS,
-            title = LocalizedText("വി. യൂദാ തദേവൂസ് നൊവേന", "Novena to St. Jude"),
-            subtitle = LocalizedText("അസാധ്യകാര്യങ്ങളുടെ മധ്യസ്ഥനോട്", "Patron of hopeful causes"),
+            title = LocalizedText("വി. യൂദാ തദേവൂസിനോടുള്ള പ്രാർത്ഥന", "Prayer to St. Jude"),
+            subtitle = LocalizedText("ചെറിയ പ്രാർത്ഥന • അസാധ്യകാര്യങ്ങളുടെ മധ്യസ്ഥനോട്", "Short prayer • Patron of hopeful causes"),
             body = LocalizedText(
                 "ക്രിസ്തുവിന്റെ വിശ്വസ്ത ശ്ലീഹായായ വിശുദ്ധ യൂദാ തദേവൂസേ, നിരാശയിൽ അകപ്പെട്ടവരുടെയും പ്രയാസങ്ങളിൽ കഴിയുന്നവരുടെയും ആശ്രയമായി അവിടുന്ന് നിൽക്കുന്നുവല്ലോ.\n\n" +
                     "എന്റെ ഇന്നത്തെ ഈ പ്രത്യേക നിയോഗം ഞാൻ അവിടുത്തെ മാധ്യസ്ഥ്യത്തിൽ സമർപ്പിക്കുന്നു. പ്രത്യാശ നഷ്ടപ്പെടാതെ ദൈവത്തിന്റെ പദ്ധതിയിൽ വിശ്വസിച്ച് മുന്നോട്ട് പോകാൻ എനിക്കുവേണ്ടി പ്രാർത്ഥിക്കണമേ.\n\n" +
@@ -655,7 +655,7 @@ object PrathyashaContent {
                     "Bring my special intention before our merciful God. Help me hold firmly to hope, patience, and trust even when a path seems closed.\n\n" +
                     "Obtain peace for my mind and grace for my family through Christ our Lord. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 2,
             tags = listOf("novena", "jude", "saint", "hope", "thursday")
         ),
         Prayer(
@@ -669,7 +669,7 @@ object PrathyashaContent {
                 "Gentle Saint Anthony, devoted friend of the poor and the searching, listen kindly to my prayer today.\n\n" +
                     "Intercede that I may recover what is lost in my life—especially peace of heart, clarity of purpose, and steady trust in God's goodness. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("anthony", "novena", "saint", "tuesday", "kerala")
         ),
         Prayer(
@@ -749,7 +749,7 @@ object PrathyashaContent {
                 "Saint Kuriakose Elias Chavara, shining light of Kerala and devoted champion of families and learning, inspire our home by your faith.\n\n" +
                     "Intercede that our families may grow in unity, prayer, and compassion, and that our children may walk in wisdom and grace. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("chavara", "kerala", "saint", "family", "education")
         ),
         Prayer(
@@ -763,7 +763,7 @@ object PrathyashaContent {
                 "Saint Euphrasia, faithful mother of constant prayer in Kerala, carry our intentions close to the heart of Jesus.\n\n" +
                     "Ask for comfort for the weary, a deeper spirit of stillness in our busy days, and lasting peace in our families. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("euphrasia", "kerala", "saint", "prayer")
         ),
         Prayer(
@@ -807,7 +807,7 @@ object PrathyashaContent {
                 "God of faithful love, keep renewing our marriage with patience, tenderness, and mutual respect.\n\n" +
                     "Teach us to listen gently, forgive quickly, and celebrate each other in ordinary days. Hold our hearts united through every season. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("marriage", "couple", "family", "love")
         ),
         Prayer(
@@ -835,7 +835,7 @@ object PrathyashaContent {
                 "Merciful Lord, welcome our beloved departed into Your eternal light and gentle rest.\n\n" +
                     "May their love continue to inspire us, and may Your comforting presence sustain every family carrying grief today. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("departed", "souls", "rest", "remembrance", "november")
         ),
 
@@ -851,7 +851,7 @@ object PrathyashaContent {
                 "Courageous martyr Saint Sebastian, steadfast witness to Christ, intercede for our protection in times of illness and trial.\n\n" +
                     "Ask God to guard our families and strengthen our faith against every fear. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("sebastian", "saint", "kerala", "healing")
         ),
         Prayer(
@@ -865,7 +865,7 @@ object PrathyashaContent {
                 "Brave martyr Saint George, patron beloved across Kerala, pray that we may face our daily challenges with fearless faith and hope.\n\n" +
                     "Intercede for the safety and peace of our home. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("george", "saint", "kerala", "protection")
         ),
         Prayer(
@@ -879,7 +879,7 @@ object PrathyashaContent {
                 "Wise Father Saint Benedict, guide us to find God in quiet prayer and honest daily work.\n\n" +
                     "By the peace of Christ's Cross, shield our minds and homes from discord and harm. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("benedict", "saint", "peace", "protection")
         ),
         Prayer(
@@ -893,7 +893,7 @@ object PrathyashaContent {
                 "Humble Saint Martin de Porres, friend of the sick and the forgotten, teach us to serve others gently without pride.\n\n" +
                     "Intercede for healing and harmony in our family. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("martin", "saint", "charity", "healing")
         ),
 
@@ -909,7 +909,7 @@ object PrathyashaContent {
                 "Mary, Undoer of Knots, I place into your gentle hands the tangled worries and misunderstandings weighing on my heart.\n\n" +
                     "Bring them before Jesus, asking for wisdom, reconciliation, and calm resolution. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("mary", "knots", "marian", "peace")
         ),
         Prayer(
@@ -923,21 +923,21 @@ object PrathyashaContent {
                 "O Mary, conceived in grace without stain of sin, pray for us who turn to you with hopeful hearts.\n\n" +
                     "Help us walk in honesty, gentleness, and quiet faithfulness every day. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("immaculate", "mary", "marian", "purity")
         ),
         Prayer(
             id = "seven_sorrows",
             category = PrayerCategory.DEVOTIONS,
-            title = LocalizedText("വ്യാകുല മാതാവിന്റെ ജപം", "Seven Sorrows of Mary"),
-            subtitle = LocalizedText("അമ്മയുടെ സഹനങ്ങളോടൊപ്പം", "Comfort in deep grief"),
+            title = LocalizedText("വ്യാകുല മാതാവിനോടുള്ള പ്രാർത്ഥന", "Prayer to Our Lady of Sorrows"),
+            subtitle = LocalizedText("ചെറിയ പ്രാർത്ഥന • അമ്മയുടെ സഹനങ്ങളോടൊപ്പം", "Short prayer • Comfort in deep grief"),
             body = LocalizedText(
                 "വ്യാകുലയായ പരിശുദ്ധ മാതാവേ, ഈശോയുടെ കുരിശിൻചുവട്ടിൽ വിശ്വാസത്തോടെ നിന്ന അവിടുന്ന് ഞങ്ങളുടെ ദുഃഖസമയങ്ങളിൽ ഞങ്ങളോടുകൂടെ ആയിരിക്കണമേ.\n\n" +
                     "വേദനിക്കുന്ന എല്ലാ അമ്മമാർക്കും കുടുംബങ്ങൾക്കും പ്രത്യാശയും ആശ്വാസവും നേടിത്തരാൻ പ്രാർത്ഥിക്കണമേ. ആമ്മേൻ.",
                 "Our Lady of Sorrows, who stood faithfully beneath the Cross, remain close to all who carry grief and heartbreak today.\n\n" +
                     "Obtain for us patience in suffering and unshakable trust in Christ's Resurrection. Amen."
             ),
-            durationMinutes = 4,
+            durationMinutes = 1,
             tags = listOf("sorrows", "mary", "lent", "grief")
         ),
         Prayer(
@@ -951,7 +951,7 @@ object PrathyashaContent {
                 "Merciful Jesus, look with compassion upon the tender tears of Your Blessed Mother offered for humanity.\n\n" +
                     "Draw wandering hearts gently back into Your love and restore peace in our families. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("tears", "mary", "mercy", "family")
         ),
 
@@ -959,57 +959,57 @@ object PrathyashaContent {
         Prayer(
             id = "lourdes_novena",
             category = PrayerCategory.NOVENAS,
-            title = LocalizedText("ലൂർദ്ദ് മാതാവിനോടുള്ള നൊവേന", "Our Lady of Lourdes Novena"),
-            subtitle = LocalizedText("രോഗശാന്തിക്കും ആത്മീയ നവീകരണത്തിനും", "Prayer for health & renewal"),
+            title = LocalizedText("ലൂർദ്ദ് മാതാവിനോടുള്ള പ്രാർത്ഥന", "Prayer to Our Lady of Lourdes"),
+            subtitle = LocalizedText("ചെറിയ പ്രാർത്ഥന • രോഗശാന്തിക്കും ആത്മീയ നവീകരണത്തിനും", "Short prayer • Prayer for health & renewal"),
             body = LocalizedText(
                 "ലൂർദ്ദിലെ അമലോത്ഭവ മാതാവേ, രോഗികളെയും ക്ഷീണിതരെയും സ്നേഹത്തോടെ സന്ദർശിക്കുന്ന അമ്മേ, ഞങ്ങളുടെ കുടുംബത്തിനായി മാധ്യസ്ഥ്യം വഹിക്കണമേ.\n\n" +
                     "ശരീരത്തിനും മനസ്സിനും ആവശ്യമായ സൗഖ്യവും സമാധാനവും ദൈവത്തിൽ നിന്ന് നേടിത്തരണമേ. ആമ്മേൻ.",
                 "Our Lady of Lourdes, loving refuge of the sick and weary, hear our novena intention with a mother's tenderness.\n\n" +
                     "Ask Jesus to pour healing comfort over our bodies, minds, and homes. Amen."
             ),
-            durationMinutes = 4,
+            durationMinutes = 1,
             tags = listOf("lourdes", "novena", "mary", "healing")
         ),
         Prayer(
             id = "infant_jesus_novena",
             category = PrayerCategory.NOVENAS,
-            title = LocalizedText("ഉണ്ണീശോയുടെ നൊവേന", "Infant Jesus Novena"),
-            subtitle = LocalizedText("അത്ഭുത സഹായത്തിനും വിശ്വാസത്തിനും", "Childlike trust in Jesus"),
+            title = LocalizedText("ഉണ്ണീശോയോടുള്ള പ്രാർത്ഥന", "Prayer to the Infant Jesus"),
+            subtitle = LocalizedText("ചെറിയ പ്രാർത്ഥന • അത്ഭുത സഹായത്തിനും വിശ്വാസത്തിനും", "Short prayer • Childlike trust in Jesus"),
             body = LocalizedText(
                 "ദിവ്യ ഉണ്ണീശോയേ, അവിടുത്തെ എളിയ സ്നേഹത്തിലും കരുണയിലും വിശ്വസിച്ച് ഞാൻ ഇന്ന് എന്റെ ആവശ്യം സമർപ്പിക്കുന്നു.\n\n" +
                     "അവിടുത്തെ അനുഗ്രഹത്താൽ ഞങ്ങളുടെ കുടുംബത്തിൽ സന്തോഷവും സമാധാനവും സമൃദ്ധമായി വർഷിക്കണമേ. ആമ്മേൻ.",
                 "Divine Infant Jesus, with humble childlike trust I bring my prayer before You today.\n\n" +
                     "Bless our home with peace, protection, and the grace to rely on You in every circumstance. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("infant jesus", "novena", "kerala", "trust")
         ),
         Prayer(
             id = "divine_mercy_novena",
             category = PrayerCategory.NOVENAS,
-            title = LocalizedText("ദൈവകരുണയുടെ നൊവേന", "Divine Mercy Novena"),
-            subtitle = LocalizedText("കരുണയുടെ ഒൻപതു ദിവസത്തെ പ്രാർത്ഥന", "Nine days of trust & mercy"),
+            title = LocalizedText("ദൈവകരുണയ്ക്കായുള്ള പ്രാർത്ഥന", "Prayer for Divine Mercy"),
+            subtitle = LocalizedText("ചെറിയ പ്രാർത്ഥന • കരുണയിൽ ആശ്രയിച്ച്", "Short prayer • Trust in His mercy"),
             body = LocalizedText(
                 "കരുണയുടെ ഉറവിടമായ ഈശോയേ, ലോകമെങ്ങുമുള്ള പാപികൾക്കും, വേദനിക്കുന്നവർക്കും, പ്രത്യാശ നഷ്ടപ്പെട്ടവർക്കും വേണ്ടി അവിടുത്തെ കരുണ ഞങ്ങൾ തേടുന്നു.\n\n" +
                     "ഞങ്ങളുടെ ഹൃദയങ്ങളിൽ ക്ഷമയുടെയും സമാധാനത്തിന്റെയും ജലം ഒഴുക്കണമേ. ഈശോയേ, ഞാൻ അങ്ങിൽ ശരണപ്പെടുന്നു. ആമ്മേൻ.",
                 "Jesus, fountain of boundless mercy, we bring the whole world—especially those who feel lost or discouraged—into the ocean of Your compassion.\n\n" +
                     "Teach us to forgive as we have been forgiven. Jesus, I trust in You. Amen."
             ),
-            durationMinutes = 5,
+            durationMinutes = 1,
             tags = listOf("divine mercy", "novena", "jesus", "mercy")
         ),
         Prayer(
             id = "sacred_heart_novena",
             category = PrayerCategory.NOVENAS,
-            title = LocalizedText("തിരുഹൃദയ നൊവേന", "Sacred Heart Novena"),
-            subtitle = LocalizedText("സ്നേഹനിധിയായ ഹൃദയത്തോടുള്ള അപേക്ഷ", "Nine days of devotion"),
+            title = LocalizedText("തിരുഹൃദയത്തോടുള്ള പ്രാർത്ഥന", "Prayer to the Sacred Heart"),
+            subtitle = LocalizedText("ചെറിയ പ്രാർത്ഥന • സ്നേഹനിധിയായ ഹൃദയത്തോടുള്ള അപേക്ഷ", "Short prayer • Devotion to His loving Heart"),
             body = LocalizedText(
                 "ഈശോയുടെ തിരുഹൃദയമേ, എന്റെ ചെറിയ പ്രാർത്ഥനയെ കരുണയോടെ കേൾക്കണമേ. ഞാൻ പൂർണ്ണമായും അവിടുത്തെ സ്നേഹത്തിൽ ആശ്രയിക്കുന്നു.\n\n" +
                     "എന്റെ ജീവിതത്തിലും കുടുംബത്തിലും അവിടുത്തെ ശാന്തിയും വിശ്വസ്തതയും നിറയ്ക്കണമേ. ആമ്മേൻ.",
                 "Sacred Heart of Jesus, burning with compassionate love for humanity, hear my earnest intention during these days of prayer.\n\n" +
                     "Make my heart gentle and humble like Yours. Amen."
             ),
-            durationMinutes = 4,
+            durationMinutes = 1,
             tags = listOf("sacred heart", "novena", "jesus", "friday")
         ),
 
@@ -1025,7 +1025,7 @@ object PrathyashaContent {
                 "Lord, when life's burdens feel too heavy to lift, remind me that You carry them beside me.\n\n" +
                     "Grant me steady patience, clear wisdom, and quiet courage to keep moving forward in hope. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("hardships", "difficulties", "hope", "strength")
         ),
         Prayer(
@@ -1039,7 +1039,7 @@ object PrathyashaContent {
                 "Heavenly Father, I lay my financial worries and debts before Your providence.\n\n" +
                     "Bless my honest efforts, guide me toward wise stewardship, and open fair paths that lead our family back to peace and freedom. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("debt", "finance", "provision", "work")
         ),
         Prayer(
@@ -1053,7 +1053,7 @@ object PrathyashaContent {
                 "Generous Lord, thank You for providing faithfully for our household.\n\n" +
                     "Grant us stability in our livelihood, freedom from anxious greed, and joyful generosity toward those in need. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("finance", "security", "blessing", "family")
         ),
         Prayer(
@@ -1067,7 +1067,7 @@ object PrathyashaContent {
                 "Lord of heaven and earth, watch over Kerala and every community threatened by storms, floods, or sudden calamity.\n\n" +
                     "Shelter the vulnerable, strengthen relief workers, and fill our hearts with compassion to rebuild together. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("disaster", "flood", "rain", "kerala", "protection")
         ),
         Prayer(
@@ -1081,7 +1081,7 @@ object PrathyashaContent {
                 "Lord, shape my life into a quiet instrument of Your peace.\n\n" +
                     "Where tension grows, let me bring patience; where hurt lingers, forgiveness; where doubt clouds, steady hope; and where shadows fall, gentle light. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("peace", "francis", "forgiveness", "hope")
         ),
         Prayer(
@@ -1095,7 +1095,7 @@ object PrathyashaContent {
                 "Merciful God, in sorrow for every failure against love and truth, we offer our humble prayer of reparation.\n\n" +
                     "Renew our hearts to walk with greater reverence, honesty, and care for one another. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("reparation", "mercy", "forgiveness")
         ),
         Prayer(
@@ -1109,7 +1109,7 @@ object PrathyashaContent {
                 "Good Shepherd Jesus, bless Your Church with generous, compassionate priests, religious, and lay servants.\n\n" +
                     "Help every young heart listen quietly and answer Your unique call with joy and courage. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("vocation", "priest", "youth", "church")
         ),
         Prayer(
@@ -1123,7 +1123,7 @@ object PrathyashaContent {
                 "Lord, Giver of all life, look tenderly upon couples longing for the blessing of a child.\n\n" +
                     "Sustain their love through seasons of waiting, quiet every sorrow, and grant them peace and hopeful joy. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("childless", "couple", "family", "blessing")
         ),
         Prayer(
@@ -1137,7 +1137,7 @@ object PrathyashaContent {
                 "Loving Father, we entrust every unborn child and expectant mother to Your gentle watch.\n\n" +
                     "Bless them with safe health, calm hearts, and the loving protection of Your angels until birth. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("unborn", "baby", "mother", "family")
         ),
         Prayer(
@@ -1151,7 +1151,7 @@ object PrathyashaContent {
                 "Heavenly Father, we place our children—Your precious gift—back into Your caring hands.\n\n" +
                     "Guard them from harm, bless their friendships and choices, and guide them to grow into kind, faithful, and joyful adults. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("children", "parents", "family", "blessing")
         ),
         Prayer(
@@ -1165,7 +1165,7 @@ object PrathyashaContent {
                 "Lord, who has guided me through every season of life, stay close beside me in these golden years.\n\n" +
                     "Comfort loneliness and weakness, keep my heart grateful, and make my prayers a quiet blessing for younger generations. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("elderly", "senior", "peace", "family")
         ),
         Prayer(
@@ -1179,7 +1179,7 @@ object PrathyashaContent {
                 "Loving Lord, guide my steps as I look toward marriage.\n\n" +
                     "Prepare my heart and bring a faithful, kind, and compatible partner at Your right time, so our home may honor Your love. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("marriage", "spouse", "future", "family")
         ),
         Prayer(
@@ -1207,7 +1207,7 @@ object PrathyashaContent {
                 "Healing Lord Jesus, look with mercy across our family tree and release any inherited sorrow, resentment, or division.\n\n" +
                     "Fill future generations of our household with peace, forgiveness, and living faith. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("generational", "healing", "family", "ancestors")
         ),
         Prayer(
@@ -1223,7 +1223,7 @@ object PrathyashaContent {
                     "Remind me gently that I am not alone, my life holds deep worth, and help is near. Give me courage to reach out to trusted loved ones and step toward Your light. Amen.\n\n" +
                     "(If you ever feel in crisis, please reach out right away to a trusted friend, family member, or local support line.)"
             ),
-            durationMinutes = 3,
+            durationMinutes = 2,
             tags = listOf("hope", "comfort", "darkness", "healing", "support")
         ),
         Prayer(
@@ -1259,7 +1259,7 @@ object PrathyashaContent {
                 "Merciful Jesus, we lift up every person facing their final hours today.\n\n" +
                     "Calm their fears, surround them with Your gentle presence, and welcome them tenderly into eternal peace. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("dying", "mercy", "happy death", "souls")
         ),
         Prayer(
@@ -1273,7 +1273,7 @@ object PrathyashaContent {
                 "Heavenly Father, teach me to live faithfully each day so that when my final hour arrives I may meet You in peace and grace.\n\n" +
                     "Through the prayers of Mary and Saint Joseph, grant me a peaceful, grace-filled passing. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("happy death", "joseph", "mary", "peace")
         ),
         Prayer(
@@ -1285,7 +1285,7 @@ object PrathyashaContent {
                 "രഹസ്യങ്ങളുടെ നാഥനായ ഈശോയേ, രോഗാവസ്ഥയിൽ കഴിയുന്ന ഞങ്ങൾക്കും ഞങ്ങളുടെ പ്രിയപ്പെട്ടവർക്കും അന്ത്യനാളുകളിൽ സഭയുടെ വിശുദ്ധ കൂദാശകൾ സ്വീകരിക്കാനുള്ള കൃപ നൽകണമേ. ആമ്മേൻ.",
                 "Gracious Jesus, grant us and our loved ones the grace to be strengthened by the Church's healing sacraments when our earthly journey draws close. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("sacraments", "anointing", "happy death")
         ),
         Prayer(
@@ -1297,7 +1297,7 @@ object PrathyashaContent {
                 "കരുണാമയനായ ദൈവമേ, ശുദ്ധീകരണസ്ഥലത്തിൽ കഴിയുന്ന എല്ലാ ആത്മാക്കൾക്കും—പ്രത്യേകിച്ച് ആരും പ്രാർത്ഥിക്കാനില്ലാത്തവർക്കും—അവിടുത്തെ നിത്യസമാധാനവും പ്രകാശവും നൽകണമേ. ആമ്മേൻ.",
                 "Merciful Father, embrace all the souls awaiting purification—especially those who have no one left to pray for them—and welcome them swiftly into Your eternal light. Amen."
             ),
-            durationMinutes = 2,
+            durationMinutes = 1,
             tags = listOf("purgatory", "souls", "departed", "november")
         ),
         Prayer(
@@ -1311,7 +1311,7 @@ object PrathyashaContent {
                 "Risen Lord Jesus, Your empty tomb reminds us that love is stronger than death and no sorrow lasts forever.\n\n" +
                     "Keep Easter hope burning brightly in our hearts today. Amen."
             ),
-            durationMinutes = 3,
+            durationMinutes = 1,
             tags = listOf("tomb", "easter", "resurrection", "hope")
         )
     )

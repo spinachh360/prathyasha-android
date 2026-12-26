@@ -459,9 +459,9 @@ fun SettingsScreen(
                         )
                         Text(
                             text = if (language == AppLanguage.ML) {
-                                "കേരളത്തിലെ കത്തോലിക്കാ വിശ്വാസികൾക്കായി ഒരുക്കിയ സമാധാന പ്രാർത്ഥനാ ആപ്പ് — ഓഫ്‌ലൈനായി ഉപയോഗിക്കാം."
+                                "കേരളത്തിലെ കത്തോലിക്കാ വിശ്വാസികൾക്കായി ഒരുക്കിയ സമാധാന പ്രാർത്ഥനാ ആപ്പ് — ഓഫ്‌ലൈനായി ഉപയോഗിക്കാം. പരമ്പരാഗത പ്രാർത്ഥനകളുടെ ഔദ്യോഗിക ഇടവക രൂപം സഭാ അധികാരികളുമായി പരിശോധിച്ച് ഉറപ്പാക്കുന്ന പ്രവർത്തനം പുരോഗമിക്കുന്നു."
                             } else {
-                                "A peaceful bilingual Catholic prayer companion crafted for Kerala — works fully offline."
+                                "A peaceful bilingual Catholic prayer companion crafted for Kerala — works fully offline. Standard prayer texts are being verified with Church authorities for the official parish form."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
