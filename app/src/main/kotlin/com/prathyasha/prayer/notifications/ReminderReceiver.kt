@@ -96,11 +96,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val largeIcon = try {
-                BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
-            } catch (_: Exception) {
-                null
-            }
+            val largeIcon = loadAppIconBitmap(context)
 
             val builder = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_prayer)
@@ -120,6 +116,38 @@ class ReminderReceiver : BroadcastReceiver() {
                 NotificationManagerCompat.from(context).notify(notificationId, builder.build())
             } catch (_: SecurityException) {
                 // Notification permission not granted yet
+            }
+        }
+
+        /**
+         * Renders the real app launcher icon (including Android 8+ adaptive-icon XML)
+         * into a crisp bitmap. BitmapFactory.decodeResource() returns null on XML icons.
+         */
+        private fun loadAppIconBitmap(context: Context): android.graphics.Bitmap? {
+            return try {
+                val drawable = androidx.core.content.ContextCompat.getDrawable(
+                    context,
+                    R.mipmap.ic_launcher_round
+                ) ?: androidx.core.content.ContextCompat.getDrawable(
+                    context,
+                    R.mipmap.ic_launcher
+                ) ?: return null
+                val sizePx = 192
+                val bitmap = android.graphics.Bitmap.createBitmap(
+                    sizePx,
+                    sizePx,
+                    android.graphics.Bitmap.Config.ARGB_8888
+                )
+                val canvas = android.graphics.Canvas(bitmap)
+                drawable.setBounds(0, 0, sizePx, sizePx)
+                drawable.draw(canvas)
+                bitmap
+            } catch (_: Exception) {
+                try {
+                    BitmapFactory.decodeResource(context.resources, R.drawable.ic_launcher_art)
+                } catch (_: Exception) {
+                    null
+                }
             }
         }
     }
