@@ -138,13 +138,13 @@ fun RosaryScrollReader(
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
                 ) {
-                    val items = listOf(
+                    val pills = listOf(
                         0 to (if (language == AppLanguage.ML) "ആരംഭം" else "Begin"),
                         1 to "1", 2 to "2", 3 to "3", 4 to "4", 5 to "5",
                         6 to (if (language == AppLanguage.ML) "സമാപനം" else "End")
                     )
-                    items(items.size) { i ->
-                        val (secId, label) = items[i]
+                    items(pills.size) { i ->
+                        val (secId, label) = pills[i]
                         val selected = activeSection == secId
                         val bg by animateColorAsState(
                             targetValue = if (selected) MaterialTheme.colorScheme.primary
