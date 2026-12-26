@@ -176,7 +176,7 @@ internal fun RosaryGuidePopupDialog(
                 .padding(horizontal = 14.dp, vertical = 24.dp),
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shadowElevation = 8.dp
+            shadowElevation = SanctuaryElevation.raised
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Row(

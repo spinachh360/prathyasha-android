@@ -8,13 +8,15 @@ enum class AppLanguage(val code: String, val label: String) {
 }
 
 enum class ThemeMode(val key: String) {
-    SYSTEM("system"),
     LIGHT("light"),
     DARK("dark");
 
     companion object {
+        // Light is the default start mode. A stored legacy "system"
+        // preference (option removed 2026-12-26) migrates to LIGHT;
+        // an explicit stored DARK choice is respected.
         fun fromKey(key: String?): ThemeMode =
-            entries.firstOrNull { it.key == key } ?: SYSTEM
+            entries.firstOrNull { it.key == key } ?: LIGHT
     }
 }
 

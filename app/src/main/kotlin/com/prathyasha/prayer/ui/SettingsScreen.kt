@@ -219,7 +219,6 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         listOf(
-                            ThemeMode.SYSTEM to LocalizedText("സിസ്റ്റം", "System").get(language),
                             ThemeMode.LIGHT to LocalizedText("ലൈറ്റ്", "Light").get(language),
                             ThemeMode.DARK to LocalizedText("ഡാർക്ക്", "Dark").get(language)
                         ).forEach { (mode, label) ->

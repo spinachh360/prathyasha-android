@@ -49,6 +49,7 @@ object VerseCardRenderer {
     private const val GOLD = 0xFFE2C07A.toInt() // DarkSacredGold — for dark grounds
     private const val GOLD_ON_CREAM = 0xFF8A6520.toInt() // SacredGold — AA on cream
     private const val WHITE = 0xFFFFFFFF.toInt()
+    private const val FOREST_DEEP_SCRIM = 0x990D2219.toInt() // ForestDeep at 60%
 
     /**
      * Decoded backgrounds (thumbnails + card art) cached by file+sample
@@ -382,7 +383,7 @@ object VerseCardRenderer {
             // Artwork dimmed well behind the text so cream type stays readable.
             val dimmed = Paint().apply { alpha = 80 }
             drawCropFill(canvas, background, RectF(0f, 0f, w, h), format.cropAnchorY, dimmed)
-            canvas.drawColor(0x990D2219.toInt())
+            canvas.drawColor(FOREST_DEEP_SCRIM)
         }
         // Gold frame, inset scaled to the short side so wide stays airy.
         val inset = if (format.isWide) 24f else 40f

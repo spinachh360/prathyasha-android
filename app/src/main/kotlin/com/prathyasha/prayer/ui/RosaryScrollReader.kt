@@ -1,5 +1,13 @@
 package com.prathyasha.prayer.ui
 
+import com.prathyasha.prayer.ui.theme.BeadChain
+import com.prathyasha.prayer.ui.theme.BeadLitEdge
+import com.prathyasha.prayer.ui.theme.BeadLitHighlight
+import com.prathyasha.prayer.ui.theme.BeadLitMid
+import com.prathyasha.prayer.ui.theme.BeadPearlEdge
+import com.prathyasha.prayer.ui.theme.BeadPearlMid
+import com.prathyasha.prayer.ui.theme.BeadPearlStroke
+import com.prathyasha.prayer.ui.theme.CrossGold
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -643,7 +651,7 @@ private fun BeadArc(
         // Chain through the beads
         for (i in 0 until 10) {
             drawLine(
-                color = Color(0xFFB9D8C6),
+                color = BeadChain,
                 start = beadPos(i),
                 end = beadPos(i + 1),
                 strokeWidth = 1.6.dp.toPx(),
@@ -657,7 +665,7 @@ private fun BeadArc(
             if (lit) {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFFFFF3D6), Color(0xFFE8B84B), Color(0xFFB57E1E)),
+                        colors = listOf(BeadLitHighlight, BeadLitMid, BeadLitEdge),
                         center = Offset(center.x - radius * 0.3f, center.y - radius * 0.3f),
                         radius = radius * 1.35f
                     ),
@@ -667,7 +675,7 @@ private fun BeadArc(
             } else {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color.White, Color(0xFFDCEDE3), Color(0xFFA9CDB8)),
+                        colors = listOf(Color.White, BeadPearlMid, BeadPearlEdge),
                         center = Offset(center.x - radius * 0.3f, center.y - radius * 0.3f),
                         radius = radius * 1.35f
                     ),
@@ -675,7 +683,7 @@ private fun BeadArc(
                     center = center
                 )
                 drawCircle(
-                    color = Color(0xFF8FB8A2),
+                    color = BeadPearlStroke,
                     radius = radius,
                     center = center,
                     style = Stroke(width = 0.8.dp.toPx())
@@ -691,14 +699,14 @@ private fun BeadArc(
         // Small gold cross at the right end of the arc
         val crossCenter = Offset(size.width - 10.dp.toPx(), 20.dp.toPx())
         drawLine(
-            color = Color(0xFFC9972F),
+            color = CrossGold,
             start = Offset(crossCenter.x, crossCenter.y - 9.dp.toPx()),
             end = Offset(crossCenter.x, crossCenter.y + 9.dp.toPx()),
             strokeWidth = 2.6.dp.toPx(),
             cap = StrokeCap.Round
         )
         drawLine(
-            color = Color(0xFFC9972F),
+            color = CrossGold,
             start = Offset(crossCenter.x - 6.dp.toPx(), crossCenter.y - 3.dp.toPx()),
             end = Offset(crossCenter.x + 6.dp.toPx(), crossCenter.y - 3.dp.toPx()),
             strokeWidth = 2.6.dp.toPx(),

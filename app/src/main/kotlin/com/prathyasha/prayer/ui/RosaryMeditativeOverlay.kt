@@ -109,6 +109,11 @@ import com.prathyasha.prayer.ui.theme.GoldGlow
 import com.prathyasha.prayer.ui.theme.GoldPearlCream
 import com.prathyasha.prayer.ui.theme.GoldPearlHighlight
 import com.prathyasha.prayer.ui.theme.GoldPearlLight
+import com.prathyasha.prayer.ui.theme.OverlayOnGold
+import com.prathyasha.prayer.ui.theme.OverlayScrimDeep
+import com.prathyasha.prayer.ui.theme.OverlaySheet
+import com.prathyasha.prayer.ui.theme.WoodCord
+import com.prathyasha.prayer.ui.theme.WoodCordDark
 
 @androidx.annotation.DrawableRes
 fun RosaryMysterySet.artworkRes(): Int = when (this) {
@@ -735,8 +740,8 @@ fun RosaryMeditativeOverlay(
                                         Brush.verticalGradient(
                                             colors = listOf(
                                                 Color.Transparent,
-                                                Color(0xFF071410).copy(alpha = 0.45f * completeProgress),
-                                                Color(0xFF071410).copy(alpha = 0.88f * completeProgress)
+                                                OverlayScrimDeep.copy(alpha = 0.45f * completeProgress),
+                                                OverlayScrimDeep.copy(alpha = 0.88f * completeProgress)
                                             )
                                         )
                                     )
@@ -813,7 +818,7 @@ fun RosaryMeditativeOverlay(
                         // base with a dashed gold thread over it.
                         drawPath(
                             path = cordPath,
-                            color = Color(0xFF4A2E17).copy(alpha = 0.85f),
+                            color = WoodCordDark.copy(alpha = 0.85f),
                             style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
                         )
                         drawPath(
@@ -851,7 +856,7 @@ fun RosaryMeditativeOverlay(
                         }
                         // Crossing cords from the bottom beads to the knot,
                         // then down through the Our Father bead to the cross.
-                        val cordColor = Color(0xFF6B4423).copy(alpha = 0.85f)
+                        val cordColor = WoodCord.copy(alpha = 0.85f)
                         drawLine(cordColor, beadCenters[4], Offset(cx - size.width * 0.045f, size.height * 0.675f), 1.4.dp.toPx(), StrokeCap.Round)
                         drawLine(cordColor, beadCenters[5], Offset(cx + size.width * 0.045f, size.height * 0.675f), 1.4.dp.toPx(), StrokeCap.Round)
                         drawLine(cordColor, knotPoint, ofCenter, 1.4.dp.toPx(), StrokeCap.Round)
@@ -1222,7 +1227,7 @@ fun RosaryMeditativeOverlay(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                        .background(Color(0xFF0E241C).copy(alpha = 0.97f))
+                        .background(OverlaySheet.copy(alpha = 0.97f))
                         .border(
                             1.dp, themeAccent.copy(alpha = 0.25f),
                             RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
@@ -1292,7 +1297,7 @@ fun RosaryMeditativeOverlay(
                                     Icon(
                                         imageVector = Icons.Rounded.Check,
                                         contentDescription = null,
-                                        tint = Color(0xFF10231B),
+                                        tint = OverlayOnGold,
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -1312,7 +1317,7 @@ fun RosaryMeditativeOverlay(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                        .background(Color(0xFF0E241C).copy(alpha = 0.97f))
+                        .background(OverlaySheet.copy(alpha = 0.97f))
                         .border(
                             1.dp, themeAccent.copy(alpha = 0.25f),
                             RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
@@ -1361,7 +1366,7 @@ fun RosaryMeditativeOverlay(
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = themeAccent,
-                            contentColor = Color(0xFF10231B)
+                            contentColor = OverlayOnGold
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {

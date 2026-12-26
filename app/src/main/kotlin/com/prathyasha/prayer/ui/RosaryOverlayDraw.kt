@@ -23,6 +23,38 @@ import com.prathyasha.prayer.ui.theme.GoldDeep
 import com.prathyasha.prayer.ui.theme.GoldPearlCream
 import com.prathyasha.prayer.ui.theme.GoldPearlHighlight
 import com.prathyasha.prayer.ui.theme.GoldRich
+import com.prathyasha.prayer.ui.theme.Decade1Accent
+import com.prathyasha.prayer.ui.theme.Decade1Bottom
+import com.prathyasha.prayer.ui.theme.Decade1Mid
+import com.prathyasha.prayer.ui.theme.Decade1Top
+import com.prathyasha.prayer.ui.theme.Decade2Accent
+import com.prathyasha.prayer.ui.theme.Decade2Bottom
+import com.prathyasha.prayer.ui.theme.Decade2Mid
+import com.prathyasha.prayer.ui.theme.Decade2Top
+import com.prathyasha.prayer.ui.theme.Decade3Accent
+import com.prathyasha.prayer.ui.theme.Decade3Bottom
+import com.prathyasha.prayer.ui.theme.Decade3Mid
+import com.prathyasha.prayer.ui.theme.Decade3Top
+import com.prathyasha.prayer.ui.theme.Decade4Accent
+import com.prathyasha.prayer.ui.theme.Decade4Bottom
+import com.prathyasha.prayer.ui.theme.Decade4Mid
+import com.prathyasha.prayer.ui.theme.Decade4Top
+import com.prathyasha.prayer.ui.theme.Decade5Accent
+import com.prathyasha.prayer.ui.theme.Decade5Bottom
+import com.prathyasha.prayer.ui.theme.Decade5Mid
+import com.prathyasha.prayer.ui.theme.Decade5Top
+import com.prathyasha.prayer.ui.theme.DecadeGlowGold
+import com.prathyasha.prayer.ui.theme.WoodDeep
+import com.prathyasha.prayer.ui.theme.WoodEdge
+import com.prathyasha.prayer.ui.theme.WoodGrain
+import com.prathyasha.prayer.ui.theme.WoodGrainLight
+import com.prathyasha.prayer.ui.theme.WoodHighlight
+import com.prathyasha.prayer.ui.theme.WoodLitEdge
+import com.prathyasha.prayer.ui.theme.WoodLitHighlight
+import com.prathyasha.prayer.ui.theme.WoodLitMid
+import com.prathyasha.prayer.ui.theme.WoodLitShadow
+import com.prathyasha.prayer.ui.theme.WoodMid
+import com.prathyasha.prayer.ui.theme.WoodShadow
 
 /** Per-decade colour theme: accent/glow/background tint shifts subtly
  *  within the emerald family (never the navy of the reference prototype).
@@ -36,15 +68,15 @@ internal data class DecadeTheme(
 
 internal val DecadeThemes = listOf(
     // 1 gold on base emerald
-    DecadeTheme(Color(0xFFF5C864), Color(0xFF071410), Color(0xFF14332A), Color(0xFF0D1712)),
+    DecadeTheme(Decade1Accent, Decade1Top, Decade1Mid, Decade1Bottom),
     // 2 soft blue-teal hint
-    DecadeTheme(Color(0xFF8FD0D8), Color(0xFF06161A), Color(0xFF12343A), Color(0xFF0B1714)),
+    DecadeTheme(Decade2Accent, Decade2Top, Decade2Mid, Decade2Bottom),
     // 3 warm amber hint
-    DecadeTheme(Color(0xFFFDBA74), Color(0xFF141007), Color(0xFF2E2A12), Color(0xFF121207)),
+    DecadeTheme(Decade3Accent, Decade3Top, Decade3Mid, Decade3Bottom),
     // 4 candle gold
-    DecadeTheme(Color(0xFFFCD34D), Color(0xFF121407), Color(0xFF2A3312), Color(0xFF0E150B)),
+    DecadeTheme(Decade4Accent, Decade4Top, Decade4Mid, Decade4Bottom),
     // 5 violet hint blended into emerald-charcoal
-    DecadeTheme(Color(0xFFC4B5FD), Color(0xFF0D1216), Color(0xFF26332F), Color(0xFF0E1411))
+    DecadeTheme(Decade5Accent, Decade5Top, Decade5Mid, Decade5Bottom)
 )
 
 /**
@@ -75,7 +107,7 @@ internal fun DrawScope.drawWoodenBead(
     if (lit) {
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFF5C451).copy(alpha = 0.42f), Color.Transparent),
+                colors = listOf(DecadeGlowGold.copy(alpha = 0.42f), Color.Transparent),
                 center = center,
                 radius = radius * 2.15f
             ),
@@ -85,13 +117,13 @@ internal fun DrawScope.drawWoodenBead(
     }
     val bodyColors = if (lit) {
         listOf(
-            vary(Color(0xFFFFE9B8)), vary(Color(0xFFF0BE6E)),
-            vary(Color(0xFFC97B2D)), vary(Color(0xFF7A4416))
+            vary(WoodLitHighlight), vary(WoodLitMid),
+            vary(WoodLitEdge), vary(WoodLitShadow)
         )
     } else {
         listOf(
-            vary(Color(0xFFE6C493)), vary(Color(0xFFC08A4E)),
-            vary(Color(0xFF8A5A2E)), vary(Color(0xFF4E3018))
+            vary(WoodHighlight), vary(WoodMid),
+            vary(WoodEdge), vary(WoodDeep)
         )
     }
     drawCircle(
@@ -113,8 +145,8 @@ internal fun DrawScope.drawWoodenBead(
         )
     }
     clipPath(clip) {
-        val grain = Color(0xFF3E2410).copy(alpha = if (lit) 0.20f else 0.26f)
-        val grainLight = Color(0xFFFFE2B0).copy(alpha = if (lit) 0.22f else 0.14f)
+        val grain = WoodGrain.copy(alpha = if (lit) 0.20f else 0.26f)
+        val grainLight = WoodGrainLight.copy(alpha = if (lit) 0.22f else 0.14f)
         for (g in 0 until 3) {
             val gr = radius * (0.42f + g * 0.26f)
             val gc = Offset(
@@ -134,7 +166,7 @@ internal fun DrawScope.drawWoodenBead(
         // Small wood knot on some beads.
         if (index % 3 == 1) {
             drawCircle(
-                color = Color(0xFF3E2410).copy(alpha = 0.30f),
+                color = WoodGrain.copy(alpha = 0.30f),
                 radius = radius * 0.13f,
                 center = Offset(center.x + radius * 0.34f, center.y + radius * 0.30f)
             )
@@ -143,13 +175,13 @@ internal fun DrawScope.drawWoodenBead(
     if (groove) {
         // Carved ring groove (Our Father bead).
         drawCircle(
-            color = Color(0xFF3E2410).copy(alpha = 0.38f),
+            color = WoodGrain.copy(alpha = 0.38f),
             radius = radius * 0.62f,
             center = center,
             style = Stroke(width = (radius * 0.09f).coerceAtLeast(1f))
         )
         drawArc(
-            color = Color(0xFFFFE2B0).copy(alpha = 0.28f),
+            color = WoodGrainLight.copy(alpha = 0.28f),
             startAngle = 200f,
             sweepAngle = 120f,
             useCenter = false,
@@ -160,7 +192,7 @@ internal fun DrawScope.drawWoodenBead(
     }
     // Dark walnut rim + specular highlight.
     drawCircle(
-        color = Color(0xFF2E1B0C).copy(alpha = 0.55f),
+        color = WoodShadow.copy(alpha = 0.55f),
         radius = radius,
         center = center,
         style = Stroke(width = (radius * 0.07f).coerceAtLeast(0.8f))

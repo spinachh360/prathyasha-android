@@ -41,7 +41,6 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Church
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.EditNote
@@ -126,7 +125,7 @@ fun PrathyashaDrawerSheet(
     language: AppLanguage,
     currentDestination: AppDestination,
     selectedRiteTitle: String,
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    themeMode: ThemeMode = ThemeMode.LIGHT,
     onSelectThemeMode: (ThemeMode) -> Unit = {},
     onSelectHome: () -> Unit,
     onSelectBible: () -> Unit,
@@ -284,7 +283,7 @@ fun PrathyashaDrawerSheet(
                 color = MaterialTheme.colorScheme.outlineVariant
             )
 
-            // Quick Theme Switcher (System / Light / Dark)
+            // Quick Theme Switcher (Light / Dark)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -297,7 +296,6 @@ fun PrathyashaDrawerSheet(
                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                 )
                 val themeOptions = listOf(
-                    Triple(ThemeMode.SYSTEM, LocalizedText("സിസ്റ്റം", "System").get(language), Icons.Rounded.BrightnessAuto),
                     Triple(ThemeMode.LIGHT, LocalizedText("ലൈറ്റ്", "Light").get(language), Icons.Rounded.LightMode),
                     Triple(ThemeMode.DARK, LocalizedText("ഡാർക്ക്", "Dark").get(language), Icons.Rounded.DarkMode)
                 )
@@ -468,7 +466,7 @@ fun AnimatedSanctuaryNavBar(
 
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 2.dp
+        tonalElevation = SanctuaryElevation.cardRaised
     ) {
         Column(modifier = Modifier.navigationBarsPadding()) {
             HorizontalDivider(

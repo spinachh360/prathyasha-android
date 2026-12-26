@@ -62,6 +62,16 @@ object SanctuarySpacing {
 }
 
 /** Three radii only, plus the pill. Do not introduce new corner sizes. */
+/** Elevation scale: flat cards rest at [card], raised sheets/dialogs
+ *  at [raised]. Shadows stay soft in both modes; dark mode relies on
+ *  tonal surface steps more than shadow. */
+object SanctuaryElevation {
+    val flat = 0.dp
+    val card = 1.dp
+    val cardRaised = 2.dp
+    val raised = 8.dp
+}
+
 object SanctuaryShapes {
     val small = RoundedCornerShape(12.dp)
     val medium = RoundedCornerShape(16.dp)

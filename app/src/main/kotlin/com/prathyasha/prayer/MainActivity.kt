@@ -23,7 +23,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -216,11 +215,8 @@ private fun PrathyashaApp(
         }
     }
 
-    val darkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
+    // Light by default; only an explicit user choice enables dark.
+    val darkTheme = themeMode == ThemeMode.DARK
 
     // Keep status bar & navigation bar icon contrast matched to the active in-app theme
     DisposableEffect(darkTheme, showSplash) {

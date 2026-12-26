@@ -93,7 +93,7 @@ class AppPreferences(context: Context) {
     }
 
     fun getThemeMode(): ThemeMode {
-        return ThemeMode.fromKey(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.key))
+        return ThemeMode.fromKey(prefs.getString(KEY_THEME_MODE, ThemeMode.LIGHT.key))
     }
 
     fun setThemeMode(mode: ThemeMode) {
