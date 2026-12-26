@@ -2,6 +2,10 @@ package com.prathyasha.prayer.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -48,6 +52,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -84,6 +90,7 @@ import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.LocalizedText
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.RosaryMysterySet
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
@@ -142,6 +149,18 @@ fun RosaryMeditativeOverlay(
     val tapRipple = remember { Animatable(1f) }
     val beadBurst = remember { Animatable(1f) }
 
+    // Slow breathing glow (4s cycle) for a calming, meditative feel.
+    val breathing = rememberInfiniteTransition(label = "rosary_breathing")
+    val breathScale by breathing.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.035f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4000, easing = SanctuaryMotion.EaseInOut),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "rosary_breath_scale"
+    )
+
     val mystery = mysterySet.mysteries[decadeIndex]
     val completedBeads = when {
         phase <= 1 -> 0
@@ -181,6 +200,19 @@ fun RosaryMeditativeOverlay(
             onProgressChange(decadeIndex, phase)
         } else {
             onCompleteRosary()
+        }
+    }
+
+    // Decade complete: rest in the glow, then gently auto-advance.
+    // Tapping sooner still advances immediately via advanceAt.
+    LaunchedEffect(phase, decadeIndex) {
+        if (phase == 13 && decadeIndex < 4) {
+            delay(3500)
+            if (phase == 13) {
+                decadeIndex++
+                phase = 0
+                onProgressChange(decadeIndex, phase)
+            }
         }
     }
 
@@ -288,6 +320,20 @@ fun RosaryMeditativeOverlay(
                     radius = size.minDimension * 0.68f
                 )
 
+                // Subtle drifting dust motes, synced to the breathing cycle.
+                val drift = (breathScale - 1f) / 0.035f
+                for (i in 0 until 26) {
+                    val fx = ((i * 73) % 100) / 100f
+                    val fy = ((i * 37 + 11) % 100) / 100f
+                    val mx = size.width * fx
+                    val my = size.height * fy - drift * 14.dp.toPx() * ((i % 3) + 1) / 3f
+                    drawCircle(
+                        color = GoldGlow.copy(alpha = 0.05f + (i % 4) * 0.018f),
+                        radius = (1.1f + (i % 3) * 0.7f).dp.toPx(),
+                        center = Offset(mx, my)
+                    )
+                }
+
                 // Expanding luminous ripple right where the user tapped
                 if (lastTapOffset != Offset.Unspecified && tapRipple.value < 1f) {
                     val p = tapRipple.value
@@ -383,6 +429,7 @@ fun RosaryMeditativeOverlay(
                         modifier = Modifier
                             .fillMaxWidth(artFraction)
                             .aspectRatio(1f)
+                            .scale(breathScale)
                             .clip(CircleShape)
                             .border(
                                 width = 2.dp,
@@ -437,6 +484,42 @@ fun RosaryMeditativeOverlay(
                             strokeWidth = 2.2.dp.toPx(),
                             cap = StrokeCap.Round
                         )
+
+                        // Larger Our Father bead above the ring, lit once prayed.
+                        val ofCenter = Offset(cx, cy - ringRadius * 1.16f)
+                        val ofRadius = 15.dp.toPx()
+                        if (phase >= 1) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(GoldBright.copy(alpha = 0.55f), Color.Transparent),
+                                    center = ofCenter,
+                                    radius = ofRadius * 2.2f
+                                ),
+                                radius = ofRadius * 2.2f,
+                                center = ofCenter
+                            )
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(GoldPearlCream, GoldRich, GoldDeep),
+                                    center = Offset(ofCenter.x - ofRadius * 0.3f, ofCenter.y - ofRadius * 0.3f),
+                                    radius = ofRadius * 1.35f
+                                ),
+                                radius = ofRadius,
+                                center = ofCenter
+                            )
+                        } else {
+                            drawCircle(
+                                color = CreamBackground.copy(alpha = 0.22f),
+                                radius = ofRadius,
+                                center = ofCenter
+                            )
+                            drawCircle(
+                                color = GoldGlow.copy(alpha = 0.55f),
+                                radius = ofRadius,
+                                center = ofCenter,
+                                style = Stroke(width = 1.2.dp.toPx())
+                            )
+                        }
 
                         // 10 evenly spaced, LARGE golden pearl beads on the exact circle
                         for (i in 0 until 10) {

@@ -182,6 +182,7 @@ fun RosaryScreen(
     var showMeditativeOverlay by rememberSaveable { mutableStateOf(false) }
     var showGuidePopup by rememberSaveable { mutableStateOf(false) }
     var showCompletedDialog by rememberSaveable { mutableStateOf(false) }
+    var useScrollReader by rememberSaveable { mutableStateOf(true) }
 
     val todayMystery = remember { PrathyashaContent.getTodayMysterySet() }
     var mysterySet by rememberSaveable { mutableStateOf(todayMystery) }
@@ -869,7 +870,23 @@ fun RosaryScreen(
                 label = "rosary_progress"
             )
 
-            Column(
+            if (useScrollReader) {
+                RosaryScrollReader(
+                    language = language,
+                    mysterySet = mysterySet,
+                    steps = steps,
+                    currentStepIndex = currentStepIndex,
+                    bottomPadding = contentPadding.calculateBottomPadding(),
+                    onStepChange = { currentStepIndex = it },
+                    onOpenImmersive = { decadeIdx, phase ->
+                        meditativeInitialDecade = decadeIdx
+                        meditativeInitialPhase = phase
+                        showMeditativeOverlay = true
+                    },
+                    onComplete = markCompletedAndCelebrate,
+                    onUseClassicReader = { useScrollReader = false }
+                )
+            } else Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
