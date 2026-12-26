@@ -17,19 +17,23 @@ import android.text.TextPaint
 import androidx.core.content.FileProvider
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.DailyVerse
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import kotlin.math.max
-import kotlin.math.min
 
 /**
- * On-device verse-card rendering (1080×1350 PNG) and sharing.
+ * On-device verse-card rendering in three export formats
+ * ([VerseCardFormat]: Status 1080×1920, Feed 1080×1350, Wide 1200×630)
+ * and sharing as JPEG.
  *
  * Backgrounds are loaded dynamically from `assets/cards/` — never from
- * drawable resources — so the 90 `card_bg_*.webp` files Robin uploads later
- * light up with no code change. If the folder is missing/empty or a file
- * fails to decode, templates render on brand-colour backgrounds instead.
+ * drawable resources — so the 90 `card_bg_*.webp` files light up with no
+ * code change. The same portrait background is crop-filled into each
+ * format at render time (v1 focal anchor per format; per-image focal
+ * points are v2). If the folder is missing/empty or a file fails to
+ * decode, templates render on brand-colour backgrounds instead.
  * Everything is offline; no INTERNET permission is involved.
  */
 object VerseCardRenderer {
@@ -45,9 +49,8 @@ object VerseCardRenderer {
     private const val GOLD_ON_CREAM = 0xFF8A6520.toInt() // SacredGold — AA on cream
     private const val WHITE = 0xFFFFFFFF.toInt()
 
-    private const val W = VerseCardSpec.WIDTH_PX
-    private const val H = VerseCardSpec.HEIGHT_PX
-    private const val MARGIN = 96f
+    private const val JPEG_QUALITY = 85
+    private const val JPEG_TARGET_BYTES = 300 * 1024
 
     /** Sorted background file names present in `assets/cards/` (may be empty). */
     fun listBackgrounds(context: Context): List<String> = try {
@@ -86,34 +89,62 @@ object VerseCardRenderer {
         }
     }
 
-    /** Renders the full 1080×1350 card. Call off the main thread. */
+    /** Renders the card in [format]. Call off the main thread. */
     fun render(
         context: Context,
         verse: DailyVerse,
         language: AppLanguage,
         template: VerseCardTemplate,
-        backgroundFileName: String?
+        backgroundFileName: String?,
+        format: VerseCardFormat = VerseCardFormat.FEED
     ): Bitmap {
-        val bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+        val w = format.widthPx
+        val h = format.heightPx
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val background = backgroundFileName?.let { decodeBackground(context, it, W, H) }
+        val background = backgroundFileName?.let { decodeBackground(context, it, w, h) }
         val verseText = "“${verse.verse.get(language)}”"
         val reference = "— ${verse.reference.get(language)}"
         val label = if (language == AppLanguage.ML) "ഇന്നത്തെ വചനം" else "DAILY REFLECTION"
 
         when (template) {
             VerseCardTemplate.FULL_ART ->
-                drawFullArt(canvas, background, label, verseText, reference)
+                drawFullArt(canvas, format, background, verseText, reference)
             VerseCardTemplate.CREAM_MINIMAL ->
-                drawCreamMinimal(canvas, background, label, verseText, reference)
+                drawCreamMinimal(canvas, format, background, label, verseText, reference)
             VerseCardTemplate.DARK_GREEN_GOLD ->
-                drawDarkGreenGold(canvas, background, label, verseText, reference)
+                drawDarkGreenGold(canvas, format, background, label, verseText, reference)
         }
         background?.recycle()
         return bitmap
     }
 
-    /** Writes [bitmap] as a PNG under `cacheDir/cards/`. Call off the main thread. */
+    /**
+     * Writes [bitmap] as a JPEG under `cacheDir/cards/` at quality 85,
+     * stepping quality down until it is near/below ~300 KB so WhatsApp
+     * forwards stay fast and recompress less destructively.
+     * Call off the main thread.
+     */
+    fun writeCardJpeg(context: Context, bitmap: Bitmap): File {
+        val dir = File(context.cacheDir, VerseCardSpec.ASSETS_DIR).apply { mkdirs() }
+        val file = File(dir, "prathyasha-verse-card.jpg")
+        var quality = JPEG_QUALITY
+        while (true) {
+            val bytes = ByteArrayOutputStream().use { out ->
+                check(bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)) {
+                    "JPEG compression failed"
+                }
+                out.toByteArray()
+            }
+            if (bytes.size <= JPEG_TARGET_BYTES || quality <= 55) {
+                FileOutputStream(file).use { it.write(bytes) }
+                return file
+            }
+            quality -= 10
+        }
+    }
+
+    /** Legacy PNG writer kept for any other callers; share flow uses JPEG. */
     fun writeCardPng(context: Context, bitmap: Bitmap): File {
         val dir = File(context.cacheDir, VerseCardSpec.ASSETS_DIR).apply { mkdirs() }
         val file = File(dir, "prathyasha-verse-card.png")
@@ -125,7 +156,7 @@ object VerseCardRenderer {
         return file
     }
 
-    /** Opens the Android share sheet for a written card PNG. Main thread only. */
+    /** Opens the Android share sheet for a written card JPEG. Main thread only. */
     fun shareCardFile(context: Context, file: File, caption: String, chooserTitle: String) {
         val uri = FileProvider.getUriForFile(
             context,
@@ -133,7 +164,7 @@ object VerseCardRenderer {
             file
         )
         val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "image/png"
+            type = "image/jpeg"
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_TEXT, caption)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -143,36 +174,43 @@ object VerseCardRenderer {
 
     // ------------------------------------------------------------------ art
 
+    /** Horizontal text margin; tighter on the short wide card. */
+    private fun margin(format: VerseCardFormat): Float =
+        if (format.isWide) 64f else 96f
+
     private fun drawFullArt(
         canvas: Canvas,
+        format: VerseCardFormat,
         background: Bitmap?,
-        label: String,
         verseText: String,
         reference: String
     ) {
+        val w = format.widthPx.toFloat()
+        val h = format.heightPx.toFloat()
+        val margin = margin(format)
         if (background != null) {
-            drawCenterCrop(canvas, background, RectF(0f, 0f, W.toFloat(), H.toFloat()))
+            drawCropFill(canvas, background, RectF(0f, 0f, w, h), format.cropAnchorY)
         } else {
-            drawVerticalGradient(canvas, FOREST_MID, FOREST_DEEP, RectF(0f, 0f, W.toFloat(), H.toFloat()))
+            drawVerticalGradient(canvas, FOREST_MID, FOREST_DEEP, RectF(0f, 0f, w, h))
         }
-        // v3 backgrounds are mostly soft pastel/cream, so pick the text
-        // theme from the background's own luminance: dark ink on light
-        // grounds, white on dark grounds. Verse sits centred (the verse
-        // is the hero), with a soft scrim only strong enough for contrast.
+        // Backgrounds are mostly soft pastel/cream, so pick the text theme
+        // from the background's own luminance: dark ink on light grounds,
+        // white on dark grounds. Scrim only strong enough for contrast,
+        // deepening toward the footer safe zone.
         val light = background != null && VerseCardContrast.isLightBackground(
             averageLuminance(background)
         )
         val scrim = Paint().apply {
             shader = if (light) {
                 LinearGradient(
-                    0f, 0f, 0f, H.toFloat(),
+                    0f, 0f, 0f, h,
                     intArrayOf(0x40FAF6EE, 0x66FAF6EE, 0x40FAF6EE),
                     floatArrayOf(0f, 0.5f, 1f),
                     Shader.TileMode.CLAMP
                 )
             } else {
                 LinearGradient(
-                    0f, 0f, 0f, H.toFloat(),
+                    0f, 0f, 0f, h,
                     intArrayOf(
                         0x590D2219, 0x330D2219, 0x330D2219, 0xCC0D2219.toInt()
                     ),
@@ -181,101 +219,161 @@ object VerseCardRenderer {
                 )
             }
         }
-        canvas.drawRect(0f, 0f, W.toFloat(), H.toFloat(), scrim)
+        canvas.drawRect(0f, 0f, w, h, scrim)
 
-        val labelColor = if (light) GOLD_ON_CREAM else GOLD
+        val brandColor = if (light) GOLD_ON_CREAM else GOLD
         val verseColor = if (light) INK else WHITE
-        val referenceColor = if (light) GOLD_ON_CREAM else GOLD
         val footerColor = if (light) MUTED else CREAM
 
-        drawCenteredText(canvas, label, y = 150f, size = 34f, color = labelColor, bold = true, letterSpacing = 0.18f)
-        val verseLayout = verseLayout(verseText, verseColor, maxHeight = 640f)
-        val verseTop = (H - verseLayout.height) / 2f - 60f
-        drawGoldRule(canvas, centerY = verseTop - 64f, color = labelColor)
-        drawLayout(canvas, verseLayout, verseTop)
-        drawCenteredText(
-            canvas, reference, y = verseTop + verseLayout.height + 96f,
-            size = 42f, color = referenceColor, bold = true
+        drawBrand(canvas, format, brandColor)
+
+        val align = if (format.isWide) Layout.Alignment.ALIGN_NORMAL
+        else Layout.Alignment.ALIGN_CENTER
+        val verseLayout = verseLayout(
+            verseText, verseColor, format,
+            maxHeight = h * if (format.isWide) 0.52f else 0.48f,
+            align = align
         )
-        drawFooter(canvas, color = footerColor)
+        val verseTop = if (format.isWide) {
+            h * 0.30f
+        } else {
+            (h - verseLayout.height) / 2f - 40f
+        }
+        if (!format.isWide) {
+            drawGoldRule(canvas, format, centerY = verseTop - 56f, color = brandColor)
+        }
+        drawLayout(canvas, verseLayout, margin, verseTop)
+        drawReference(
+            canvas, format, reference,
+            top = verseTop + verseLayout.height + if (format.isWide) 34f else 56f,
+            color = brandColor, alignLeft = format.isWide
+        )
+        drawFooter(canvas, format, color = footerColor)
     }
 
     private fun drawCreamMinimal(
         canvas: Canvas,
+        format: VerseCardFormat,
         background: Bitmap?,
         label: String,
         verseText: String,
         reference: String
     ) {
+        val w = format.widthPx.toFloat()
+        val h = format.heightPx.toFloat()
+        val margin = margin(format)
         canvas.drawColor(CREAM)
-        val bandHeight = H * 0.40f
-        val band = RectF(0f, 0f, W.toFloat(), bandHeight)
+        val bandFraction = when (format) {
+            VerseCardFormat.STATUS -> 0.34f
+            VerseCardFormat.FEED -> 0.40f
+            VerseCardFormat.WIDE -> 0.30f
+        }
+        val bandHeight = h * bandFraction
+        val band = RectF(0f, 0f, w, bandHeight)
         if (background != null) {
-            drawCenterCrop(canvas, background, band)
+            drawCropFill(canvas, background, band, format.cropAnchorY)
         } else {
             drawVerticalGradient(canvas, FOREST_PRIMARY, FOREST_MID, band)
         }
         // Thin gold divider under the artwork band.
-        canvas.drawRect(0f, bandHeight, W.toFloat(), bandHeight + 6f, Paint().apply { color = GOLD })
+        canvas.drawRect(0f, bandHeight, w, bandHeight + 6f, Paint().apply { color = GOLD })
 
+        val labelY = bandHeight + if (format.isWide) 52f else 92f
         drawCenteredText(
-            canvas, label, y = bandHeight + 92f, size = 32f,
+            canvas, format, label, y = labelY, size = if (format.isWide) 26f else 32f,
             color = GOLD_ON_CREAM, bold = true, letterSpacing = 0.18f
         )
-        val verseLayout = verseLayout(verseText, INK, maxHeight = 430f)
-        val verseTop = bandHeight + 150f
-        drawLayout(canvas, verseLayout, verseTop)
-        drawCenteredText(
-            canvas, reference, y = verseTop + verseLayout.height + 84f,
-            size = 40f, color = FOREST_PRIMARY, bold = true
+        val verseTop = labelY + if (format.isWide) 24f else 58f
+        val footerReserve = if (format.isWide) 96f else 150f
+        val verseLayout = verseLayout(
+            verseText, INK, format,
+            maxHeight = (h - footerReserve - verseTop).coerceAtLeast(120f),
+            align = Layout.Alignment.ALIGN_CENTER
         )
-        drawFooter(canvas, color = MUTED)
+        drawLayout(canvas, verseLayout, margin, verseTop)
+        drawReference(
+            canvas, format, reference,
+            top = verseTop + verseLayout.height + if (format.isWide) 26f else 48f,
+            color = FOREST_PRIMARY, alignLeft = false
+        )
+        drawFooter(canvas, format, color = MUTED)
     }
 
     private fun drawDarkGreenGold(
         canvas: Canvas,
+        format: VerseCardFormat,
         background: Bitmap?,
         label: String,
         verseText: String,
         reference: String
     ) {
+        val w = format.widthPx.toFloat()
+        val h = format.heightPx.toFloat()
+        val margin = margin(format)
         canvas.drawColor(FOREST_DEEP)
         if (background != null) {
             // Artwork dimmed well behind the text so cream type stays readable.
             val dimmed = Paint().apply { alpha = 80 }
-            drawCenterCrop(canvas, background, RectF(0f, 0f, W.toFloat(), H.toFloat()), dimmed)
+            drawCropFill(canvas, background, RectF(0f, 0f, w, h), format.cropAnchorY, dimmed)
             canvas.drawColor(0x990D2219.toInt())
         }
-        // Gold frame.
+        // Gold frame, inset scaled to the short side so wide stays airy.
+        val inset = if (format.isWide) 24f else 40f
         val frame = Paint().apply {
             color = GOLD
             style = Paint.Style.STROKE
             strokeWidth = 3f
             isAntiAlias = true
         }
-        canvas.drawRect(40f, 40f, W - 40f, H - 40f, frame)
-        canvas.drawRect(56f, 56f, W - 56f, H - 56f, frame.apply { strokeWidth = 1.5f })
-
-        drawCenteredText(canvas, label, y = 190f, size = 34f, color = GOLD, bold = true, letterSpacing = 0.18f)
-        drawGoldRule(canvas, centerY = 250f, color = GOLD)
-        val verseLayout = verseLayout(verseText, CREAM, maxHeight = 620f)
-        val verseTop = (H - verseLayout.height) / 2f - 40f
-        drawLayout(canvas, verseLayout, verseTop)
-        drawCenteredText(
-            canvas, reference, y = verseTop + verseLayout.height + 96f,
-            size = 42f, color = GOLD, bold = true
+        canvas.drawRect(inset, inset, w - inset, h - inset, frame)
+        canvas.drawRect(
+            inset + 14f, inset + 14f, w - inset - 14f, h - inset - 14f,
+            frame.apply { strokeWidth = 1.5f }
         )
-        drawFooter(canvas, color = GOLD)
+
+        drawBrand(canvas, format, GOLD)
+        val align = if (format.isWide) Layout.Alignment.ALIGN_NORMAL
+        else Layout.Alignment.ALIGN_CENTER
+        val verseLayout = verseLayout(
+            verseText, CREAM, format,
+            maxHeight = h * if (format.isWide) 0.46f else 0.46f,
+            align = align
+        )
+        val verseTop = if (format.isWide) {
+            h * 0.32f
+        } else {
+            (h - verseLayout.height) / 2f - 20f
+        }
+        if (!format.isWide) {
+            drawGoldRule(canvas, format, centerY = verseTop - 52f, color = GOLD)
+        }
+        drawLayout(canvas, verseLayout, margin, verseTop)
+        drawReference(
+            canvas, format, reference,
+            top = verseTop + verseLayout.height + if (format.isWide) 30f else 52f,
+            color = GOLD, alignLeft = format.isWide
+        )
+        drawFooter(canvas, format, color = GOLD)
     }
 
     // -------------------------------------------------------------- helpers
 
-    private fun drawCenterCrop(canvas: Canvas, bitmap: Bitmap, dest: RectF, paint: Paint? = null) {
+    /**
+     * Crop-fills [dest] from [bitmap]; [anchorY] (0..1) positions the crop
+     * window within the spare vertical range (v1 focal anchor).
+     */
+    private fun drawCropFill(
+        canvas: Canvas,
+        bitmap: Bitmap,
+        dest: RectF,
+        anchorY: Float,
+        paint: Paint? = null
+    ) {
         val scale = max(dest.width() / bitmap.width, dest.height() / bitmap.height)
         val srcWidth = dest.width() / scale
         val srcHeight = dest.height() / scale
         val left = (bitmap.width - srcWidth) / 2f
-        val top = (bitmap.height - srcHeight) / 2f
+        val top = (bitmap.height - srcHeight) * anchorY.coerceIn(0f, 1f)
         val src = Rect(
             left.toInt(), top.toInt(),
             (left + srcWidth).toInt().coerceAtMost(bitmap.width),
@@ -294,9 +392,20 @@ object VerseCardRenderer {
         canvas.drawRect(rect, paint)
     }
 
-    /** Verse text auto-shrunk from 66px until it fits [maxHeight]. */
-    private fun verseLayout(text: String, color: Int, maxHeight: Float): StaticLayout {
-        var size = 66f
+    /**
+     * Verse text auto-shrunk until it fits [maxHeight] and the format's
+     * line cap. Line spacing leaves room for tall Malayalam glyphs.
+     */
+    private fun verseLayout(
+        text: String,
+        color: Int,
+        format: VerseCardFormat,
+        maxHeight: Float,
+        align: Layout.Alignment
+    ): StaticLayout {
+        val margin = margin(format)
+        var size = if (format.isWide) 58f else 66f
+        val minSize = if (format.isWide) 30f else 36f
         while (true) {
             val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 this.color = color
@@ -306,25 +415,74 @@ object VerseCardRenderer {
                 typeface = Typeface.create("serif", Typeface.BOLD)
             }
             val layout = StaticLayout.Builder
-                .obtain(text, 0, text.length, paint, (W - 2 * MARGIN).toInt())
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setLineSpacing(0f, 1.28f)
-                .setIncludePad(false)
+                .obtain(text, 0, text.length, paint, (format.widthPx - 2 * margin).toInt())
+                .setAlignment(align)
+                .setLineSpacing(0f, 1.3f)
+                .setIncludePad(true)
                 .build()
-            if (layout.height <= maxHeight || size <= 36f) return layout
+            if ((layout.height <= maxHeight && layout.lineCount <= format.maxVerseLines) ||
+                size <= minSize
+            ) {
+                return layout
+            }
             size -= 4f
         }
     }
 
-    private fun drawLayout(canvas: Canvas, layout: StaticLayout, top: Float) {
+    private fun drawLayout(canvas: Canvas, layout: StaticLayout, left: Float, top: Float) {
         canvas.save()
-        canvas.translate(MARGIN, top)
+        canvas.translate(left, top)
         layout.draw(canvas)
         canvas.restore()
     }
 
+    /** Brand top-left: short gold rule over പ്രത്യാശ, inside the safe zone. */
+    private fun drawBrand(canvas: Canvas, format: VerseCardFormat, color: Int) {
+        val margin = margin(format)
+        val top = if (format.isWide) 44f else 84f
+        val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            strokeWidth = 4f
+        }
+        canvas.drawLine(margin, top, margin + 60f, top, rule)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            textSize = if (format.isWide) 30f else 36f
+            textAlign = Paint.Align.LEFT
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+        }
+        canvas.drawText("പ്രത്യാശ", margin, top + if (format.isWide) 44f else 54f, paint)
+    }
+
+    private fun drawReference(
+        canvas: Canvas,
+        format: VerseCardFormat,
+        reference: String,
+        top: Float,
+        color: Int,
+        alignLeft: Boolean
+    ) {
+        val margin = margin(format)
+        val size = if (format.isWide) 34f else 42f
+        if (alignLeft) {
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.color = color
+                textSize = size
+                textAlign = Paint.Align.LEFT
+                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            }
+            val maxWidth = format.widthPx - 2 * margin
+            val measured = paint.measureText(reference)
+            if (measured > maxWidth) paint.textSize = size * (maxWidth / measured)
+            canvas.drawText(reference, margin, top + size, paint)
+        } else {
+            drawCenteredText(canvas, format, reference, y = top + size, size = size, color = color, bold = true)
+        }
+    }
+
     private fun drawCenteredText(
         canvas: Canvas,
+        format: VerseCardFormat,
         text: String,
         y: Float,
         size: Float,
@@ -340,37 +498,39 @@ object VerseCardRenderer {
             this.letterSpacing = letterSpacing
         }
         // Shrink long references/labels rather than letting them run off-card.
-        val maxWidth = W - 2 * MARGIN
+        val maxWidth = format.widthPx - 2 * margin(format)
         val measured = paint.measureText(text)
         if (measured > maxWidth) {
             paint.textSize = size * (maxWidth / measured)
         }
-        canvas.drawText(text, W / 2f, y, paint)
+        canvas.drawText(text, format.widthPx / 2f, y, paint)
     }
 
-    private fun drawGoldRule(canvas: Canvas, centerY: Float, color: Int) {
+    private fun drawGoldRule(canvas: Canvas, format: VerseCardFormat, centerY: Float, color: Int) {
+        val cx = format.widthPx / 2f
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             strokeWidth = 3f
         }
         val half = 70f
-        canvas.drawLine(W / 2f - half, centerY, W / 2f - 18f, centerY, paint)
-        canvas.drawLine(W / 2f + 18f, centerY, W / 2f + half, centerY, paint)
+        canvas.drawLine(cx - half, centerY, cx - 18f, centerY, paint)
+        canvas.drawLine(cx + 18f, centerY, cx + half, centerY, paint)
         // Small diamond between the two rules.
         val diamond = android.graphics.Path().apply {
-            moveTo(W / 2f, centerY - 9f)
-            lineTo(W / 2f + 9f, centerY)
-            lineTo(W / 2f, centerY + 9f)
-            lineTo(W / 2f - 9f, centerY)
+            moveTo(cx, centerY - 9f)
+            lineTo(cx + 9f, centerY)
+            lineTo(cx, centerY + 9f)
+            lineTo(cx - 9f, centerY)
             close()
         }
         canvas.drawPath(diamond, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
     }
 
-    private fun drawFooter(canvas: Canvas, color: Int) {
+    private fun drawFooter(canvas: Canvas, format: VerseCardFormat, color: Int) {
+        val bottom = if (format.isWide) 36f else 72f
         drawCenteredText(
-            canvas, VerseCardSpec.FOOTER, y = H - 72f,
-            size = 30f, color = color, bold = false
+            canvas, format, VerseCardSpec.FOOTER, y = format.heightPx - bottom,
+            size = if (format.isWide) 22f else 30f, color = color, bold = false
         )
     }
 
@@ -401,5 +561,5 @@ object VerseCardRenderer {
     }
 
     /** Smallest width/height a thumbnail decode should target (picker grid). */
-    fun thumbnailRequestPx(): Int = min(W, H) / 6
+    fun thumbnailRequestPx(): Int = 180
 }

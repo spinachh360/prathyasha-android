@@ -1,5 +1,6 @@
 package com.prathyasha.prayer.ui
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -54,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.data.AppLanguage
@@ -63,12 +66,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private const val PREFS_NAME = "verse_card"
+private const val PREF_FORMAT_KEY = "format_key"
+
 /**
- * Verse-card preview: today's verse rendered as a 1080×1350 image the user
- * can share. Background defaults to the deterministic daily rotation over
- * `assets/cards/`; the picker grid and the three templates re-render live.
- * With no background assets present the templates use brand colours and the
- * picker is replaced by a short note — the feature still fully works.
+ * Verse-card preview: today's verse rendered as a shareable image in the
+ * chosen format (Status 9:16 / Feed 4:5 / Wide 1.91:1; last choice is
+ * remembered). Background defaults to the deterministic daily rotation over
+ * `assets/cards/`; format, picker grid and the three templates re-render
+ * live, and the picked background survives format switches. With no
+ * background assets present the templates use brand colours and the picker
+ * is replaced by a short note — the feature still fully works.
  */
 @Composable
 fun VerseCardScreen(
@@ -94,18 +102,29 @@ fun VerseCardScreen(
     }
     var templateKey by rememberSaveable { mutableStateOf(VerseCardTemplate.FULL_ART.key) }
     val template = VerseCardTemplate.fromKey(templateKey)
+
+    // Format choice persists across visits (SharedPreferences, offline).
+    val prefs = remember(context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
+    var formatKey by rememberSaveable {
+        mutableStateOf(prefs.getString(PREF_FORMAT_KEY, VerseCardFormat.FEED.key))
+    }
+    val format = VerseCardFormat.fromKey(formatKey)
+
     var sharing by remember { mutableStateOf(false) }
 
-    // Guards against sharing the previous render while a template/background
-    // change is still rendering (produceState keeps the old bitmap visible).
-    val renderKey = "${verse.id}|$language|$template|$selectedBackground"
+    // Guards against sharing the previous render while a format/template/
+    // background change is still rendering (produceState keeps the old
+    // bitmap visible).
+    val renderKey = "${verse.id}|$language|$template|$format|$selectedBackground"
     var renderedKey by remember { mutableStateOf<String?>(null) }
     val preview by produceState<Bitmap?>(
         initialValue = null,
-        verse, language, template, selectedBackground
+        verse, language, template, format, selectedBackground
     ) {
         val bitmap = withContext(Dispatchers.Default) {
-            VerseCardRenderer.render(context, verse, language, template, selectedBackground)
+            VerseCardRenderer.render(context, verse, language, template, selectedBackground, format)
         }
         value = bitmap
         renderedKey = renderKey
@@ -158,7 +177,51 @@ fun VerseCardScreen(
         ) {
         Spacer(modifier = Modifier.height(6.dp))
 
-        // Preview keeps the card's 4:5 shape and shrinks on short screens.
+        // Format segmented pill: Status | Feed | Wide, remembered.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            VerseCardFormat.entries.forEach { option ->
+                val isSelected = format == option
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (isSelected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.surfaceVariant
+                        )
+                        .semantics { selected = isSelected }
+                        .clickable {
+                            formatKey = option.key
+                            prefs.edit().putString(PREF_FORMAT_KEY, option.key).apply()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = option.title.get(language),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Preview keeps the chosen format's shape and shrinks on short screens.
         BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
@@ -167,15 +230,15 @@ fun VerseCardScreen(
         ) {
             val bitmap = preview
             if (bitmap != null) {
-                // Largest 4:5 card that fits the available space.
-                val cardWidth = minOf(maxWidth, maxHeight * 0.8f)
+                // Largest card of this format that fits the available space.
+                val cardWidth = minOf(maxWidth, maxHeight * format.aspectRatio)
                 Image(
                     bitmap = bitmap.asImageBitmap(),
                     contentDescription = title,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .width(cardWidth)
-                        .aspectRatio(4f / 5f)
+                        .aspectRatio(format.aspectRatio)
                         .clip(RoundedCornerShape(16.dp))
                 )
             } else {
@@ -258,13 +321,13 @@ fun VerseCardScreen(
                     sharing = true
                     scope.launch {
                         try {
-                            val caption = buildString {
-                                append("\"${verse.verse.get(language)}\"\n")
-                                append("— ${verse.reference.get(language)}\n\n")
-                                append(VerseCardSpec.FOOTER)
-                            }
+                            // Short caption only — no link; image is the branding.
+                            val caption = VerseCardSpec.shareCaption(
+                                verse.verse.get(language),
+                                verse.reference.get(language)
+                            )
                             val file = withContext(Dispatchers.IO) {
-                                VerseCardRenderer.writeCardPng(context, bitmap)
+                                VerseCardRenderer.writeCardJpeg(context, bitmap)
                             }
                             VerseCardRenderer.shareCardFile(context, file, caption, title)
                         } catch (e: Exception) {

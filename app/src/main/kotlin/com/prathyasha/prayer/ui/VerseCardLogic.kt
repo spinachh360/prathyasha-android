@@ -5,7 +5,7 @@ import java.util.Calendar
 
 /**
  * Pure (Android-free) logic for shareable verse cards, kept separate from the
- * Canvas renderer so rotation and template selection are unit-testable.
+ * Canvas renderer so rotation, format and template selection are unit-testable.
  *
  * Card background artwork is NOT bundled as drawable resources. Robin uploads
  * `card_bg_01.webp` … `card_bg_90.webp` into `app/src/main/assets/cards/`;
@@ -16,9 +16,19 @@ object VerseCardSpec {
     const val WIDTH_PX = 1080
     const val HEIGHT_PX = 1350
     const val ASSETS_DIR = "cards"
+
+    /** Tiny footer printed on every card format. Correct (renamed) domain. */
     const val FOOTER = "പ്രത്യാശ Prathyasha • prathyasha-app.netlify.app"
 
     private val IMAGE_EXTENSIONS = setOf("webp", "jpg", "jpeg", "png")
+
+    /**
+     * Short share caption: verse + reference + brand sign-off.
+     * Deliberately NO link — the image carries the branding, and a long URL
+     * in the caption kills WhatsApp forwarding.
+     */
+    fun shareCaption(verse: String, reference: String): String =
+        "\"$verse\"\n— $reference\n🙏 പ്രത്യാശ"
 
     /** True for files we can use as card backgrounds (e.g. `card_bg_07.webp`). */
     fun isBackgroundFile(fileName: String): Boolean {
@@ -54,6 +64,51 @@ object VerseCardSpec {
             }
         }
         return sb.toString()
+    }
+}
+
+/**
+ * Export shapes, one per sharing channel. The same portrait background is
+ * crop-filled into each shape at render time; originals are never modified.
+ *
+ * [cropAnchorY] is the v1 focal anchor (0 = top of the spare crop range,
+ * 1 = bottom): wide/status take an upper-middle band so subjects/horizons
+ * near the top of the portrait art survive. Per-image focal points are v2.
+ */
+enum class VerseCardFormat(
+    val key: String,
+    val title: LocalizedText,
+    val widthPx: Int,
+    val heightPx: Int,
+    val maxVerseLines: Int,
+    val cropAnchorY: Float
+) {
+    /** WhatsApp Status / Story, full-screen 9:16. */
+    STATUS(
+        "status", LocalizedText("സ്റ്റാറ്റസ്", "Status"),
+        widthPx = 1080, heightPx = 1920, maxVerseLines = 6, cropAnchorY = 0.42f
+    ),
+
+    /** Chat / feed 4:5 — the original card shape, default. */
+    FEED(
+        "feed", LocalizedText("ഫീഡ്", "Feed"),
+        widthPx = VerseCardSpec.WIDTH_PX, heightPx = VerseCardSpec.HEIGHT_PX,
+        maxVerseLines = 6, cropAnchorY = 0.5f
+    ),
+
+    /** Landscape 1.91:1 for link previews / Facebook / wide chat cards. */
+    WIDE(
+        "wide", LocalizedText("വൈഡ്", "Wide"),
+        widthPx = 1200, heightPx = 630, maxVerseLines = 4, cropAnchorY = 0.38f
+    );
+
+    val aspectRatio: Float get() = widthPx.toFloat() / heightPx.toFloat()
+    val isWide: Boolean get() = widthPx > heightPx
+
+    companion object {
+        /** Unknown/absent keys fall back to [FEED] instead of crashing. */
+        fun fromKey(key: String?): VerseCardFormat =
+            entries.firstOrNull { it.key == key } ?: FEED
     }
 }
 
