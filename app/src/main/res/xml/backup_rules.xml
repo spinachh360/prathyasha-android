@@ -2,4 +2,5 @@
 <full-backup-content>
     <!-- Allowlist only harmless settings; prathyasha_notes_private.xml (prayer intentions/notes) is excluded. -->
     <include domain="sharedpref" path="prathyasha_prefs.xml" />
+    <include domain="sharedpref" path="verse_card.xml" />
 </full-backup-content>

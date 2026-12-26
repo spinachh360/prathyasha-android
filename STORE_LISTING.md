@@ -22,7 +22,7 @@ Ready-to-paste details for **Samsung Galaxy Store** (and Google Play Store).
 
 ## Full Description
 
-**Prathyasha (പ്രത്യാശ)** is a calm, 100% offline, and ad-free Catholic prayer companion crafted for Kerala Catholic communities in **Malayalam and English** — designed for families, parishes, and expatriates living across the Gulf and around the world.
+**Prathyasha (പ്രത്യാശ)** is a calm, offline-first (no INTERNET permission), and ad-free Catholic prayer companion crafted for Kerala Catholic communities in **Malayalam and English** — designed for families, parishes, and expatriates living across the Gulf and around the world.
 
 No banner ads. No pop-up interruptions after saying Amen. Just quiet prayer.
 
@@ -41,7 +41,7 @@ No banner ads. No pop-up interruptions after saying Amen. Just quiet prayer.
 - **Dark Mode & Screen Awake:** Comfortable Pine Night dark mode for evening prayer, and keeps the screen awake while reading prayers or praying the Rosary.
 
 ### Privacy & Offline-First
-Prathyasha collects **zero personal data** and works **100% offline**. Personal prayer notes/intentions are stored **only on your device** and excluded from Android cloud backup and device transfer. Basic app preferences (language, rite, theme, text size, bookmarks, reminders, and streak history) are stored locally on your device.
+Prathyasha has **no INTERNET permission**, no ads, no analytics, and no account; all core features work offline. Personal prayer notes/intentions are stored **only on your device** and excluded from Android cloud backup and device transfer. Basic app preferences and progress (language, rite, theme, text size, bookmarks, reminders, streak/progress history, recently opened prayers, verse-card format) are stored locally and may be included in Android Auto Backup / device transfer if you enable those Android features. Only links you tap (art credits, update download, feedback email) leave the app and open your browser or email app.
 
 ## Search Keywords / Tags
 `Malayalam prayer`, `Catholic prayers`, `Prathyasha`, `Holy Rosary`, `Japamala`, `Syro Malabar`, `Bible reading`, `Kerala Catholic`, `ad-free prayer`, `offline devotional`, `Novena`, `Gulf expat prayer`

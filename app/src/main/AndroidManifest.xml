@@ -6,6 +6,7 @@
 
     <application
         android:allowBackup="true"
+        android:usesCleartextTraffic="false"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -24,7 +25,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Shares generated verse-card PNGs from cacheDir/cards/ only. -->
+        <!-- Shares generated verse-card images (JPEG/PNG) from cacheDir/cards/ only. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
