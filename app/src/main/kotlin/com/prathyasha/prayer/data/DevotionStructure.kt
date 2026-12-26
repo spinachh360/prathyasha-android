@@ -201,7 +201,7 @@ object PrayerSearch {
         ) + prayer.tags
         if (haystacks.any { it.lowercase().contains(q) }) return true
         val expanded = synonyms.entries
-            .filter { (key, _) -> q.contains(key) || key.contains(q) }
+            .filter { (key, _) -> q.contains(key) || (q.length >= 2 && key.contains(q)) }
             .flatMap { it.value }
         return expanded.any { term ->
             haystacks.any { it.lowercase().contains(term.lowercase()) }

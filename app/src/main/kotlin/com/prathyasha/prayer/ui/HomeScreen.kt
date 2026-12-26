@@ -36,6 +36,8 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Church
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Healing
+import androidx.compose.material.icons.rounded.LocalFlorist
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Refresh
@@ -534,14 +536,14 @@ fun HomeScreen(
                 ) {
                     QuickActionCard(
                         title = if (language == AppLanguage.ML) "മരിച്ചവർക്കായി\nപ്രാർത്ഥന" else "For the\nDead",
-                        icon = Icons.Rounded.Favorite,
+                        icon = Icons.Rounded.LocalFlorist,
                         tint = MaterialTheme.colorScheme.tertiary,
                         onClick = { onOpenPrayer("departed_souls") },
                         modifier = Modifier.weight(1f)
                     )
                     QuickActionCard(
                         title = if (language == AppLanguage.ML) "രോഗികൾക്കായി\nപ്രാർത്ഥന" else "For the\nSick",
-                        icon = Icons.Rounded.Favorite,
+                        icon = Icons.Rounded.Healing,
                         tint = MaterialTheme.colorScheme.secondary,
                         onClick = { onOpenPrayer("healing_prayer") },
                         modifier = Modifier.weight(1f)

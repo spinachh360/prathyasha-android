@@ -25,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
@@ -187,14 +189,17 @@ fun StructuredDevotionSection(prayer: Prayer, language: AppLanguage) {
                     modifier = Modifier.weight(1.4f).heightIn(min = 56.dp)
                 ) {
                     Text(
-                        when {
+                        text = when {
                             devotion.kind == DevotionKind.CHAPLET && bead < 10 ->
                                 if (language == AppLanguage.ML) "അടുത്ത മണി →" else "Next bead →"
                             unit < total ->
                                 if (language == AppLanguage.ML) "അടുത്തത് →" else "Next →"
                             else ->
                                 if (language == AppLanguage.ML) "പൂർത്തിയായി ✓ വീണ്ടും" else "Done ✓ Restart"
-                        }
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -208,13 +213,16 @@ fun StructuredDevotionSection(prayer: Prayer, language: AppLanguage) {
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
                 ) {
                     Text(
-                        if (unit in novenaDone) {
+                        text = if (unit in novenaDone) {
                             if (language == AppLanguage.ML) "ദിവസം $unit പൂർത്തിയായി ✓ (മാറ്റാൻ തൊടുക)"
                             else "Day $unit completed ✓ (tap to undo)"
                         } else {
                             if (language == AppLanguage.ML) "ദിവസം $unit പൂർത്തിയാക്കി ✓"
                             else "Mark Day $unit completed ✓"
-                        }
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
                     )
                 }
             }

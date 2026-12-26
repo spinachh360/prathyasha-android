@@ -142,6 +142,13 @@ private fun PrathyashaApp(
 
     var prayerInitialSavedOnly by rememberSaveable { mutableStateOf(false) }
     var activePrayerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var recentPrayerIds by remember { mutableStateOf(prefs.getRecentPrayerIds()) }
+    LaunchedEffect(activePrayerId) {
+        activePrayerId?.let { id ->
+            prefs.recordRecentPrayer(id)
+            recentPrayerIds = prefs.getRecentPrayerIds()
+        }
+    }
     var cardVerseIndex by rememberSaveable { mutableIntStateOf(0) }
 
     var bibleTargetBookId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -501,7 +508,7 @@ private fun PrathyashaApp(
                                                 onToggleBookmark = { bookmarks = prefs.toggleBookmark(it) },
                                                 onOpenPrayer = { activePrayerId = it },
                                                 onOpenDrawer = openDrawer,
-                                                recentPrayerIds = prefs.getRecentPrayerIds(),
+                                                recentPrayerIds = recentPrayerIds,
                                                 contentPadding = innerPadding
                                             )
                                             AppDestination.ROSARY -> RosaryScreen(

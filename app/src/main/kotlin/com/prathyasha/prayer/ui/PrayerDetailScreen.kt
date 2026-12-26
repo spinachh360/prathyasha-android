@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prathyasha.prayer.data.AppLanguage
+import com.prathyasha.prayer.data.DevotionRegistry
 import com.prathyasha.prayer.data.Prayer
 import kotlinx.coroutines.launch
 import com.prathyasha.prayer.data.LocalizedText
@@ -168,9 +169,10 @@ fun PrayerDetailScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            StructuredDevotionSection(prayer = prayer, language = language)
-
-            Spacer(modifier = Modifier.height(16.dp))
+            if (DevotionRegistry.forPrayer(prayer.id) != null) {
+                StructuredDevotionSection(prayer = prayer, language = language)
+                Spacer(modifier = Modifier.height(16.dp))
+            }
 
             // Controls bar: language, bilingual toggle, text size
             Row(
