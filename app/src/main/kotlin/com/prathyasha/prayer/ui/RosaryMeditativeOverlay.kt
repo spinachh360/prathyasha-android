@@ -636,7 +636,8 @@ fun RosaryMeditativeOverlay(
                         "Mystery ${decadeIndex + 1} / 5"
                     },
                     fontSize = 13.sp,
-                    letterSpacing = 1.2.sp,
+                    lineHeight = 20.sp,
+                    letterSpacing = if (language == AppLanguage.ML) 0.sp else 1.2.sp, // tracking breaks Malayalam conjuncts
                     color = themeAccent.copy(alpha = 0.95f),
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center
@@ -647,7 +648,7 @@ fun RosaryMeditativeOverlay(
                 Text(
                     text = "${decadeIndex + 1}. ${mystery.title.get(language)}",
                     fontSize = 27.sp * effectiveFontScale,
-                    lineHeight = 34.sp * effectiveFontScale,
+                    lineHeight = 40.sp * effectiveFontScale, // 1.48x for Malayalam title glyphs
                     fontWeight = FontWeight.Medium,
                     color = Color.White,
                     textAlign = TextAlign.Center,
@@ -1144,6 +1145,7 @@ fun RosaryMeditativeOverlay(
                             Text(
                                 text = label,
                                 fontSize = 16.sp,
+                                lineHeight = 24.sp,
                                 color = themeAccent,
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
@@ -1191,6 +1193,7 @@ fun RosaryMeditativeOverlay(
                             "Tap: next bead • Long-press: previous bead"
                         },
                         fontSize = 13.sp,
+                        lineHeight = 20.sp,
                         color = Color.White.copy(alpha = 0.70f),
                         textAlign = TextAlign.Center
                     )
@@ -1239,6 +1242,7 @@ fun RosaryMeditativeOverlay(
                     Text(
                         text = mysterySet.title.get(language),
                         fontSize = 17.sp,
+                        lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White
                     )
@@ -1273,6 +1277,7 @@ fun RosaryMeditativeOverlay(
                             Text(
                                 text = "${idx + 1}. ${m.title.get(language)}",
                                 fontSize = 15.sp,
+                                lineHeight = 23.sp,
                                 color = Color.White,
                                 modifier = Modifier.weight(1f)
                             )
@@ -1327,6 +1332,7 @@ fun RosaryMeditativeOverlay(
                     Text(
                         text = "${decadeIndex + 1}. ${mystery.title.get(language)}",
                         fontSize = 17.sp,
+                        lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = themeAccent,
                         textAlign = TextAlign.Center
@@ -1345,6 +1351,7 @@ fun RosaryMeditativeOverlay(
                     Text(
                         text = mystery.fruit.get(language),
                         fontSize = 14.sp,
+                        lineHeight = 21.sp,
                         color = themeAccent.copy(alpha = 0.9f),
                         textAlign = TextAlign.Center
                     )

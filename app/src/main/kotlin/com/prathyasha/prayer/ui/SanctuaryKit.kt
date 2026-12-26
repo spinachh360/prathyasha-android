@@ -119,7 +119,7 @@ fun CompactPill(
                 Text(
                     text = text,
                     fontSize = 13.5.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = 21.sp, // 1.56x at 13.5sp: pill Malayalam never clips
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

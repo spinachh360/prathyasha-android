@@ -81,13 +81,13 @@ fun typographyFor(malayalam: Boolean, malayalamFamily: FontFamily?): Typography 
             fontFamily = body,
             fontWeight = FontWeight.SemiBold,
             fontSize = 14.sp,
-            lineHeight = if (ml) 21.sp else 20.sp
+            lineHeight = 21.sp // Malayalam appears in EN mode too (book names, brand)
         ),
         labelMedium = TextStyle(
             fontFamily = body,
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
-            lineHeight = if (ml) 19.sp else 16.sp
+            lineHeight = 19.sp // 1.58x: below-baseline vowel signs never clip
         ),
         labelSmall = TextStyle(
             fontFamily = body,

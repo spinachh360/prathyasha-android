@@ -220,7 +220,7 @@ fun StructuredDevotionSection(prayer: Prayer, language: AppLanguage) {
                             if (language == AppLanguage.ML) "ദിവസം $unit പൂർത്തിയാക്കി ✓"
                             else "Mark Day $unit completed ✓"
                         },
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center
                     )

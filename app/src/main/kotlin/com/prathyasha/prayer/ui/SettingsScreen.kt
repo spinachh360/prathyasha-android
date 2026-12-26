@@ -161,7 +161,7 @@ fun SettingsScreen(
                     text = if (language == AppLanguage.ML) "ഭാഷ, അക്ഷര വലിപ്പം, ഓർമ്മപ്പെടുത്തലുകൾ" else "Language, text size & reminders",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }

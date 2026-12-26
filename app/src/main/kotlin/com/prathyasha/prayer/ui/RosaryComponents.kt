@@ -126,7 +126,8 @@ internal fun MysteryGridCard(
                     text = mysterySet.recommendedDays.get(language),
                     style = MaterialTheme.typography.labelSmall,
                     color = ForestPrimaryContainer,
-                    maxLines = 1
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

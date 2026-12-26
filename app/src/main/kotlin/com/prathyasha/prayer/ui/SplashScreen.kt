@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -293,7 +294,7 @@ fun FirstRunLanguageChoice(onChoose: (AppLanguage) -> Unit) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(64.dp)
+                        .heightIn(min = 64.dp) // grows at large font scale instead of clipping Malayalam
                         .graphicsLayer { scaleX = scale; scaleY = scale }
                         .shadow(
                             elevation = if (isPrimary) 10.dp else 4.dp,

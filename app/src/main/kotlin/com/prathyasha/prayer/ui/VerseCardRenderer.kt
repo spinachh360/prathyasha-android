@@ -484,7 +484,7 @@ object VerseCardRenderer {
             val layout = StaticLayout.Builder
                 .obtain(text, 0, text.length, paint, (format.widthPx - 2 * margin).toInt())
                 .setAlignment(align)
-                .setLineSpacing(0f, 1.3f)
+                .setLineSpacing(0f, 1.45f) // Malayalam vowel signs/conjuncts need the room
                 .setIncludePad(true)
                 .build()
             if ((layout.height <= maxHeight && layout.lineCount <= format.maxVerseLines) ||
