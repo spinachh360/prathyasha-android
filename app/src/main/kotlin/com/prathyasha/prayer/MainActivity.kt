@@ -501,6 +501,7 @@ private fun PrathyashaApp(
                                                 onToggleBookmark = { bookmarks = prefs.toggleBookmark(it) },
                                                 onOpenPrayer = { activePrayerId = it },
                                                 onOpenDrawer = openDrawer,
+                                                recentPrayerIds = prefs.getRecentPrayerIds(),
                                                 contentPadding = innerPadding
                                             )
                                             AppDestination.ROSARY -> RosaryScreen(

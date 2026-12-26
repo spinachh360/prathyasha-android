@@ -524,6 +524,32 @@ fun HomeScreen(
             }
         }
 
+        // Life-need quick access (one tap from home)
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickActionCard(
+                        title = if (language == AppLanguage.ML) "മരിച്ചവർക്കായി\nപ്രാർത്ഥന" else "For the\nDead",
+                        icon = Icons.Rounded.Favorite,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        onClick = { onOpenPrayer("departed_souls") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    QuickActionCard(
+                        title = if (language == AppLanguage.ML) "രോഗികൾക്കായി\nപ്രാർത്ഥന" else "For the\nSick",
+                        icon = Icons.Rounded.Favorite,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        onClick = { onOpenPrayer("healing_prayer") },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
         // Bookmarks section (if any)
         if (bookmarkedPrayers.isNotEmpty()) {
             item {

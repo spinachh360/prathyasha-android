@@ -826,7 +826,7 @@ object PrathyashaContent {
         ),
         Prayer(
             id = "departed_souls",
-            category = PrayerCategory.HEALING,
+            category = PrayerCategory.HAPPY_DEATH,
             title = LocalizedText("മരിച്ചുപോയവർക്കുള്ള പ്രാർത്ഥന", "Prayer for the Faithful Departed"),
             subtitle = LocalizedText("നിത്യശാന്തിക്കായുള്ള ജപം", "Eternal rest & loving remembrance"),
             body = LocalizedText(

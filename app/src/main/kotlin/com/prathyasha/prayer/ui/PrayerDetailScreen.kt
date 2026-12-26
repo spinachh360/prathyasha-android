@@ -77,6 +77,11 @@ fun PrayerDetailScreen(
 
     KeepScreenOn()
 
+    val detailContext = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(prayer.id) {
+        com.prathyasha.prayer.data.AppPreferences(detailContext).recordRecentPrayer(prayer.id)
+    }
+
     val otherLanguage = language.toggle()
 
     Scaffold(
@@ -160,6 +165,10 @@ fun PrayerDetailScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            StructuredDevotionSection(prayer = prayer, language = language)
 
             Spacer(modifier = Modifier.height(16.dp))
 

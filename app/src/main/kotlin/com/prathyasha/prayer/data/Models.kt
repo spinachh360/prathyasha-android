@@ -36,7 +36,7 @@ enum class PrayerCategory(val title: LocalizedText) {
     DEVOTIONS(LocalizedText("ഭക്തികൃത്യങ്ങൾ", "Devotions")),
     INTENTIONS(LocalizedText("പ്രത്യേക നിയോഗങ്ങൾ", "Life Intentions")),
     HEALING(LocalizedText("സൗഖ്യവും ആശ്വാസവും", "Healing")),
-    HAPPY_DEATH(LocalizedText("നല്ല മരണത്തിനായി", "Happy Death")),
+    HAPPY_DEATH(LocalizedText("മരിച്ചവർക്കും നല്ല മരണത്തിനും", "For the Dead & Happy Death")),
     SAINTS(LocalizedText("വിശുദ്ധരും മാലാഖമാരും", "Saints & Angels"))
 }
 

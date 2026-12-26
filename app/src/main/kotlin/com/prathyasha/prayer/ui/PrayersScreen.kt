@@ -61,6 +61,8 @@ import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.Prayer
 import com.prathyasha.prayer.data.PrayerCategory
 import com.prathyasha.prayer.data.PrathyashaContent
+import com.prathyasha.prayer.data.LifeNeeds
+import com.prathyasha.prayer.data.PrayerSearch
 import com.prathyasha.prayer.ui.theme.ForestBannerScrim
 import com.prathyasha.prayer.ui.theme.GoldGlow
 import com.prathyasha.prayer.ui.theme.ScrimMedium
@@ -79,6 +81,7 @@ fun PrayersScreen(
     onToggleBookmark: (String) -> Unit,
     onOpenPrayer: (String) -> Unit,
     onOpenDrawer: () -> Unit,
+    recentPrayerIds: List<String> = emptyList(),
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     var searchQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
@@ -92,19 +95,22 @@ fun PrayersScreen(
         mutableStateOf(initialSavedOnly)
     }
 
-    val filteredPrayers = remember(searchQuery, selectedCategory, onlySaved, bookmarks) {
+    var selectedLifeNeedKey by androidx.compose.runtime.saveable.rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+    val selectedLifeNeed = LifeNeeds.all.firstOrNull { it.key == selectedLifeNeedKey }
+
+    val filteredPrayers = remember(searchQuery, selectedCategory, onlySaved, bookmarks, selectedLifeNeedKey) {
         PrathyashaContent.prayers.filter { prayer ->
             val matchesCategory = selectedCategory == null || prayer.category == selectedCategory
             val matchesSaved = !onlySaved || prayer.id in bookmarks
-            val q = searchQuery.trim().lowercase()
-            val matchesQuery = q.isEmpty() ||
-                prayer.title.ml.lowercase().contains(q) ||
-                prayer.title.en.lowercase().contains(q) ||
-                prayer.subtitle.ml.lowercase().contains(q) ||
-                prayer.subtitle.en.lowercase().contains(q) ||
-                prayer.tags.any { it.lowercase().contains(q) }
-            matchesCategory && matchesSaved && matchesQuery
+            val matchesLifeNeed = selectedLifeNeed == null || prayer.id in selectedLifeNeed.prayerIds
+            val matchesQuery = PrayerSearch.matches(prayer, searchQuery)
+            matchesCategory && matchesSaved && matchesLifeNeed && matchesQuery
         }
+    }
+    val recentPrayers = remember(recentPrayerIds) {
+        recentPrayerIds.mapNotNull { PrathyashaContent.getPrayerById(it) }
     }
 
     Column(
@@ -262,6 +268,54 @@ fun PrayersScreen(
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                     )
                 )
+            }
+        }
+
+        // Life-need chips (UX: find by need in one tap, Malayalam first)
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(LifeNeeds.all) { need ->
+                FilterChip(
+                    selected = selectedLifeNeedKey == need.key,
+                    onClick = {
+                        selectedLifeNeedKey = if (selectedLifeNeedKey == need.key) null else need.key
+                    },
+                    label = { Text(need.title.get(language)) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.tertiary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onTertiary
+                    )
+                )
+            }
+        }
+
+        // Recently opened (prominent, one tap back)
+        if (searchQuery.isEmpty() && selectedCategory == null && !onlySaved &&
+            selectedLifeNeedKey == null && recentPrayers.isNotEmpty()
+        ) {
+            Column(modifier = Modifier.padding(top = 6.dp)) {
+                Text(
+                    text = if (language == AppLanguage.ML) "അടുത്തിടെ തുറന്നവ" else "Recently opened",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(recentPrayers, key = { it.id }) { prayer ->
+                        FilterChip(
+                            selected = false,
+                            onClick = { onOpenPrayer(prayer.id) },
+                            label = { Text(prayer.title.get(language), maxLines = 1) },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        )
+                    }
+                }
             }
         }
 
@@ -468,7 +522,7 @@ private fun PrayerVisualGridCard(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(6.dp)
-                    .size(34.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.28f))
             ) {

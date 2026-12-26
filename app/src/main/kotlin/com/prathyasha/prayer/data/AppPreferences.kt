@@ -343,6 +343,43 @@ class AppPreferences(context: Context) {
         return updated.toSet()
     }
 
+    // --- Phase B: devotion progress, novena tracker, recents (UX resume) ---
+    fun getDevotionProgress(prayerId: String): Int =
+        prefs.getInt(KEY_DEVOTION_PROGRESS_PREFIX + prayerId, 1)
+
+    fun setDevotionProgress(prayerId: String, unit: Int) {
+        prefs.edit().putInt(KEY_DEVOTION_PROGRESS_PREFIX + prayerId, unit).apply()
+    }
+
+    fun getDevotionBead(prayerId: String): Int =
+        prefs.getInt(KEY_DEVOTION_BEAD_PREFIX + prayerId, 0)
+
+    fun setDevotionBead(prayerId: String, bead: Int) {
+        prefs.edit().putInt(KEY_DEVOTION_BEAD_PREFIX + prayerId, bead).apply()
+    }
+
+    fun getNovenaCompletedDays(prayerId: String): Set<Int> =
+        (prefs.getStringSet(KEY_NOVENA_DAYS_PREFIX + prayerId, emptySet()) ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }.toSet()
+
+    fun toggleNovenaDay(prayerId: String, day: Int): Set<Int> {
+        val updated = getNovenaCompletedDays(prayerId).toMutableSet()
+        if (!updated.add(day)) updated.remove(day)
+        prefs.edit()
+            .putStringSet(KEY_NOVENA_DAYS_PREFIX + prayerId, updated.map { it.toString() }.toSet())
+            .apply()
+        return updated
+    }
+
+    fun getRecentPrayerIds(): List<String> =
+        (prefs.getString(KEY_RECENT_PRAYERS, "") ?: "")
+            .split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun recordRecentPrayer(prayerId: String) {
+        val updated = (listOf(prayerId) + getRecentPrayerIds().filter { it != prayerId }).take(8)
+        prefs.edit().putString(KEY_RECENT_PRAYERS, updated.joinToString(",")).apply()
+    }
+
     companion object {
         const val PREFS_SETTINGS_NAME = "prathyasha_prefs"
         const val PREFS_NOTES_NAME = "prathyasha_notes_private"
@@ -384,6 +421,10 @@ class AppPreferences(context: Context) {
         private const val KEY_BIBLE_LAST_BOOK_ID = "bible_last_book_id"
         private const val KEY_BIBLE_LAST_CHAPTER = "bible_last_chapter"
         private const val KEY_BIBLE_COMPLETED_CHAPTERS = "bible_completed_chapters"
+        private const val KEY_DEVOTION_PROGRESS_PREFIX = "devotion_progress_"
+        private const val KEY_DEVOTION_BEAD_PREFIX = "devotion_bead_"
+        private const val KEY_NOVENA_DAYS_PREFIX = "novena_days_"
+        private const val KEY_RECENT_PRAYERS = "recent_prayers"
 
         /**
          * Computes 0..100 integer completion percentage for a Bible book.
