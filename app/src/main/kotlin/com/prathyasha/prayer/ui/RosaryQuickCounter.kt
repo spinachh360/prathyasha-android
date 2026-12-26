@@ -467,11 +467,13 @@ internal fun RosaryQuickCounter(
                         },
                         label = "quick_counter_digits"
                     ) { count ->
+                        val sysScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                        val orbDigitScale = (1.25f / sysScale.coerceAtLeast(1f)).coerceIn(0.65f, 1f)
                         Text(
                             text = "$count",
                             style = MaterialTheme.typography.displayLarge.copy(
-                                fontSize = if (count >= 100) 50.sp else 58.sp,
-                                lineHeight = 62.sp
+                                fontSize = (if (count >= 100) 50f else 58f).sp * orbDigitScale,
+                                lineHeight = 62.sp * orbDigitScale
                             ),
                             color = onPrimaryColor,
                             fontWeight = FontWeight.Bold,
@@ -493,36 +495,38 @@ internal fun RosaryQuickCounter(
                         maxLines = 1
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    if (androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.3f) {
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                    // Compact tap hint pill inside orb
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = onPrimaryColor.copy(alpha = 0.16f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        // Compact tap hint pill inside orb
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = onPrimaryColor.copy(alpha = 0.16f)
                         ) {
-                            Icon(
-                                imageVector = if (isGoalReached) Icons.Rounded.CheckCircle else Icons.Rounded.Add,
-                                contentDescription = null,
-                                tint = onPrimaryColor,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = when {
-                                    isGoalReached && quickCount % safeTarget == 0 ->
-                                        if (language == AppLanguage.ML) "പൂർത്തിയായി" else "Done"
-                                    else ->
-                                        if (language == AppLanguage.ML) "തൊടുക" else "Tap"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = onPrimaryColor,
-                                maxLines = 1
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (isGoalReached) Icons.Rounded.CheckCircle else Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    tint = onPrimaryColor,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = when {
+                                        isGoalReached && quickCount % safeTarget == 0 ->
+                                            if (language == AppLanguage.ML) "പൂർത്തിയായി" else "Done"
+                                        else ->
+                                            if (language == AppLanguage.ML) "തൊടുക" else "Tap"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = onPrimaryColor,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }

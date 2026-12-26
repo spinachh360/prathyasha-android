@@ -245,11 +245,15 @@ fun PrayerDetailScreen(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(modifier = Modifier.padding(22.dp)) {
+                    val effectiveScale = com.prathyasha.prayer.data.AppPreferences.effectiveTextScale(
+                        userFontScale = fontScale,
+                        systemFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    )
                     Text(
                         text = prayer.body.get(language),
                         style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = (18f * fontScale).sp,
-                            lineHeight = (31f * fontScale).sp
+                            fontSize = (18f * effectiveScale).sp,
+                            lineHeight = (31f * effectiveScale).sp
                         ),
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -299,8 +303,8 @@ fun PrayerDetailScreen(
                             Text(
                                 text = prayer.body.get(otherLanguage),
                                 style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontSize = (16f * fontScale).sp,
-                                    lineHeight = (27f * fontScale).sp
+                                    fontSize = (16f * effectiveScale).sp,
+                                    lineHeight = (27f * effectiveScale).sp
                                 ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

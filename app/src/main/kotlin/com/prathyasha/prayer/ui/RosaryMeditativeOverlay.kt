@@ -140,6 +140,10 @@ fun RosaryMeditativeOverlay(
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val effectiveFontScale = com.prathyasha.prayer.data.AppPreferences.effectiveTextScale(
+        userFontScale = fontScale,
+        systemFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    )
     // Phase 3: calming instrumental music (plays assets/music/rosary_ambient.ogg if present)
     val music = rememberRosaryAmbientMusic()
 
@@ -642,8 +646,8 @@ fun RosaryMeditativeOverlay(
 
                 Text(
                     text = "${decadeIndex + 1}. ${mystery.title.get(language)}",
-                    fontSize = 27.sp * fontScale,
-                    lineHeight = 34.sp * fontScale,
+                    fontSize = 27.sp * effectiveFontScale,
+                    lineHeight = 34.sp * effectiveFontScale,
                     fontWeight = FontWeight.Medium,
                     color = Color.White,
                     textAlign = TextAlign.Center,
@@ -1148,8 +1152,8 @@ fun RosaryMeditativeOverlay(
                             Text(
                                 text = bodyText,
                                 style = MaterialTheme.typography.bodyMedium.copy(
-                                    lineHeight = (if (currentPhase == 12) 24.sp else 27.sp) * fontScale,
-                                    fontSize = (if (currentPhase == 12) 15.sp else 17.sp) * fontScale
+                                    lineHeight = (if (currentPhase == 12) 24.sp else 27.sp) * effectiveFontScale,
+                                    fontSize = (if (currentPhase == 12) 15.sp else 17.sp) * effectiveFontScale
                                 ),
                                 color = Color.White.copy(alpha = 0.95f),
                                 textAlign = TextAlign.Center,
@@ -1186,8 +1190,8 @@ fun RosaryMeditativeOverlay(
                         } else {
                             "Tap: next bead • Long-press: previous bead"
                         },
-                        fontSize = 12.sp,
-                        color = Color.White.copy(alpha = 0.45f),
+                        fontSize = 13.sp,
+                        color = Color.White.copy(alpha = 0.70f),
                         textAlign = TextAlign.Center
                     )
                 }

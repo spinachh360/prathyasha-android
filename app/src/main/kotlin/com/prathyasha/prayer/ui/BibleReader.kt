@@ -405,11 +405,15 @@ internal fun BibleVerseReaderView(
                             },
                         verticalAlignment = Alignment.Top
                     ) {
+                        val effectiveScale = com.prathyasha.prayer.data.AppPreferences.effectiveTextScale(
+                            userFontScale = fontScale,
+                            systemFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                        )
                         if (isHighlighted) {
                             Box(
                                 modifier = Modifier
                                     .width(3.dp)
-                                    .height((22f * fontScale).dp)
+                                    .heightIn(min = 22.dp)
                                     .padding(top = 4.dp)
                                     .clip(RoundedCornerShape(2.dp))
                                     .background(MaterialTheme.colorScheme.tertiary)
@@ -419,7 +423,7 @@ internal fun BibleVerseReaderView(
                         Text(
                             text = verse.verseLabel,
                             style = MaterialTheme.typography.labelMedium.copy(
-                                fontSize = (12.5f * fontScale).sp
+                                fontSize = (12.5f * effectiveScale).sp
                             ),
                             color = MaterialTheme.colorScheme.tertiary,
                             fontWeight = FontWeight.Bold,
@@ -429,8 +433,8 @@ internal fun BibleVerseReaderView(
                         Text(
                             text = verse.text,
                             style = MaterialTheme.typography.bodyLarge.copy(
-                                fontSize = (18f * fontScale).sp,
-                                lineHeight = (33f * fontScale).sp
+                                fontSize = (18f * effectiveScale).sp,
+                                lineHeight = (33f * effectiveScale).sp
                             ),
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.weight(1f)

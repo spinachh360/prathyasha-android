@@ -794,11 +794,15 @@ private fun DailyReadingCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(2.dp))
+                val effectiveScale = com.prathyasha.prayer.data.AppPreferences.effectiveTextScale(
+                    userFontScale = fontScale,
+                    systemFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                )
                 Text(
                     text = referenceLabel,
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = MaterialTheme.typography.titleMedium.fontSize * fontScale,
-                        lineHeight = MaterialTheme.typography.titleMedium.lineHeight * fontScale
+                        fontSize = MaterialTheme.typography.titleMedium.fontSize * effectiveScale,
+                        lineHeight = MaterialTheme.typography.titleMedium.lineHeight * effectiveScale
                     ),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -834,8 +838,8 @@ private fun DailyReadingCard(
                         Text(
                             text = firstLinePreview,
                             style = MaterialTheme.typography.bodySmall.copy(
-                                fontSize = MaterialTheme.typography.bodySmall.fontSize * fontScale,
-                                lineHeight = MaterialTheme.typography.bodySmall.lineHeight * fontScale
+                                fontSize = MaterialTheme.typography.bodySmall.fontSize * effectiveScale,
+                                lineHeight = MaterialTheme.typography.bodySmall.lineHeight * effectiveScale
                             ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,

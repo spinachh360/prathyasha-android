@@ -102,14 +102,16 @@ fun CompactPill(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            modifier = Modifier.height(40.dp),
+            modifier = Modifier.heightIn(min = 40.dp),
             shape = SanctuaryShapes.pill,
             color = container,
             contentColor = content,
             border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Row(
-                modifier = Modifier.height(40.dp).padding(horizontal = 14.dp),
+                modifier = Modifier
+                    .heightIn(min = 40.dp)
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {

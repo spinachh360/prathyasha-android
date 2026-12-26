@@ -478,7 +478,7 @@ fun AnimatedSanctuaryNavBar(
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(68.dp)
+                    .heightIn(min = 68.dp)
                     .padding(horizontal = 6.dp, vertical = 6.dp)
             ) {
                 val tabWidth = maxWidth / tabs.size

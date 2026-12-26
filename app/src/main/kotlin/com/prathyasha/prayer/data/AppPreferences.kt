@@ -420,6 +420,21 @@ class AppPreferences(context: Context) {
         /** One text-size range everywhere: Bible, prayer, Rosary, Readings, Settings. */
         const val FONT_SCALE_MIN = 0.9f
         const val FONT_SCALE_MAX = 1.45f
+        const val MAX_COMBINED_FONT_SCALE = 1.85f
+
+        /**
+         * Caps the in-app multiplier when Android's system fontScale is already large,
+         * preventing unreadable 2x+ text while still honoring the user's system setting.
+         */
+        fun effectiveTextScale(
+            userFontScale: Float,
+            systemFontScale: Float,
+            maxCombinedScale: Float = MAX_COMBINED_FONT_SCALE
+        ): Float {
+            val safeSystem = systemFontScale.coerceAtLeast(0.8f)
+            val maxAllowedUserScale = (maxCombinedScale / safeSystem).coerceAtLeast(1f)
+            return userFontScale.coerceIn(FONT_SCALE_MIN, maxAllowedUserScale)
+        }
 
         private const val KEY_LANGUAGE = "language"
         private const val KEY_LANGUAGE_CHOSEN = "language_chosen"

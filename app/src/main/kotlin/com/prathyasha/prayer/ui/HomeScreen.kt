@@ -205,7 +205,7 @@ fun HomeScreen(
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = ForestPrimaryContainer,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                             }

@@ -541,14 +541,14 @@ fun RosaryScreen(
                                         inGuidedReader = true
                                     },
                                     shape = RoundedCornerShape(14.dp),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary
                                     ),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(48.dp)
+                                        .heightIn(min = 48.dp)
                                 ) {
                                     Text(
                                         text = if (language == AppLanguage.ML) {
@@ -558,7 +558,8 @@ fun RosaryScreen(
                                         },
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
@@ -570,11 +571,11 @@ fun RosaryScreen(
                                         showMeditativeOverlay = true
                                     },
                                     shape = RoundedCornerShape(14.dp),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                     border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(48.dp)
+                                        .heightIn(min = 48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.AutoAwesome,
@@ -586,7 +587,8 @@ fun RosaryScreen(
                                         text = if (language == AppLanguage.ML) "ധ്യാന മോഡ്" else "Focus Mode",
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
@@ -1181,11 +1183,15 @@ fun RosaryScreen(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(8.dp))
+                            val effectiveScale = AppPreferences.effectiveTextScale(
+                                userFontScale = fontScale,
+                                systemFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                            )
                             Text(
                                 text = activePrayer.body.get(language),
                                 style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontSize = MaterialTheme.typography.bodyLarge.fontSize * fontScale,
-                                    lineHeight = 28.sp * fontScale
+                                    fontSize = MaterialTheme.typography.bodyLarge.fontSize * effectiveScale,
+                                    lineHeight = 28.sp * effectiveScale
                                 ),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
