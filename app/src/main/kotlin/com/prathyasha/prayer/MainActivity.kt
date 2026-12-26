@@ -41,7 +41,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,7 +52,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
@@ -123,13 +121,16 @@ private fun PrathyashaApp(
     prefs: AppPreferences,
     onApplySystemBarStyle: (Boolean) -> Unit
 ) {
-    var language by remember { mutableStateOf(prefs.getLanguage()) }
-    var selectedRite by remember { mutableStateOf(prefs.getLiturgicalRite()) }
-    var themeMode by remember { mutableStateOf(prefs.getThemeMode()) }
-    var fontScale by remember { mutableFloatStateOf(prefs.getFontScale()) }
-    var bookmarks by remember { mutableStateOf(prefs.getBookmarks()) }
-    var prayersGridMode by remember { mutableStateOf(prefs.isPrayersGridMode()) }
-    var splashEnabled by remember { mutableStateOf(prefs.isSplashEnabled()) }
+    // Preferences-backed UI state lives in AppState (Batch 3 item 15);
+    // these delegates keep every call site below unchanged.
+    val appState = remember { AppState(prefs) }
+    var language by appState.language
+    var selectedRite by appState.selectedRite
+    var themeMode by appState.themeMode
+    var fontScale by appState.fontScale
+    var bookmarks by appState.bookmarks
+    var prayersGridMode by appState.prayersGridMode
+    var splashEnabled by appState.splashEnabled
 
     // Saveable navigation state survives rotation, folding/unfolding, and process recreation
     var destinationName by rememberSaveable { mutableStateOf(AppDestination.HOME.name) }
