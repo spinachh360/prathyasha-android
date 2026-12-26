@@ -111,7 +111,7 @@ fun PrayerDetailScreen(
                     IconButton(onClick = onToggleBookmark) {
                         Icon(
                             imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                            contentDescription = LocalizedText("പ്രിയപ്പെട്ടവയിൽ ചേർക്കുക", "Bookmark").get(language),
+                            contentDescription = if (isBookmarked) LocalizedText("സൂക്ഷിച്ചത് നീക്കുക", "Remove bookmark").get(language) else LocalizedText("പ്രിയപ്പെട്ടവയിൽ ചേർക്കുക", "Bookmark").get(language),
                             tint = if (isBookmarked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface
                         )
                     }

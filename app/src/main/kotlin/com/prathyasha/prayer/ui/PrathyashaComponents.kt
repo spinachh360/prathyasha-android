@@ -15,7 +15,12 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +62,7 @@ object SanctuaryMotion {
  */
 fun Modifier.smoothClickable(
     pressedScale: Float = 0.965f,
+    role: Role? = Role.Button,
     onClick: () -> Unit
 ): Modifier = composed {
     val interactionSource = remember { MutableInteractionSource() }
@@ -81,6 +87,7 @@ fun Modifier.smoothClickable(
         .clickable(
             interactionSource = interactionSource,
             indication = ripple(),
+            role = role,
             onClick = onClick
         )
 }
@@ -95,11 +102,29 @@ fun LanguageTogglePill(
     activeContentColor: Color = MaterialTheme.colorScheme.primary,
     inactiveContentColor: Color = Color.White.copy(alpha = 0.85f)
 ) {
-    Row(
+    val languageDescription = if (language == AppLanguage.ML) {
+        "ഭാഷ: മലയാളം. English-ലേക്ക് മാറ്റാൻ തൊടുക"
+    } else {
+        "Language: English. Tap to switch to Malayalam"
+    }
+    Box(
         modifier = modifier
+            .heightIn(min = 48.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = languageDescription
+                role = Role.Button
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(bounded = false),
+                role = Role.Button
+            ) { onToggle() },
+        contentAlignment = Alignment.Center
+    ) {
+    Row(
+        modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(containerColor)
-            .smoothClickable(pressedScale = 0.94f) { onToggle() }
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -118,6 +143,7 @@ fun LanguageTogglePill(
             activeContentColor = activeContentColor,
             inactiveContentColor = inactiveContentColor
         )
+    }
     }
 }
 

@@ -8,6 +8,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -318,7 +321,7 @@ fun BibleReadingsScreen(
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(50))
-                                .clickable { dayOffset = offset }
+                                .selectable(selected = isSelected, role = Role.Tab) { dayOffset = offset }
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp)) {
                                 Text(
@@ -375,7 +378,7 @@ fun BibleReadingsScreen(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(50))
-                        .clickable { showRiteSheet = true }
+                        .clickable(role = Role.Button) { showRiteSheet = true }
                         .semantics {
                             contentDescription = if (language == AppLanguage.ML) {
                                 "റീത്ത് മാറ്റുക: ${selectedRite.title.ml}"
@@ -796,7 +799,7 @@ private fun DailyReadingCard(
                                     "This deuterocanonical book is not included in the current Malayalam IRV translation."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                fontStyle = FontStyle.Italic,
+                                fontStyle = if (language == AppLanguage.ML) FontStyle.Normal else FontStyle.Italic,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }

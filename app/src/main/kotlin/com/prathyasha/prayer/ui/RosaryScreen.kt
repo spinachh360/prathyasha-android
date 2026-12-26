@@ -91,6 +91,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -293,6 +295,7 @@ fun RosaryScreen(
                     Text(
                         text = if (language == AppLanguage.ML) "ജപമാല" else "Holy Rosary",
                         style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() },
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -603,7 +606,7 @@ fun RosaryScreen(
                                     ),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(46.dp)
+                                        .height(48.dp)
                                 ) {
                                     Text(
                                         text = if (language == AppLanguage.ML) {
@@ -629,7 +632,7 @@ fun RosaryScreen(
                                     border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(46.dp)
+                                        .height(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.AutoAwesome,
@@ -1211,7 +1214,7 @@ fun RosaryScreen(
                                 Text(
                                     text = "${if (language == AppLanguage.ML) "ഫലം:" else "Fruit:"} ${activeMystery.fruit.get(language)}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontStyle = FontStyle.Italic,
+                                    fontStyle = if (language == AppLanguage.ML) FontStyle.Normal else FontStyle.Italic,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }

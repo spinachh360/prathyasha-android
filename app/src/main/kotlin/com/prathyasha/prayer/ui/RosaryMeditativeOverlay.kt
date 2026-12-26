@@ -719,7 +719,7 @@ fun RosaryMeditativeOverlay(
                                 style = TextStyle(
                                     fontSize = 15.sp,
                                     lineHeight = 22.sp,
-                                    fontStyle = FontStyle.Italic,
+                                    fontStyle = if (language == AppLanguage.ML) FontStyle.Normal else FontStyle.Italic,
                                     fontWeight = FontWeight.SemiBold,
                                     shadow = Shadow(
                                         color = Color.Black.copy(alpha = 0.95f * completeProgress),
@@ -1127,7 +1127,7 @@ fun RosaryMeditativeOverlay(
                                 ),
                                 color = Color.White.copy(alpha = 0.95f),
                                 textAlign = TextAlign.Center,
-                                fontStyle = if (currentPhase == 0 || currentPhase == 13) FontStyle.Italic else FontStyle.Normal
+                                fontStyle = if (language != AppLanguage.ML && (currentPhase == 0 || currentPhase == 13)) FontStyle.Italic else FontStyle.Normal
                             )
                         }
                     }
@@ -1307,7 +1307,7 @@ fun RosaryMeditativeOverlay(
                         text = mystery.reflection.get(language),
                         fontSize = 16.sp,
                         lineHeight = 26.sp,
-                        fontStyle = FontStyle.Italic,
+                        fontStyle = if (language == AppLanguage.ML) FontStyle.Normal else FontStyle.Italic,
                         color = Color.White.copy(alpha = 0.95f),
                         textAlign = TextAlign.Center
                     )

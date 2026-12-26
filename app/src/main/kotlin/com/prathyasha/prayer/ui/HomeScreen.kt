@@ -67,6 +67,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -197,6 +199,7 @@ fun HomeScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
+                                    modifier = Modifier.semantics { heading() },
                                     style = MaterialTheme.typography.headlineMedium,
                                     color = CreamBackground,
                                     maxLines = 1,
@@ -337,7 +340,7 @@ fun HomeScreen(
                                     onClick = {
                                         verseIndex = (verseIndex + 1) % PrathyashaContent.dailyVerses.size
                                     },
-                                    modifier = Modifier.size(34.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Refresh,
@@ -350,7 +353,7 @@ fun HomeScreen(
                                     // Opens the verse-card preview; plain-text
                                     // sharing stays available on that screen.
                                     onClick = { onShareVerseCard(verseIndex) },
-                                    modifier = Modifier.size(34.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
@@ -396,7 +399,7 @@ fun HomeScreen(
                             Text(
                                 text = currentVerse.shortPrayer.get(language),
                                 style = MaterialTheme.typography.bodyMedium,
-                                fontStyle = FontStyle.Italic,
+                                fontStyle = if (language == AppLanguage.ML) FontStyle.Normal else FontStyle.Italic,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(12.dp)
                             )

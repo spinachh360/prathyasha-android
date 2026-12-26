@@ -160,7 +160,7 @@ fun SplashScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 color = GoldGlow,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.2.sp
+                letterSpacing = if (language == AppLanguage.ML) 0.sp else 1.2.sp
             )
 
             Text(
@@ -169,7 +169,7 @@ fun SplashScreen(
                     fontSize = if (language == AppLanguage.ML) 16.sp else 17.sp,
                     lineHeight = if (language == AppLanguage.ML) 27.sp else 26.sp
                 ),
-                fontStyle = FontStyle.Italic,
+                fontStyle = if (language == AppLanguage.ML) FontStyle.Normal else FontStyle.Italic,
                 color = CreamBackground,
                 textAlign = TextAlign.Center
             )

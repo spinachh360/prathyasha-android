@@ -473,7 +473,7 @@ internal fun RosaryScrollReader(
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(46.dp)
+                                .height(48.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.AutoAwesome,

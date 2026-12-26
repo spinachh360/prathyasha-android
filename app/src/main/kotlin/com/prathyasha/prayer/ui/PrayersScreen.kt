@@ -4,6 +4,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -144,6 +150,7 @@ fun PrayersScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (language == AppLanguage.ML) "പ്രാർത്ഥനകൾ" else "Prayers",
+                        modifier = Modifier.semantics { heading() },
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
@@ -299,6 +306,7 @@ fun PrayersScreen(
                         CompactPill(
                             text = prayer.title.get(language),
                             selected = false,
+                            isSelectable = false,
                             maxWidth = 220.dp,
                             onClick = { onOpenPrayer(prayer.id) }
                         )
@@ -309,11 +317,12 @@ fun PrayersScreen(
 
         // Empty state / List / Visual Artwork Grid
         if (filteredPrayers.isEmpty()) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(32.dp),
-                contentAlignment = Alignment.Center
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = if (language == AppLanguage.ML) {
@@ -324,6 +333,26 @@ fun PrayersScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = {
+                        searchQuery = ""
+                        selectedCategoryName = null
+                        onlySaved = false
+                        selectedLifeNeedKey = null
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        text = if (language == AppLanguage.ML) "ഫിൽട്ടറുകൾ മായ്ക്കുക" else "Clear Filters",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         } else if (gridMode) {
             LazyVerticalGrid(
@@ -381,6 +410,7 @@ private fun CompactPill(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isSelectable: Boolean = true,
     selectedColor: Color = MaterialTheme.colorScheme.primary,
     selectedContentColor: Color = MaterialTheme.colorScheme.onPrimary,
     maxWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified,
@@ -388,12 +418,23 @@ private fun CompactPill(
 ) {
     val container = if (selected) selectedColor else MaterialTheme.colorScheme.surfaceContainerLowest
     val content = if (selected) selectedContentColor else MaterialTheme.colorScheme.onSurface
-    Surface(
+    // 48dp touch target; the pill itself stays at its compact 40dp visual height.
+    Box(
         modifier = modifier
-            .height(40.dp)
+            .heightIn(min = 48.dp)
             .then(if (maxWidth != androidx.compose.ui.unit.Dp.Unspecified) Modifier.widthIn(max = maxWidth) else Modifier)
             .clip(CircleShape)
-            .clickable { onClick() },
+            .then(
+                if (isSelectable) {
+                    Modifier.selectable(selected = selected, role = Role.Tab) { onClick() }
+                } else {
+                    Modifier.clickable(role = Role.Button) { onClick() }
+                }
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+    Surface(
+        modifier = Modifier.height(40.dp),
         shape = CircleShape,
         color = container,
         contentColor = content,
@@ -414,6 +455,7 @@ private fun CompactPill(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
     }
 }
 
@@ -476,7 +518,7 @@ private fun PrayerListCard(
                         )
                     }
                     Text(
-                        text = "${prayer.durationMinutes} min",
+                        text = if (language == AppLanguage.ML) "${prayer.durationMinutes} മിനിറ്റ്" else "${prayer.durationMinutes} min",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -501,7 +543,7 @@ private fun PrayerListCard(
             IconButton(onClick = onToggleBookmark) {
                 Icon(
                     imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                    contentDescription = LocalizedText("പ്രാർത്ഥന സൂക്ഷിക്കുക", "Save prayer").get(language),
+                    contentDescription = if (isBookmarked) LocalizedText("സൂക്ഷിച്ചത് നീക്കുക", "Remove from saved").get(language) else LocalizedText("പ്രാർത്ഥന സൂക്ഷിക്കുക", "Save prayer").get(language),
                     tint = if (isBookmarked) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -560,7 +602,7 @@ private fun PrayerVisualGridCard(
             ) {
                 Icon(
                     imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                    contentDescription = LocalizedText("പ്രാർത്ഥന സൂക്ഷിക്കുക", "Save prayer").get(language),
+                    contentDescription = if (isBookmarked) LocalizedText("സൂക്ഷിച്ചത് നീക്കുക", "Remove from saved").get(language) else LocalizedText("പ്രാർത്ഥന സൂക്ഷിക്കുക", "Save prayer").get(language),
                     tint = if (isBookmarked) GoldGlow else Color.White,
                     modifier = Modifier.size(18.dp)
                 )

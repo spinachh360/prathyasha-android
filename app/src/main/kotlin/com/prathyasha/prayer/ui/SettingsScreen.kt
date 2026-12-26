@@ -53,8 +53,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.prathyasha.prayer.BuildConfig
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.PrathyashaContent
@@ -74,6 +79,7 @@ fun SettingsScreen(
     onChangeFontScale: (Float) -> Unit,
     onToggleSplashEnabled: (Boolean) -> Unit = {},
     onOpenArtCredits: () -> Unit = {},
+    onShowTourAgain: () -> Unit = {},
     onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
@@ -145,6 +151,7 @@ fun SettingsScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (language == AppLanguage.ML) "ക്രമീകരണങ്ങൾ" else "Settings",
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
@@ -203,6 +210,36 @@ fun SettingsScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(modifier = Modifier.height(16.dp))
 
+                    Text(
+                        text = if (language == AppLanguage.ML) "ദൃശ്യരൂപം" else "Appearance",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(
+                            ThemeMode.SYSTEM to LocalizedText("സിസ്റ്റം", "System").get(language),
+                            ThemeMode.LIGHT to LocalizedText("ലൈറ്റ്", "Light").get(language),
+                            ThemeMode.DARK to LocalizedText("ഡാർക്ക്", "Dark").get(language)
+                        ).forEach { (mode, label) ->
+                            FilterChip(
+                                selected = themeMode == mode,
+                                onClick = { onSelectThemeMode(mode) },
+                                label = { Text(label) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -230,7 +267,13 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .toggleable(
+                                value = splashEnabled,
+                                role = Role.Switch
+                            ) { onToggleSplashEnabled(it) },
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -252,7 +295,7 @@ fun SettingsScreen(
                         }
                         Switch(
                             checked = splashEnabled,
-                            onCheckedChange = onToggleSplashEnabled
+                            onCheckedChange = null
                         )
                     }
                 }
@@ -286,24 +329,7 @@ fun SettingsScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = if (language == AppLanguage.ML) {
-                                "നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക"
-                            } else {
-                                "Enable Notifications"
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.weight(1f).padding(end = 12.dp)
-                        )
-                        Switch(
-                            checked = remindersEnabled,
-                            onCheckedChange = { checked ->
+                    val onToggleReminders: (Boolean) -> Unit = { checked ->
                                 if (checked) {
                                     if (!hasNotificationPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -322,9 +348,64 @@ fun SettingsScreen(
                                     ReminderScheduler.cancelAll(context)
                                     remindersEnabled = false
                                 }
-                            }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .toggleable(value = remindersEnabled, role = Role.Switch) {
+                                onToggleReminders(it)
+                            },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = if (language == AppLanguage.ML) {
+                                "നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക"
+                            } else {
+                                "Enable Notifications"
+                            },
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f).padding(end = 12.dp)
+                        )
+                        Switch(
+                            checked = remindersEnabled,
+                            onCheckedChange = null
                         )
                     }
+                }
+            }
+        }
+
+        // Show tour again
+        item {
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .smoothClickable(pressedScale = 0.98f, onClick = onShowTourAgain)
+            ) {
+                Row(
+                    modifier = Modifier.padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (language == AppLanguage.ML) "പരിചയപ്പെടുത്തൽ വീണ്ടും കാണുക" else "Show tour again",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (language == AppLanguage.ML) "കാണുക →" else "View →",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
@@ -452,7 +533,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column {
                         Text(
-                            text = if (language == AppLanguage.ML) "പ്രത്യാശ (Prathyasha) v1.3.1" else "Prathyasha (പ്രത്യാശ) v1.3.1",
+                            text = if (language == AppLanguage.ML) "പ്രത്യാശ (Prathyasha) v${BuildConfig.VERSION_NAME}" else "Prathyasha (പ്രത്യാശ) v${BuildConfig.VERSION_NAME}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer

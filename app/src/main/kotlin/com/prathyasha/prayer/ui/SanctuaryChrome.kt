@@ -18,6 +18,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -173,6 +182,7 @@ fun PrathyashaDrawerSheet(
                     Column {
                         Text(
                             text = if (language == AppLanguage.ML) "പ്രത്യാശ" else "Prathyasha",
+                            modifier = Modifier.semantics { heading() },
                             style = MaterialTheme.typography.headlineSmall,
                             color = CreamBackground,
                             fontWeight = FontWeight.SemiBold
@@ -316,9 +326,10 @@ fun PrathyashaDrawerSheet(
                             Row(
                                 modifier = Modifier
                                     .weight(1f)
+                                    .heightIn(min = 48.dp)
                                     .clip(RoundedCornerShape(50))
                                     .background(pillBg)
-                                    .smoothClickable(pressedScale = 0.95f) { onSelectThemeMode(mode) }
+                                    .selectable(selected = selected, role = Role.Tab) { onSelectThemeMode(mode) }
                                     .padding(vertical = 8.dp, horizontal = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
@@ -356,7 +367,7 @@ fun PrathyashaDrawerSheet(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Created with faith by Robin Baby",
+                    text = if (language == AppLanguage.ML) "വിശ്വാസത്തോടെ ഒരുക്കിയത്: Robin Baby" else "Created with faith by Robin Baby",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -364,7 +375,7 @@ fun PrathyashaDrawerSheet(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Feedback & suggestions",
+                    text = if (language == AppLanguage.ML) "അഭിപ്രായങ്ങളും നിർദ്ദേശങ്ങളും" else "Feedback & suggestions",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -376,8 +387,9 @@ fun PrathyashaDrawerSheet(
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
+                        .minimumInteractiveComponentSize()
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable {
+                        .clickable(role = Role.Button) {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
                                 data = Uri.parse("mailto:prathyasha.app@gmail.com")
                                 putExtra(Intent.EXTRA_SUBJECT, "Prathyasha App Feedback")
@@ -545,9 +557,16 @@ fun AnimatedSanctuaryNavBar(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
+                                .semantics(mergeDescendants = true) {
+                                    role = Role.Tab
+                                    selected = isSelected
+                                    contentDescription =
+                                        if (language == AppLanguage.ML) tab.mlLabel else tab.enLabel
+                                }
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
+                                    indication = null,
+                                    role = Role.Tab
                                 ) {
                                     if (!isSelected) {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -564,7 +583,7 @@ fun AnimatedSanctuaryNavBar(
                                 if (tab.iconRes != null) {
                                     Icon(
                                         painter = painterResource(id = tab.iconRes),
-                                        contentDescription = tab.enLabel,
+                                        contentDescription = null,
                                         tint = tint,
                                         modifier = Modifier
                                             .size(23.dp)
@@ -576,7 +595,7 @@ fun AnimatedSanctuaryNavBar(
                                 } else {
                                     Icon(
                                         imageVector = tab.icon,
-                                        contentDescription = tab.enLabel,
+                                        contentDescription = null,
                                         tint = tint,
                                         modifier = Modifier
                                             .size(21.dp)
@@ -637,13 +656,13 @@ fun SanctuaryNavigationRail(
                     if (tab.iconRes != null) {
                         Icon(
                             painter = painterResource(id = tab.iconRes),
-                            contentDescription = tab.enLabel,
+                            contentDescription = null,
                             modifier = Modifier.size(24.dp)
                         )
                     } else {
                         Icon(
                             imageVector = tab.icon,
-                            contentDescription = tab.enLabel,
+                            contentDescription = null,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -756,7 +775,8 @@ fun NotificationPromptDialog(
 @Composable
 fun GuidedTourDialog(
     language: AppLanguage,
-    onFinish: () -> Unit
+    onFinish: () -> Unit,
+    onDismiss: () -> Unit = onFinish
 ) {
     var step by rememberSaveable { mutableIntStateOf(0) }
     val steps = remember(language) {
@@ -791,7 +811,8 @@ fun GuidedTourDialog(
     val isLast = step == steps.lastIndex
 
     AlertDialog(
-        onDismissRequest = onFinish,
+        // Outside tap / back only hides the tour for now; it does not mark it completed.
+        onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         shape = RoundedCornerShape(24.dp),
         icon = {

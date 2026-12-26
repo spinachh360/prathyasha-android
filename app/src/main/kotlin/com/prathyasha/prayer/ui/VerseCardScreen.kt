@@ -53,6 +53,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -165,7 +169,7 @@ fun VerseCardScreen(
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).semantics { heading() }
             )
         }
 
@@ -191,14 +195,14 @@ fun VerseCardScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 40.dp)
+                        .heightIn(min = 48.dp)
                         .clip(CircleShape)
                         .background(
                             if (isSelected) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.surfaceVariant
                         )
-                        .semantics { selected = isSelected }
-                        .clickable {
+                        .semantics { selected = isSelected; role = Role.Tab }
+                        .clickable(role = Role.Tab) {
                             formatKey = option.key
                             prefs.edit().putString(PREF_FORMAT_KEY, option.key).apply()
                         },
@@ -242,7 +246,11 @@ fun VerseCardScreen(
                         .clip(RoundedCornerShape(16.dp))
                 )
             } else {
-                CircularProgressIndicator()
+                CircularProgressIndicator(
+                    modifier = Modifier.semantics {
+                        contentDescription = if (language == AppLanguage.ML) "വചന കാർഡ് തയ്യാറാക്കുന്നു" else "Preparing verse card"
+                    }
+                )
             }
         }
 
@@ -419,8 +427,8 @@ private fun BackgroundThumbnail(
                     Modifier
                 }
             )
-            .semantics { this.selected = selected }
-            .clickable { onClick() }
+            .semantics { this.selected = selected; role = Role.Tab; contentDescription = label }
+            .clickable(role = Role.Tab) { onClick() }
     ) {
         thumbnail?.let { bitmap ->
             Image(
