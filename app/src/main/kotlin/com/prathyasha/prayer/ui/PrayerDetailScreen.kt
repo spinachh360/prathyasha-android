@@ -219,13 +219,13 @@ fun PrayerDetailScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(
-                            onClick = { onAdjustFontScale((fontScale - 0.1f).coerceAtLeast(0.9f)) },
+                            onClick = { onAdjustFontScale((fontScale - 0.1f).coerceAtLeast(com.prathyasha.prayer.data.AppPreferences.FONT_SCALE_MIN)) },
                             modifier = Modifier.padding(0.dp)
                         ) {
                             Text("A-", fontWeight = FontWeight.Bold)
                         }
                         TextButton(
-                            onClick = { onAdjustFontScale((fontScale + 0.1f).coerceAtMost(1.4f)) },
+                            onClick = { onAdjustFontScale((fontScale + 0.1f).coerceAtMost(com.prathyasha.prayer.data.AppPreferences.FONT_SCALE_MAX)) },
                             modifier = Modifier.padding(0.dp)
                         ) {
                             Text("A+", fontWeight = FontWeight.Bold)

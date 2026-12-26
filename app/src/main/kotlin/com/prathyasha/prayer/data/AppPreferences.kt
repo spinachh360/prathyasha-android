@@ -21,6 +21,12 @@ class AppPreferences(context: Context) {
         context.getSharedPreferences(PREFS_NOTES_NAME, Context.MODE_PRIVATE)
 
     init {
+        // Capture before any migration writes keys: an install with
+        // existing prefs is an upgrade, not a first run, so it must
+        // never see the first-run language choice.
+        if (!prefs.contains(KEY_LANGUAGE_CHOSEN) && prefs.all.isNotEmpty()) {
+            prefs.edit().putBoolean(KEY_LANGUAGE_CHOSEN, true).apply()
+        }
         migrateLegacyNotesIfNeeded()
         migrateReminderOptInIfNeeded()
     }
@@ -68,8 +74,15 @@ class AppPreferences(context: Context) {
     }
 
     fun setLanguage(language: AppLanguage) {
-        prefs.edit().putString(KEY_LANGUAGE, language.code).apply()
+        prefs.edit()
+            .putString(KEY_LANGUAGE, language.code)
+            .putBoolean(KEY_LANGUAGE_CHOSEN, true)
+            .apply()
     }
+
+    /** False only on a true first run, before the language choice. */
+    fun hasChosenLanguage(): Boolean =
+        prefs.getBoolean(KEY_LANGUAGE_CHOSEN, false)
 
     fun getLiturgicalRite(): LiturgicalRite {
         return LiturgicalRite.fromKey(prefs.getString(KEY_RITE, LiturgicalRite.SYRO_MALABAR.key))
@@ -88,11 +101,14 @@ class AppPreferences(context: Context) {
     }
 
     fun getFontScale(): Float {
-        return prefs.getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.9f, 1.45f)
+        return prefs.getFloat(KEY_FONT_SCALE, 1.0f)
+            .coerceIn(FONT_SCALE_MIN, FONT_SCALE_MAX)
     }
 
     fun setFontScale(scale: Float) {
-        prefs.edit().putFloat(KEY_FONT_SCALE, scale.coerceIn(0.9f, 1.45f)).apply()
+        prefs.edit()
+            .putFloat(KEY_FONT_SCALE, scale.coerceIn(FONT_SCALE_MIN, FONT_SCALE_MAX))
+            .apply()
     }
 
     fun getBookmarks(): Set<String> {
@@ -401,7 +417,12 @@ class AppPreferences(context: Context) {
         const val PREFS_SETTINGS_NAME = "prathyasha_prefs"
         const val PREFS_NOTES_NAME = "prathyasha_notes_private"
 
+        /** One text-size range everywhere: Bible, prayer, Rosary, Readings, Settings. */
+        const val FONT_SCALE_MIN = 0.9f
+        const val FONT_SCALE_MAX = 1.45f
+
         private const val KEY_LANGUAGE = "language"
+        private const val KEY_LANGUAGE_CHOSEN = "language_chosen"
         private const val KEY_RITE = "liturgical_rite"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_FONT_SCALE = "font_scale"

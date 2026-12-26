@@ -81,6 +81,7 @@ import com.prathyasha.prayer.ui.SanctuaryMotion
 import com.prathyasha.prayer.ui.SanctuaryNavigationRail
 import com.prathyasha.prayer.ui.SettingsScreen
 import com.prathyasha.prayer.ui.VerseCardScreen
+import com.prathyasha.prayer.ui.FirstRunLanguageChoice
 import com.prathyasha.prayer.ui.SplashScreen
 import com.prathyasha.prayer.ui.theme.PrathyashaTheme
 import kotlinx.coroutines.launch
@@ -161,6 +162,7 @@ private fun PrathyashaApp(
 
     // Splash state: constant Holy Family image with random Bible quote on fresh launch
     var showSplash by rememberSaveable { mutableStateOf(prefs.isSplashEnabled()) }
+    var showLanguageChoice by rememberSaveable { mutableStateOf(!prefs.hasChosenLanguage()) }
     val splashVerseIndex by rememberSaveable {
         mutableIntStateOf((PrathyashaContent.dailyVerses.indices).random())
     }
@@ -489,6 +491,7 @@ private fun PrathyashaApp(
                                             )
                                             AppDestination.BIBLE_READINGS -> BibleReadingsScreen(
                                                 language = language,
+                                                fontScale = fontScale,
                                                 selectedRite = selectedRite,
                                                 onSelectRite = { rite ->
                                                     selectedRite = rite
@@ -525,6 +528,7 @@ private fun PrathyashaApp(
                                             )
                                             AppDestination.ROSARY -> RosaryScreen(
                                                 language = language,
+                                                fontScale = fontScale,
                                                 prefs = prefs,
                                                 onToggleLanguage = toggleLanguage,
                                                 onOpenDrawer = openDrawer,
@@ -591,7 +595,7 @@ private fun PrathyashaApp(
                 }
             }
             AnimatedVisibility(
-                visible = showSplash,
+                visible = showSplash && !showLanguageChoice,
                 enter = fadeIn(tween(1)),
                 exit = fadeOut(tween(420, easing = FastOutSlowInEasing))
             ) {
@@ -601,9 +605,18 @@ private fun PrathyashaApp(
                     onDismiss = { showSplash = false }
                 )
             }
+            if (showLanguageChoice) {
+                FirstRunLanguageChoice(
+                    onChoose = { chosen ->
+                        language = chosen
+                        prefs.setLanguage(chosen)
+                        showLanguageChoice = false
+                    }
+                )
+            }
         }
 
-        if (!showSplash && showGuidedTour) {
+        if (!showSplash && !showLanguageChoice && showGuidedTour) {
             GuidedTourDialog(
                 language = language,
                 onFinish = {

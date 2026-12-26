@@ -1453,7 +1453,7 @@ private fun BibleVerseReaderView(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
-                    onClick = { onAdjustFontScale((fontScale - 0.1f).coerceAtLeast(0.9f)) },
+                    onClick = { onAdjustFontScale((fontScale - 0.1f).coerceAtLeast(com.prathyasha.prayer.data.AppPreferences.FONT_SCALE_MIN)) },
                     modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
@@ -1468,7 +1468,7 @@ private fun BibleVerseReaderView(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 IconButton(
-                    onClick = { onAdjustFontScale((fontScale + 0.1f).coerceAtMost(1.45f)) },
+                    onClick = { onAdjustFontScale((fontScale + 0.1f).coerceAtMost(com.prathyasha.prayer.data.AppPreferences.FONT_SCALE_MAX)) },
                     modifier = Modifier.size(48.dp)
                 ) {
                     Icon(

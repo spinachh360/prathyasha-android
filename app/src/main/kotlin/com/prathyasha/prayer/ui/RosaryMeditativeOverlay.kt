@@ -146,6 +146,7 @@ fun RosaryMysterySet.artworkRes(): Int = when (this) {
 fun RosaryMeditativeOverlay(
     mysterySet: RosaryMysterySet,
     language: AppLanguage,
+    fontScale: Float = 1f,
     initialDecadeIndex: Int = 0,
     initialPhase: Int = 0,
     onProgressChange: (decadeIndex: Int, phase: Int) -> Unit = { _, _ -> },
@@ -657,8 +658,8 @@ fun RosaryMeditativeOverlay(
 
                 Text(
                     text = "${decadeIndex + 1}. ${mystery.title.get(language)}",
-                    fontSize = 27.sp,
-                    lineHeight = 34.sp,
+                    fontSize = 27.sp * fontScale,
+                    lineHeight = 34.sp * fontScale,
                     fontWeight = FontWeight.Medium,
                     color = Color.White,
                     textAlign = TextAlign.Center,
@@ -1163,8 +1164,8 @@ fun RosaryMeditativeOverlay(
                             Text(
                                 text = bodyText,
                                 style = MaterialTheme.typography.bodyMedium.copy(
-                                    lineHeight = if (currentPhase == 12) 24.sp else 27.sp,
-                                    fontSize = if (currentPhase == 12) 15.sp else 17.sp
+                                    lineHeight = (if (currentPhase == 12) 24.sp else 27.sp) * fontScale,
+                                    fontSize = (if (currentPhase == 12) 15.sp else 17.sp) * fontScale
                                 ),
                                 color = Color.White.copy(alpha = 0.95f),
                                 textAlign = TextAlign.Center,

@@ -96,6 +96,7 @@ import com.prathyasha.prayer.ui.theme.GoldAmber
 @Composable
 fun BibleReadingsScreen(
     language: AppLanguage,
+    fontScale: Float = 1f,
     selectedRite: LiturgicalRite,
     onSelectRite: (LiturgicalRite) -> Unit,
     onToggleLanguage: () -> Unit,
@@ -514,6 +515,7 @@ fun BibleReadingsScreen(
                     referenceLabel = refLabel,
                     firstLinePreview = previewText,
                     language = language,
+                    fontScale = fontScale,
                     onClick = if (!reading.isDeuterocanonical && book != null) {
                         {
                             onOpenBiblePassage(book.id, reading.chapter, reading.verseFrom, reading.verseTo)
@@ -750,6 +752,7 @@ private fun DailyReadingCard(
     referenceLabel: String,
     firstLinePreview: String?,
     language: AppLanguage,
+    fontScale: Float = 1f,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
@@ -799,7 +802,10 @@ private fun DailyReadingCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = referenceLabel,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = MaterialTheme.typography.titleMedium.fontSize * fontScale,
+                        lineHeight = MaterialTheme.typography.titleMedium.lineHeight * fontScale
+                    ),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -833,7 +839,10 @@ private fun DailyReadingCard(
                     !firstLinePreview.isNullOrBlank() -> {
                         Text(
                             text = firstLinePreview,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = MaterialTheme.typography.bodySmall.fontSize * fontScale,
+                                lineHeight = MaterialTheme.typography.bodySmall.lineHeight * fontScale
+                            ),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis

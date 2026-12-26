@@ -258,8 +258,9 @@ fun SettingsScreen(
                     Slider(
                         value = fontScale,
                         onValueChange = onChangeFontScale,
-                        valueRange = 0.9f..1.4f,
-                        steps = 4
+                        valueRange = com.prathyasha.prayer.data.AppPreferences.FONT_SCALE_MIN..
+                            com.prathyasha.prayer.data.AppPreferences.FONT_SCALE_MAX,
+                        steps = 10
                     )
 
                     Spacer(modifier = Modifier.height(12.dp))

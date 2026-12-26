@@ -30,6 +30,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -64,8 +68,9 @@ fun SplashScreen(
     language: AppLanguage,
     onDismiss: () -> Unit
 ) {
+    val reducedMotion = rememberReducedMotion()
     val contentAlpha = remember { Animatable(0f) }
-    val imageScale = remember { Animatable(1.06f) }
+    val imageScale = remember { Animatable(if (reducedMotion) 1f else 1.06f) }
     val progress = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
@@ -77,10 +82,12 @@ fun SplashScreen(
     }
 
     LaunchedEffect(Unit) {
-        imageScale.animateTo(
-            targetValue = 1.0f,
-            animationSpec = tween(durationMillis = 2400, easing = SanctuaryMotion.EaseOut)
-        )
+        if (!reducedMotion) {
+            imageScale.animateTo(
+                targetValue = 1.0f,
+                animationSpec = tween(durationMillis = 2400, easing = SanctuaryMotion.EaseOut)
+            )
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -96,9 +103,18 @@ fun SplashScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ForestSplashBg)
+            .semantics {
+                role = Role.Button
+                contentDescription = if (language == AppLanguage.ML) {
+                    "തുടരാൻ തൊടുക"
+                } else {
+                    "Tap to continue"
+                }
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null
+                indication = null,
+                role = Role.Button
             ) { onDismiss() }
     ) {
         // Constant Holy Family artwork
@@ -198,6 +214,79 @@ fun SplashScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MintTranslucent
             )
+        }
+    }
+}
+
+/**
+ * First-run language choice, shown once before the splash on a fresh
+ * install (existing installs are marked chosen in AppPreferences and
+ * never see this). Calm emerald, two large options, no other asks.
+ */
+@Composable
+fun FirstRunLanguageChoice(onChoose: (AppLanguage) -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ForestSplashBg)
+            .navigationBarsPadding()
+            .padding(horizontal = 28.dp, vertical = 32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_launcher_art),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .border(
+                        width = 1.5.dp,
+                        color = GoldGlow.copy(alpha = 0.65f),
+                        shape = CircleShape
+                    )
+            )
+            Text(
+                text = "പ്രത്യാശ • Prathyasha",
+                style = MaterialTheme.typography.headlineMedium,
+                color = GoldGlow,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = "ഭാഷ തിരഞ്ഞെടുക്കുക\nChoose your language",
+                style = MaterialTheme.typography.bodyLarge,
+                color = CreamBackground,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            listOf(
+                AppLanguage.ML to "മലയാളം",
+                AppLanguage.EN to "English"
+            ).forEach { (option, label) ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(60.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CreamBackground)
+                        .semantics { role = Role.Button; contentDescription = label }
+                        .clickable(role = Role.Button) { onChoose(option) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = ForestDeep,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         }
     }
 }

@@ -170,6 +170,7 @@ internal fun buildRosarySteps(): List<RosaryStepItem> {
 @Composable
 fun RosaryScreen(
     language: AppLanguage,
+    fontScale: Float = 1f,
     onToggleLanguage: () -> Unit,
     onOpenDrawer: () -> Unit,
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -1241,7 +1242,10 @@ fun RosaryScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = activePrayer.body.get(language),
-                                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 28.sp),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontSize = MaterialTheme.typography.bodyLarge.fontSize * fontScale,
+                                    lineHeight = 28.sp * fontScale
+                                ),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -1344,6 +1348,7 @@ fun RosaryScreen(
         RosaryMeditativeOverlay(
             mysterySet = mysterySet,
             language = language,
+            fontScale = fontScale,
             initialDecadeIndex = meditativeInitialDecade,
             initialPhase = meditativeInitialPhase,
             onProgressChange = { decadeIdx, phase ->
