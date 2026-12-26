@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.AlertDialog
@@ -137,6 +138,9 @@ fun RosaryMeditativeOverlay(
 ) {
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // Phase 3: calming instrumental music (plays assets/music/rosary_ambient.ogg if present)
+    val music = rememberRosaryAmbientMusic()
 
     var decadeIndex by androidx.compose.runtime.saveable.rememberSaveable(mysterySet) {
         mutableIntStateOf(initialDecadeIndex.coerceIn(0, 4))
@@ -392,19 +396,40 @@ fun RosaryMeditativeOverlay(
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // Music slot reserved for Phase 3 calming audio; no playback yet.
+                        // Phase 3: calming instrumental music toggle (no vocals).
                         IconButton(
-                            onClick = {},
+                            onClick = {
+                                if (music.available) {
+                                    music.toggle()
+                                } else {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        LocalizedText("സംഗീതം ഉടൻ വരുന്നു", "Music coming soon").get(language),
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
                             modifier = Modifier
                                 .size(52.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.14f))
+                                .background(Color.White.copy(alpha = if (music.playing) 0.28f else 0.14f))
                                 .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.MusicNote,
-                                contentDescription = LocalizedText("സംഗീതം ഉടൻ", "Music coming soon").get(language),
-                                tint = Color.White.copy(alpha = 0.75f),
+                                imageVector = if (music.available && !music.playing) {
+                                    Icons.Rounded.MusicOff
+                                } else {
+                                    Icons.Rounded.MusicNote
+                                },
+                                contentDescription = LocalizedText(
+                                    if (music.playing) "സംഗീതം നിർത്തുക" else "സംഗീതം",
+                                    if (music.playing) "Stop music" else "Music"
+                                ).get(language),
+                                tint = when {
+                                    !music.available -> Color.White.copy(alpha = 0.4f)
+                                    music.playing -> GoldBright
+                                    else -> Color.White.copy(alpha = 0.75f)
+                                },
                                 modifier = Modifier.size(20.dp)
                             )
                         }
