@@ -1,6 +1,12 @@
 package com.prathyasha.prayer.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -54,7 +60,10 @@ import com.prathyasha.prayer.ui.theme.CreamBackground
 import com.prathyasha.prayer.ui.theme.CreamTranslucent
 import com.prathyasha.prayer.ui.theme.DarkSacredGold
 import com.prathyasha.prayer.ui.theme.ForestDeep
+import com.prathyasha.prayer.ui.theme.ForestMid
+import com.prathyasha.prayer.ui.theme.ForestPrimary
 import com.prathyasha.prayer.ui.theme.ForestPrimaryContainer
+import com.prathyasha.prayer.ui.theme.GoldWarm
 import com.prathyasha.prayer.ui.theme.ForestSplashBg
 import com.prathyasha.prayer.ui.theme.ForestSplashOverlayMid
 import com.prathyasha.prayer.ui.theme.ForestSplashOverlayTop
@@ -228,7 +237,11 @@ fun FirstRunLanguageChoice(onChoose: (AppLanguage) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ForestSplashBg)
+            .background(
+                Brush.verticalGradient(
+                    listOf(ForestPrimary, ForestSplashBg, ForestDeep)
+                )
+            )
             .navigationBarsPadding()
             .padding(horizontal = 28.dp, vertical = 32.dp),
         contentAlignment = Alignment.Center
@@ -269,21 +282,66 @@ fun FirstRunLanguageChoice(onChoose: (AppLanguage) -> Unit) {
                 AppLanguage.ML to "മലയാളം",
                 AppLanguage.EN to "English"
             ).forEach { (option, label) ->
+                val interaction = remember { MutableInteractionSource() }
+                val pressed by interaction.collectIsPressedAsState()
+                val scale by animateFloatAsState(
+                    targetValue = if (pressed) 0.97f else 1f,
+                    animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+                    label = "languagePillPress"
+                )
+                val isPrimary = option == AppLanguage.ML
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(60.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(CreamBackground)
-                        .semantics { role = Role.Button; contentDescription = label }
-                        .clickable(role = Role.Button) { onChoose(option) },
+                        .height(64.dp)
+                        .graphicsLayer { scaleX = scale; scaleY = scale }
+                        .shadow(
+                            elevation = if (isPrimary) 10.dp else 4.dp,
+                            shape = CircleShape,
+                            clip = false
+                        )
+                        .clip(CircleShape)
+                        .background(
+                            Brush.horizontalGradient(
+                                if (isPrimary) {
+                                    listOf(ForestMid, ForestPrimary, GoldWarm.copy(alpha = 0.55f))
+                                } else {
+                                    listOf(
+                                        CreamBackground.copy(alpha = 0.16f),
+                                        CreamBackground.copy(alpha = 0.07f)
+                                    )
+                                }
+                            )
+                        )
+                        .border(
+                            width = if (isPrimary) 1.5.dp else 1.dp,
+                            color = GoldGlow.copy(alpha = if (isPrimary) 0.9f else 0.45f),
+                            shape = CircleShape
+                        )
+                        .semantics {
+                            role = Role.Button
+                            selected = false
+                            stateDescription = if (isPrimary) "മലയാളം" else "English"
+                            contentDescription = if (isPrimary) {
+                                "മലയാളം തിരഞ്ഞെടുക്കുക"
+                            } else {
+                                "Choose English"
+                            }
+                        }
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            role = Role.Button
+                        ) { onChoose(option) },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = ForestDeep,
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.titleLarge.copy(lineHeight = 30.sp),
+                        color = if (isPrimary) CreamBackground else GoldGlow,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1
                     )
                 }
             }

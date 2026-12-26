@@ -412,6 +412,28 @@ private fun BibleHomeView(
             }
         }
 
+        // Honest canon note: bundled IRV Malayalam (ebible.org, CC BY-SA)
+        // is the 66-book canon; the 7 Catholic deuterocanonical books are
+        // not in this source. Never present this as the full 73.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = if (language == AppLanguage.ML) {
+                    "ഈ IRV പതിപ്പിൽ 66 പുസ്തകങ്ങളാണ് ഉള്ളത്. തോബിത്ത്, യൂദിത്ത്, മക്കബായർ തുടങ്ങിയ 7 കത്തോലിക്കാ പുസ്തകങ്ങൾ ഇതിൽ ഉൾപ്പെട്ടിട്ടില്ല."
+                } else {
+                    "This IRV edition has 66 books. The 7 Catholic deuterocanonical books (Tobit, Judith, Maccabees…) are not included."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
         if (isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
