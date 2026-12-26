@@ -14,7 +14,7 @@ import java.security.MessageDigest
  * The asset is copied once into [Context.getNoBackupFilesDir] and opened strictly
  * with [SQLiteDatabase.OPEN_READONLY]. No network calls or INTERNET permission are used.
  */
-class BibleRepository(context: Context) : Closeable {
+class BibleRepository private constructor(context: Context) : Closeable {
     private val appContext = context.applicationContext
     private val dbLock = Any()
 
@@ -244,6 +244,20 @@ class BibleRepository(context: Context) : Closeable {
 
     companion object {
         const val ASSET_DB_NAME = "bible_irv_ml.db"
+
+        @Volatile
+        private var sharedInstance: BibleRepository? = null
+
+        /**
+         * One process-wide instance shared by Bible/Readings screens.
+         * Constructing it copies nothing: the asset DB is copied lazily
+         * on first query (first Bible use), never on Home entry.
+         * Screens must not close the shared instance.
+         */
+        fun shared(context: Context): BibleRepository =
+            sharedInstance ?: synchronized(this) {
+                sharedInstance ?: BibleRepository(context).also { sharedInstance = it }
+            }
 
         internal fun normalizeVerseRangeBounds(from: Int, to: Int): Pair<Int, Int> {
             return minOf(from, to) to maxOf(from, to)

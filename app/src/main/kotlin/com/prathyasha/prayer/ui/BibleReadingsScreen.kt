@@ -53,7 +53,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -106,11 +105,10 @@ fun BibleReadingsScreen(
     contentPadding: PaddingValues = PaddingValues(0.dp)
 ) {
     val context = LocalContext.current
-    val lectionaryRepo = remember(context) { LectionaryRepository(context) }
-    val bibleRepo = remember(context) { BibleRepository(context) }
-    DisposableEffect(bibleRepo) {
-        onDispose { bibleRepo.close() }
-    }
+    val lectionaryRepo = remember(context) { LectionaryRepository.shared(context) }
+    // First Bible use happens here / in the browser: the shared
+    // repository copies the DB lazily on its first query (IO below).
+    val bibleRepo = remember(context) { BibleRepository.shared(context) }
 
     var dayOffset by rememberSaveable { mutableIntStateOf(0) }
     var showRiteSheet by rememberSaveable { mutableStateOf(false) }
@@ -123,8 +121,14 @@ fun BibleReadingsScreen(
         LectionaryRepository.fullDateLabel(dayOffset, language)
     }
 
-    val lectionaryDay: LectionaryDay? = remember(dateKey, selectedRite) {
-        lectionaryRepo.getDay(dateKey, selectedRite)
+    // Parsed off the main thread; null + !loaded means "still loading",
+    // null + loaded means honestly "no verified entry for this date".
+    var lectionaryDay by remember { mutableStateOf<LectionaryDay?>(null) }
+    var lectionaryLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(lectionaryRepo, dateKey, selectedRite) {
+        lectionaryLoaded = false
+        lectionaryDay = lectionaryRepo.getDayAsync(dateKey, selectedRite)
+        lectionaryLoaded = true
     }
 
     var bookByCode by remember { mutableStateOf<Map<String, BibleBook>>(emptyMap()) }
@@ -162,8 +166,11 @@ fun BibleReadingsScreen(
         }
     }
 
-    val seasonTitle = lectionaryDay?.season?.get(language)?.takeIf { it.isNotBlank() }
-        ?: if (language == AppLanguage.ML) {
+    val currentDay = lectionaryDay
+    val seasonTitle = currentDay?.season?.get(language)?.takeIf { it.isNotBlank() }
+        ?: if (!lectionaryLoaded) {
+            ""
+        } else if (language == AppLanguage.ML) {
             "പ്രതിദിന വായനകൾ ലഭ്യമല്ല"
         } else {
             "Calendar readings pending"
@@ -415,8 +422,27 @@ fun BibleReadingsScreen(
             }
         }
 
-        // 4. Readings list or Honest Empty State
-        if (lectionaryDay == null) {
+        // 4. Readings list, loading state, or honest empty state
+        if (!lectionaryLoaded) {
+            item(key = "loading_state") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.semantics {
+                            contentDescription = if (language == AppLanguage.ML) {
+                                "വായനകൾ ലോഡ് ചെയ്യുന്നു"
+                            } else {
+                                "Loading readings"
+                            }
+                        }
+                    )
+                }
+            }
+        } else if (currentDay == null) {
             item(key = "empty_state") {
                 Card(
                     modifier = Modifier
@@ -476,7 +502,7 @@ fun BibleReadingsScreen(
             }
         } else {
             items(
-                items = lectionaryDay.readings,
+                items = currentDay.readings,
                 key = { "${dateKey}_${selectedRite.key}_${it.type.name}_${it.bookCode}_${it.chapter}_${it.verseFrom}" }
             ) { reading ->
                 val book = bookByCode[reading.bookCode.uppercase()]

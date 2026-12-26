@@ -149,10 +149,8 @@ fun BibleBrowserScreen(
 ) {
     val context = LocalContext.current
     val resolvedPrefs = remember(prefs, context) { prefs ?: AppPreferences(context) }
-    val repository = remember(context) { BibleRepository(context) }
-    DisposableEffect(repository) {
-        onDispose { repository.close() }
-    }
+    // Shared process-wide repository; do not close it per screen.
+    val repository = remember(context) { BibleRepository.shared(context) }
 
     var books by remember { mutableStateOf<List<BibleBook>>(emptyList()) }
     var isLoadingBooks by remember { mutableStateOf(true) }

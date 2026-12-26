@@ -1,6 +1,8 @@
 package com.prathyasha.prayer.data
 
 import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -33,7 +35,8 @@ data class LectionaryReading(
         val code = bookCode.uppercase(Locale.US)
         val bookName = bookByCode[code]?.let {
             if (language == AppLanguage.ML) it.nameMl else it.nameEn
-        } ?: DEUTEROCANONICAL_BOOKS[code]?.get(language) ?: code
+        } ?: DEUTEROCANONICAL_BOOKS[code]?.get(language)
+            ?: GOSPEL_BOOK_NAMES[code]?.get(language) ?: code
 
         val versePart = when {
             segments.isNotEmpty() -> segments.joinToString(", ") { seg ->
@@ -63,6 +66,18 @@ data class LectionaryReading(
             "2MA" to LocalizedText("2 മക്കബായർ", "2 Maccabees"),
             "EST_ADD" to LocalizedText("എസ്തേർ (ഗ്രീക്ക് കൂട്ടിച്ചേർക്കലുകൾ)", "Esther (Greek additions)")
         )
+
+        /**
+         * Gospel book names copied exactly from the bundled IRV database,
+         * so Home can label today's Gospel without opening (or copying)
+         * the Bible database. The DB copy is deferred to first Bible use.
+         */
+        val GOSPEL_BOOK_NAMES: Map<String, LocalizedText> = mapOf(
+            "MAT" to LocalizedText("\u0d2e\u0d24\u0d4d\u0d24\u0d3e\u0d2f\u0d3f", "Matthew"),
+            "MRK" to LocalizedText("\u0d2e\u0d7c\u0d15\u0d4d\u0d15\u0d4a\u0d38\u0d4d", "Mark"),
+            "LUK" to LocalizedText("\u0d32\u0d42\u0d15\u0d4d\u0d15\u0d4b\u0d38\u0d4d", "Luke"),
+            "JHN" to LocalizedText("\u0d2f\u0d4b\u0d39\u0d28\u0d4d\u0d28\u0d3e\u0d28\u0d4d\u200d", "John")
+        )
     }
 }
 
@@ -82,22 +97,55 @@ data class LectionaryDay(
  * [getDay] intentionally returns null when no verified entry exists for a date/rite
  * so the UI never displays another day's readings under the wrong date.
  */
-class LectionaryRepository(context: Context) {
-    private val entries: Map<Pair<String, LiturgicalRite>, LectionaryDay> by lazy {
-        val raw = runCatching {
-            context.applicationContext.assets.open(ASSET_NAME)
-                .bufferedReader(Charsets.UTF_8)
-                .use { it.readText() }
-        }.getOrDefault("{}")
-        parseJson(raw)
+class LectionaryRepository private constructor(context: Context) {
+    private val appContext = context.applicationContext
+    private val loadLock = Any()
+
+    @Volatile
+    private var cachedEntries: Map<Pair<String, LiturgicalRite>, LectionaryDay>? = null
+
+    private fun entries(): Map<Pair<String, LiturgicalRite>, LectionaryDay> {
+        cachedEntries?.let { return it }
+        return synchronized(loadLock) {
+            cachedEntries ?: run {
+                val raw = runCatching {
+                    appContext.assets.open(ASSET_NAME)
+                        .bufferedReader(Charsets.UTF_8)
+                        .use { it.readText() }
+                }.getOrDefault("{}")
+                parseJson(raw).also { cachedEntries = it }
+            }
+        }
     }
 
+    /**
+     * Synchronous lookup; the first call parses the asset, so callers on
+     * the main thread must use [getDayAsync] / [preload] instead.
+     */
     fun getDay(dateKey: String, rite: LiturgicalRite): LectionaryDay? {
-        return entries[dateKey to rite]
+        return entries()[dateKey to rite]
+    }
+
+    /** Parses (once) and looks up off the main thread. */
+    suspend fun getDayAsync(dateKey: String, rite: LiturgicalRite): LectionaryDay? =
+        withContext(Dispatchers.IO) { getDay(dateKey, rite) }
+
+    /** Warms the parse cache off the main thread (e.g. under the splash). */
+    suspend fun preload() {
+        withContext(Dispatchers.IO) { entries() }
     }
 
     companion object {
         const val ASSET_NAME = "lectionary.json"
+
+        @Volatile
+        private var sharedInstance: LectionaryRepository? = null
+
+        /** One process-wide instance, so the asset is parsed at most once. */
+        fun shared(context: Context): LectionaryRepository =
+            sharedInstance ?: synchronized(this) {
+                sharedInstance ?: LectionaryRepository(context).also { sharedInstance = it }
+            }
 
         internal fun dateKeyForOffset(dayOffset: Int, referenceTimeMillis: Long = System.currentTimeMillis()): String {
             val cal = Calendar.getInstance().apply {

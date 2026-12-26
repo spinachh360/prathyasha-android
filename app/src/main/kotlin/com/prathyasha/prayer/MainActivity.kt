@@ -14,6 +14,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -23,6 +24,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -47,6 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
@@ -54,6 +57,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
+import com.prathyasha.prayer.data.LectionaryRepository
 import com.prathyasha.prayer.data.PrayerCategory
 import com.prathyasha.prayer.data.PrathyashaContent
 import com.prathyasha.prayer.data.ThemeMode
@@ -277,24 +281,28 @@ private fun PrathyashaApp(
     val isExpandedWidth = LocalConfiguration.current.screenWidthDp >= 600
 
     PrathyashaTheme(darkTheme = darkTheme) {
-        AnimatedContent(
-            targetState = showSplash,
+        // Pre-warm under the splash: parse the lectionary on IO and
+        // compose Home underneath, so dismissing the splash reveals a
+        // ready screen instead of starting composition from zero.
+        LaunchedEffect(Unit) {
+            LectionaryRepository.shared(context).preload()
+        }
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-            transitionSpec = {
-                fadeIn(tween(360, easing = SanctuaryMotion.EaseOut)) togetherWith
-                    fadeOut(tween(420, easing = FastOutSlowInEasing))
-            },
-            label = "splash_transition"
-        ) { isSplashVisible ->
-            if (isSplashVisible) {
-                SplashScreen(
-                    verse = splashVerse,
-                    language = language,
-                    onDismiss = { showSplash = false }
-                )
-            } else {
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (showSplash) {
+                            Modifier.clearAndSetSemantics { }
+                        } else {
+                            Modifier
+                        }
+                    )
+            ) {
                 ModalNavigationDrawer(
                     drawerState = drawerState,
                     gesturesEnabled = activePrayerId == null,
@@ -581,6 +589,17 @@ private fun PrathyashaApp(
                         }
                     }
                 }
+            }
+            AnimatedVisibility(
+                visible = showSplash,
+                enter = fadeIn(tween(1)),
+                exit = fadeOut(tween(420, easing = FastOutSlowInEasing))
+            ) {
+                SplashScreen(
+                    verse = splashVerse,
+                    language = language,
+                    onDismiss = { showSplash = false }
+                )
             }
         }
 
