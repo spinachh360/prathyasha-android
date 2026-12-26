@@ -89,6 +89,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.LocalizedText
@@ -736,7 +737,7 @@ fun RosaryScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Spa,
+                                painter = painterResource(id = R.drawable.ic_rosary_hands),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.size(26.dp)
@@ -1012,7 +1013,7 @@ fun RosaryScreen(
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
-                            imageVector = Icons.Rounded.Spa,
+                            painter = painterResource(id = R.drawable.ic_rosary_hands),
                             contentDescription = null,
                             tint = goldColor,
                             modifier = Modifier.size(42.dp)

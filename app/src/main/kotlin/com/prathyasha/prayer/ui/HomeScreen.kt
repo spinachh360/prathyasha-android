@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,6 +73,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.LectionaryRepository
 import com.prathyasha.prayer.data.LiturgicalRite
@@ -245,7 +247,7 @@ fun HomeScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Spa,
+                                        painter = painterResource(id = R.drawable.ic_rosary_hands),
                                         contentDescription = null,
                                         tint = SacredGoldContainer,
                                         modifier = Modifier.size(26.dp)

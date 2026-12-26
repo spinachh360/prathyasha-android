@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.core.content.ContextCompat
+import com.prathyasha.prayer.R
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
 import com.prathyasha.prayer.data.LectionaryRepository
@@ -251,7 +252,7 @@ private fun PrathyashaApp(
             NavTab("ഹോം", "Home", Icons.Rounded.Home),
             NavTab("ബൈബിൾ", "Bible", Icons.Rounded.AutoStories),
             NavTab("പ്രാർത്ഥന", "Prayers", Icons.AutoMirrored.Rounded.MenuBook),
-            NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa)
+            NavTab("ജപമാല", "Rosary", Icons.Rounded.Spa, iconRes = R.drawable.ic_rosary_hands)
         )
     }
 
