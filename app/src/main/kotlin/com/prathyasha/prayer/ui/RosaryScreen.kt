@@ -1202,7 +1202,6 @@ fun RosaryScreen(
                 onQuickTargetChange = { quickTarget = it },
                 bottomPadding = contentPadding.calculateBottomPadding()
             )
-            }
         }
     }
 

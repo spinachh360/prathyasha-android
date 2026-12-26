@@ -132,4 +132,5 @@ internal fun RosaryQuickCounter(
             Spacer(modifier = Modifier.width(6.dp))
             Text(if (language == AppLanguage.ML) "പുനഃസജ്ജമാക്കുക" else "Reset Counter")
         }
+    }
 }
