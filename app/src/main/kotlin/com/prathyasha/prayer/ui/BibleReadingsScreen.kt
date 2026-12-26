@@ -426,22 +426,16 @@ fun BibleReadingsScreen(
         // 4. Readings list, loading state, or honest empty state
         if (!lectionaryLoaded) {
             item(key = "loading_state") {
-                Box(
+                SanctuaryLoadingState(
+                    label = if (language == AppLanguage.ML) {
+                        "വായനകൾ ലോഡ് ചെയ്യുന്നു"
+                    } else {
+                        "Loading readings"
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    androidx.compose.material3.CircularProgressIndicator(
-                        modifier = Modifier.semantics {
-                            contentDescription = if (language == AppLanguage.ML) {
-                                "വായനകൾ ലോഡ് ചെയ്യുന്നു"
-                            } else {
-                                "Loading readings"
-                            }
-                        }
-                    )
-                }
+                        .padding(horizontal = 16.dp, vertical = 32.dp)
+                )
             }
         } else if (currentDay == null) {
             item(key = "empty_state") {

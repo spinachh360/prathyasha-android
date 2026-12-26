@@ -55,7 +55,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -146,32 +145,12 @@ fun VerseCardScreen(
                 bottom = contentPadding.calculateBottomPadding() + 12.dp
             )
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(start = 4.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = LocalizedText("തിരികെ", "Back").get(language)
-                )
-            }
-            Spacer(modifier = Modifier.width(2.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).semantics { heading() }
-            )
-        }
+        SanctuaryHeader(
+            title = title,
+            leadingIcon = Icons.AutoMirrored.Rounded.ArrowBack,
+            leadingContentDescription = LocalizedText("തിരികെ", "Back").get(language),
+            onLeadingClick = onBack
+        )
 
         Column(
             modifier = Modifier
@@ -246,9 +225,11 @@ fun VerseCardScreen(
                         .clip(RoundedCornerShape(16.dp))
                 )
             } else {
-                CircularProgressIndicator(
-                    modifier = Modifier.semantics {
-                        contentDescription = if (language == AppLanguage.ML) "വചന കാർഡ് തയ്യാറാക്കുന്നു" else "Preparing verse card"
+                SanctuaryLoadingState(
+                    label = if (language == AppLanguage.ML) {
+                        "വചന കാർഡ് തയ്യാറാക്കുന്നു"
+                    } else {
+                        "Preparing verse card"
                     }
                 )
             }

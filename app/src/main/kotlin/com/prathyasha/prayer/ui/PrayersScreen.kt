@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.semantics.Role
@@ -292,11 +291,8 @@ fun PrayersScreen(
             selectedLifeNeedKey == null && recentPrayers.isNotEmpty()
         ) {
             Column(modifier = Modifier.padding(top = 4.dp)) {
-                Text(
-                    text = if (language == AppLanguage.ML) "അടുത്തിടെ തുറന്നവ" else "Recently opened",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                SectionTitle(
+                    text = if (language == AppLanguage.ML) "അടുത്തിടെ തുറന്നവ" else "Recently opened"
                 )
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
@@ -317,23 +313,14 @@ fun PrayersScreen(
 
         // Empty state / List / Visual Artwork Grid
         if (filteredPrayers.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+            SanctuaryEmptyState(
+                message = if (language == AppLanguage.ML) {
+                    "ഈ തിരച്ചിലിൽ പ്രാർത്ഥനകൾ ലഭ്യമല്ല."
+                } else {
+                    "No prayers match your filter yet."
+                },
+                modifier = Modifier.fillMaxSize()
             ) {
-                Text(
-                    text = if (language == AppLanguage.ML) {
-                        "ഈ തിരച്ചിലിൽ പ്രാർത്ഥനകൾ ലഭ്യമല്ല."
-                    } else {
-                        "No prayers match your filter yet."
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(16.dp))
                 Button(
                     onClick = {
                         searchQuery = ""
@@ -404,61 +391,6 @@ fun PrayersScreen(
 
 
 /** Compact pill chip: 40dp tall, fully rounded, single-line 13.5sp text. */
-@Composable
-private fun CompactPill(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    isSelectable: Boolean = true,
-    selectedColor: Color = MaterialTheme.colorScheme.primary,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onPrimary,
-    maxWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified,
-    leadingIcon: (@Composable () -> Unit)? = null
-) {
-    val container = if (selected) selectedColor else MaterialTheme.colorScheme.surfaceContainerLowest
-    val content = if (selected) selectedContentColor else MaterialTheme.colorScheme.onSurface
-    // 48dp touch target; the pill itself stays at its compact 40dp visual height.
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .then(if (maxWidth != androidx.compose.ui.unit.Dp.Unspecified) Modifier.widthIn(max = maxWidth) else Modifier)
-            .clip(CircleShape)
-            .then(
-                if (isSelectable) {
-                    Modifier.selectable(selected = selected, role = Role.Tab) { onClick() }
-                } else {
-                    Modifier.clickable(role = Role.Button) { onClick() }
-                }
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-    Surface(
-        modifier = Modifier.height(40.dp),
-        shape = CircleShape,
-        color = container,
-        contentColor = content,
-        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Row(
-            modifier = Modifier.height(40.dp).padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            if (leadingIcon != null) leadingIcon()
-            Text(
-                text = text,
-                fontSize = 13.5.sp,
-                lineHeight = 20.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-    }
-}
-
 @Composable
 private fun PrayerListCard(
     prayer: Prayer,
