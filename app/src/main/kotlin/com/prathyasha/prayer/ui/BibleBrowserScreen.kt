@@ -235,8 +235,9 @@ fun BibleBrowserScreen(
                 },
                 onSelectBook = { book ->
                     selectedBookId = book.id
-                    selectedChapter = if (lastRead?.first == book.id) {
-                        lastRead!!.second.coerceIn(1, book.chapterCount)
+                    val lr = lastRead
+                    selectedChapter = if (lr != null && lr.first == book.id) {
+                        lr.second.coerceIn(1, book.chapterCount)
                     } else {
                         1
                     }

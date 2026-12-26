@@ -98,22 +98,23 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
 
     fun startPlayback() {
         val path = assetPath ?: return
+        var candidate: MediaPlayer? = null
         try {
             if (player == null) {
-                val newPlayer = MediaPlayer().apply {
-                    setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_MEDIA)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                            .build()
-                    )
-                    context.assets.openFd(path).use { afd ->
-                        setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                    }
-                    isLooping = true
-                    prepare()
+                candidate = MediaPlayer()
+                candidate.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                context.assets.openFd(path).use { afd ->
+                    candidate.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 }
-                player = newPlayer
+                candidate.isLooping = true
+                candidate.prepare()
+                player = candidate
+                candidate = null
             }
             currentVolume[0] = 0f
             player?.setVolume(0f, 0f)
@@ -121,6 +122,7 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
             playing = true
             fadeTo(TARGET_VOLUME, durationMs = 2500)
         } catch (e: Exception) {
+            candidate?.release()
             playing = false
         }
     }
@@ -128,6 +130,17 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
     fun stopPlayback() {
         playing = false
         fadeTo(0f, durationMs = 1200, thenPause = true)
+    }
+
+    fun pauseImmediately() {
+        playing = false
+        fadeJob?.cancel()
+        currentVolume[0] = 0f
+        try {
+            if (player?.isPlaying == true) player?.pause()
+        } catch (_: Exception) {
+            // Player already released; nothing to pause.
+        }
     }
 
     // Auto-start if the remembered preference is on and phone is not silent.
@@ -145,7 +158,7 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
             override fun onPause(owner: LifecycleOwner) {
                 if (playing) {
                     resumeOnForeground = true
-                    stopPlayback()
+                    pauseImmediately()
                 }
             }
 

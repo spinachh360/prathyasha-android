@@ -105,7 +105,7 @@ data class NavTab(
     val mlLabel: String,
     val enLabel: String,
     val icon: ImageVector,
-    @androidx.annotation.DrawableRes val iconRes: Int? = null
+    @param:androidx.annotation.DrawableRes val iconRes: Int? = null
 )
 
 enum class AppDestination {

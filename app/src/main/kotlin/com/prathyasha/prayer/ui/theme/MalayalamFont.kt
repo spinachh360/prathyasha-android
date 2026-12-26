@@ -44,12 +44,22 @@ object MalayalamFont {
 
     private fun load(context: Context): FontFamily? {
         return try {
-            val dir = File(context.cacheDir, "fonts").apply { mkdirs() }
+            val dir = File(context.filesDir, "fonts").apply { mkdirs() }
             val fonts = FILES.map { (name, weight) ->
                 val target = File(dir, name)
                 if (!target.exists() || target.length() == 0L) {
-                    context.assets.open("fonts/$name").use { input ->
-                        target.outputStream().use { input.copyTo(it) }
+                    val temp = File(dir, "$name.tmp")
+                    try {
+                        context.assets.open("fonts/$name").use { input ->
+                            temp.outputStream().use { input.copyTo(it) }
+                        }
+                        if (!temp.renameTo(target)) {
+                            context.assets.open("fonts/$name").use { input ->
+                                target.outputStream().use { input.copyTo(it) }
+                            }
+                        }
+                    } finally {
+                        if (temp.exists()) temp.delete()
                     }
                 }
                 Font(target, weight)

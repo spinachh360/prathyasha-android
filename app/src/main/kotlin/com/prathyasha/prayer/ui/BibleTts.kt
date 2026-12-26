@@ -69,12 +69,22 @@ internal fun rememberBibleTts(
     DisposableEffect(context) {
         var engine: TextToSpeech? = null
         val mlLocale = Locale.forLanguageTag("ml-IN")
+        var disposed = false
         engine = TextToSpeech(context.applicationContext) { status ->
+            if (disposed) return@TextToSpeech
             if (status == TextToSpeech.SUCCESS) {
-                val res = engine?.setLanguage(mlLocale)
+                val res = try {
+                    engine?.setLanguage(mlLocale)
+                } catch (_: Exception) {
+                    TextToSpeech.LANG_NOT_SUPPORTED
+                }
                 if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    state.ttsReady = false
-                    state.ttsUnavailableKind = TtsUnavailableKind.MISSING_MALAYALAM_VOICE
+                    scope.launch {
+                        if (!disposed) {
+                            state.ttsReady = false
+                            state.ttsUnavailableKind = TtsUnavailableKind.MISSING_MALAYALAM_VOICE
+                        }
+                    }
                 } else {
                     // Pick the highest-quality local ml-IN voice installed (preferring offline voices)
                     try {
@@ -92,17 +102,25 @@ internal fun rememberBibleTts(
                         if (bestVoice != null) {
                             engine?.voice = bestVoice
                         }
+                        engine?.setSpeechRate(0.88f)
+                        engine?.setPitch(0.98f)
                     } catch (_: Exception) {
                         // Fall back to default engine voice silently
                     }
-                    engine?.setSpeechRate(0.88f)
-                    engine?.setPitch(0.98f)
-                    state.ttsReady = true
-                    state.ttsUnavailableKind = null
+                    scope.launch {
+                        if (!disposed) {
+                            state.ttsReady = true
+                            state.ttsUnavailableKind = null
+                        }
+                    }
                 }
             } else {
-                state.ttsReady = false
-                state.ttsUnavailableKind = TtsUnavailableKind.ENGINE_FAILED
+                scope.launch {
+                    if (!disposed) {
+                        state.ttsReady = false
+                        state.ttsUnavailableKind = TtsUnavailableKind.ENGINE_FAILED
+                    }
+                }
             }
         }
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -132,6 +150,7 @@ internal fun rememberBibleTts(
         state.ttsEngine = engine
 
         onDispose {
+            disposed = true
             engine.stop()
             engine.shutdown()
             state.ttsEngine = null
