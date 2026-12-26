@@ -174,13 +174,14 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
         RosaryAmbientMusicState(
             available = assetPath != null,
             onToggle = {
-                if (assetPath == null) return@RosaryAmbientMusicState
+                if (assetPath != null) {
                 if (playing) {
                     prefs().edit().putBoolean(KEY_MUSIC_ENABLED, false).apply()
                     stopPlayback()
                 } else {
                     prefs().edit().putBoolean(KEY_MUSIC_ENABLED, true).apply()
                     startPlayback()
+                }
                 }
             },
             playingState = { playing }
