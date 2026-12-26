@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -371,7 +372,7 @@ fun RosaryMeditativeOverlay(
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .padding(horizontal = 22.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Top bar: frosted close left, music + quote slots right (reference layout)
@@ -383,7 +384,7 @@ fun RosaryMeditativeOverlay(
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier
-                            .size(52.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = 0.14f))
                             .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -395,7 +396,7 @@ fun RosaryMeditativeOverlay(
                             modifier = Modifier.size(20.dp)
                         )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         // Phase 3: calming instrumental music toggle (no vocals).
                         IconButton(
                             onClick = {
@@ -410,7 +411,7 @@ fun RosaryMeditativeOverlay(
                                 }
                             },
                             modifier = Modifier
-                                .size(52.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = if (music.playing) 0.28f else 0.14f))
                                 .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -436,7 +437,7 @@ fun RosaryMeditativeOverlay(
                         IconButton(
                             onClick = { showPrayerText = !showPrayerText },
                             modifier = Modifier
-                                .size(52.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(Color.White.copy(alpha = if (showPrayerText) 0.14f else 0.28f))
                                 .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
@@ -545,7 +546,7 @@ fun RosaryMeditativeOverlay(
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
                                     .fillMaxWidth()
-                                    .fillMaxSize(0.52f)
+                                    .fillMaxHeight(0.52f)
                                     .background(
                                         Brush.verticalGradient(
                                             colors = listOf(
@@ -605,10 +606,18 @@ fun RosaryMeditativeOverlay(
                         val crossX = cx + (ringRadius * 0.94f * cos(crossAngle)).toFloat()
                         val crossY = cy + (ringRadius * 0.94f * sin(crossAngle)).toFloat()
                         val crossCenter = Offset(crossX, crossY)
-                        // Mask the chain line behind the cross (filled, no outline).
+                        // Softly mask the chain behind the cross without a hard OLED seam.
                         drawCircle(
-                            color = Color(0xFF0E211A),
-                            radius = 16.dp.toPx(),
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    Color(0xFF0B1C16),
+                                    Color(0xFF0B1C16).copy(alpha = 0.72f),
+                                    Color.Transparent
+                                ),
+                                center = crossCenter,
+                                radius = 19.dp.toPx()
+                            ),
+                            radius = 19.dp.toPx(),
                             center = crossCenter
                         )
                         // Soft radiant glow, strongest when the decade completes.

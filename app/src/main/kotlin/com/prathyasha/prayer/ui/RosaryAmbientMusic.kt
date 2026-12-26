@@ -66,6 +66,7 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
     var playing by remember { mutableStateOf(false) }
     var fadeJob by remember { mutableStateOf<Job?>(null) }
     var resumeOnForeground by remember { mutableStateOf(false) }
+    val currentVolume = remember { floatArrayOf(0f) }
 
     fun prefs() = context.getSharedPreferences(MUSIC_PREFS, Context.MODE_PRIVATE)
 
@@ -74,10 +75,10 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
         fadeJob?.cancel()
         fadeJob = scope.launch {
             val steps = 25
-            val startVolume = currentVolume
+            val startVolume = currentVolume[0]
             for (i in 1..steps) {
                 val v = startVolume + (target - startVolume) * i / steps
-                currentVolume = v
+                currentVolume[0] = v
                 try {
                     mp.setVolume(v, v)
                 } catch (e: Exception) {
@@ -99,21 +100,22 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
         val path = assetPath ?: return
         try {
             if (player == null) {
-                val afd = context.assets.openFd(path)
-                player = MediaPlayer().apply {
+                val newPlayer = MediaPlayer().apply {
                     setAudioAttributes(
                         AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                             .build()
                     )
-                    setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                    context.assets.openFd(path).use { afd ->
+                        setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                    }
                     isLooping = true
                     prepare()
                 }
-                afd.close()
+                player = newPlayer
             }
-            currentVolume = 0f
+            currentVolume[0] = 0f
             player?.setVolume(0f, 0f)
             player?.start()
             playing = true
@@ -188,9 +190,6 @@ fun rememberRosaryAmbientMusic(): RosaryAmbientMusicState {
         )
     }
 }
-
-// Tracked outside Compose state so fades can resume from the live volume.
-private var currentVolume: Float = 0f
 
 private fun Context.findComponentActivity(): ComponentActivity? {
     var ctx: Context? = this

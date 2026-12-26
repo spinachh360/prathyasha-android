@@ -58,6 +58,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -125,10 +126,13 @@ internal fun RosaryScrollReader(
         if (section > 0) listState.scrollToItem(itemOfSection(section))
     }
 
-    fun stepIndexFor(decade: Int, bead: Int, prayerId: String): Int =
+    fun stepIndexForOrNull(decade: Int, bead: Int, prayerId: String): Int? =
         steps.indexOfFirst {
             it.decadeNumber == decade && it.beadInDecade == bead && it.prayerId == prayerId
-        }.coerceAtLeast(0)
+        }.takeIf { it >= 0 }
+
+    fun stepIndexFor(decade: Int, bead: Int, prayerId: String): Int =
+        stepIndexForOrNull(decade, bead, prayerId) ?: 0
 
     LazyColumn(
         state = listState,
@@ -159,13 +163,13 @@ internal fun RosaryScrollReader(
                         val (secId, label) = pills[i]
                         val selected = activeSection == secId
                         val bg by animateColorAsState(
-                            targetValue = if (selected) Color(0xFF14795E)
-                            else Color.White,
+                            targetValue = if (selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.surfaceContainerLowest,
                             animationSpec = tween(180),
                             label = "scroll_pill_bg_$secId"
                         )
                         val fg by animateColorAsState(
-                            targetValue = if (selected) Color.White
+                            targetValue = if (selected) MaterialTheme.colorScheme.onPrimary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                             animationSpec = tween(180),
                             label = "scroll_pill_fg_$secId"
@@ -175,7 +179,7 @@ internal fun RosaryScrollReader(
                             color = bg,
                             border = BorderStroke(
                                 1.dp,
-                                if (selected) Color(0xFF14795E)
+                                if (selected) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.outlineVariant
                             ),
                             modifier = Modifier
@@ -257,21 +261,24 @@ internal fun RosaryScrollReader(
             val decade = decadeIdx + 1
             val mystery = mysterySet.mysteries[decadeIdx]
             val currentStep = steps.getOrNull(currentStepIndex)
+            val fatimaIdx = stepIndexForOrNull(decade, 10, "fatima_prayer")
+                ?: stepIndexForOrNull(decade, 0, "fatima_prayer")
+            val ourFatherIdx = stepIndexForOrNull(decade, 0, "our_father")
             val beadsDone = when {
                 currentStep == null -> 0
                 currentStep.decadeNumber > decade -> 10
                 currentStep.decadeNumber == decade -> currentStep.beadInDecade
-                currentStepIndex > stepIndexFor(decade, 10, "fatima_prayer") -> 10
+                fatimaIdx != null && currentStepIndex > fatimaIdx -> 10
                 else -> 0
             }
             val ourFatherDone = currentStep != null &&
                 (currentStep.decadeNumber > decade ||
                     (currentStep.decadeNumber == decade &&
-                        currentStepIndex > stepIndexFor(decade, 0, "our_father")))
+                        ourFatherIdx != null && currentStepIndex > ourFatherIdx))
 
             Card(
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(
@@ -333,17 +340,18 @@ internal fun RosaryScrollReader(
                         color = MaterialTheme.colorScheme.primary
                     )
 
-                    // Curved pearl bead arc in a light-blue tinted box (reference layout).
+                    // Curved pearl bead arc using theme-aware container colors.
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFFE6F2EC),
-                        border = BorderStroke(1.dp, Color(0xFFC4E0D2)),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                             BeadArc(
                                 beadsDone = beadsDone,
                                 ourFatherDone = ourFatherDone,
+                                language = language,
                                 onBead = { bead ->
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     if (bead == 0) {
@@ -358,7 +366,11 @@ internal fun RosaryScrollReader(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Column {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 10.dp)
+                                ) {
                                     Text(
                                         text = "$beadsDone / 10",
                                         style = MaterialTheme.typography.titleSmall,
@@ -377,10 +389,10 @@ internal fun RosaryScrollReader(
                                 }
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color.White,
-                                    border = BorderStroke(1.dp, Color(0xFFC4E0D2)),
+                                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     modifier = Modifier
-                                        .size(40.dp)
+                                        .size(48.dp)
                                         .clip(CircleShape)
                                         .smoothClickable(pressedScale = 0.92f) {
                                             val phase = when {
@@ -403,7 +415,7 @@ internal fun RosaryScrollReader(
                                         Icon(
                                             imageVector = Icons.Rounded.OpenInFull,
                                             contentDescription = null,
-                                            tint = Color(0xFF14795E),
+                                            tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -415,7 +427,7 @@ internal fun RosaryScrollReader(
                     if (decade < 5) {
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Color(0xFFE6F2EC),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(50))
@@ -433,7 +445,7 @@ internal fun RosaryScrollReader(
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF14795E),
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)
                             )
                         }
@@ -561,43 +573,6 @@ private fun PrayerBlock(
     }
 }
 
-@Composable
-private fun BeadDot(
-    lit: Boolean,
-    large: Boolean,
-    label: String,
-    onClick: () -> Unit
-) {
-    val size = if (large) 26.dp else 20.dp
-    val bg by animateColorAsState(
-        targetValue = if (lit) MaterialTheme.colorScheme.tertiary
-        else MaterialTheme.colorScheme.surfaceVariant,
-        animationSpec = tween(220),
-        label = "bead_dot"
-    )
-    Box(
-        modifier = Modifier
-            .size(32.dp)
-            .clip(CircleShape)
-            .semantics { contentDescription = label }
-            .smoothClickable(pressedScale = 0.88f, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(bg)
-                .border(
-                    width = 1.dp,
-                    color = if (lit) MaterialTheme.colorScheme.tertiary
-                    else MaterialTheme.colorScheme.outlineVariant,
-                    shape = CircleShape
-                )
-        )
-    }
-}
-
 /**
  * Curved rosary bead strip: larger Our Father bead, 10 Hail Mary pearls
  * along a gentle arc, small gold cross at the right end. Tap a bead to
@@ -607,12 +582,35 @@ private fun BeadDot(
 private fun BeadArc(
     beadsDone: Int,
     ourFatherDone: Boolean,
+    language: AppLanguage,
     onBead: (Int) -> Unit
 ) {
+    val arcLabel = if (language == AppLanguage.ML) {
+        "ജപമാല മണികൾ: $beadsDone / 10 പൂർത്തിയായി"
+    } else {
+        "Rosary beads: $beadsDone of 10 prayed"
+    }
+    val nextBeadLabel = if (language == AppLanguage.ML) {
+        "അടുത്ത മണിയിലേക്ക്"
+    } else {
+        "Next bead"
+    }
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .height(84.dp)
+            .semantics {
+                contentDescription = arcLabel
+                onClick(label = nextBeadLabel) {
+                    val target = when {
+                        !ourFatherDone -> 0
+                        beadsDone < 10 -> beadsDone + 1
+                        else -> 10
+                    }
+                    onBead(target)
+                    true
+                }
+            }
             .pointerInput(beadsDone, ourFatherDone) {
                 detectTapGestures { tap ->
                     val margin = 26.dp.toPx()
