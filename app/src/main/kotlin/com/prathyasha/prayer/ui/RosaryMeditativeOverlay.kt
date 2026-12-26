@@ -512,9 +512,50 @@ fun RosaryMeditativeOverlay(
                                         )
                                     )
                             )
-                            // Quote lives BELOW the circle (see under the ring):
-                            // inside the image it clipped at the circle edges and
-                            // stayed unreadable over the bright robe, scrim or not.
+                            // Quote inside the bottom of the circle like the
+                            // reference, but guaranteed readable: strong dark
+                            // scrim, heavy shadow, width constrained well
+                            // inside the circle so nothing clips at the edges.
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .fillMaxSize(0.52f)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                Color(0xFF0A101E).copy(alpha = 0.45f * completeProgress),
+                                                Color(0xFF0A101E).copy(alpha = 0.88f * completeProgress)
+                                            )
+                                        )
+                                    )
+                            )
+                            Text(
+                                text = if (language == AppLanguage.ML) {
+                                    "\u201cഞാൻ നിന്നെ സ്നേഹിക്കുന്നു\u201d"
+                                } else {
+                                    "\u201cI love you\u201d"
+                                },
+                                style = TextStyle(
+                                    fontSize = 15.sp,
+                                    lineHeight = 22.sp,
+                                    fontStyle = FontStyle.Italic,
+                                    fontWeight = FontWeight.SemiBold,
+                                    shadow = Shadow(
+                                        color = Color.Black.copy(alpha = 0.95f * completeProgress),
+                                        offset = Offset(0f, 2f),
+                                        blurRadius = 10f
+                                    )
+                                ),
+                                color = GoldPearlCream.copy(alpha = completeProgress),
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth(0.72f)
+                                    .padding(bottom = 30.dp)
+                            )
                         }
                     }
 
@@ -536,13 +577,13 @@ fun RosaryMeditativeOverlay(
                         // a bead outline. No circle around it; the chain is masked
                         // behind it with a soft dark disc matching the background.
                         val crossAngle = (-106.4) * PI / 180.0
-                        val crossX = cx + (ringRadius * cos(crossAngle)).toFloat()
-                        val crossY = cy + (ringRadius * sin(crossAngle)).toFloat()
+                        val crossX = cx + (ringRadius * 0.94f * cos(crossAngle)).toFloat()
+                        val crossY = cy + (ringRadius * 0.94f * sin(crossAngle)).toFloat()
                         val crossCenter = Offset(crossX, crossY)
                         // Mask the chain line behind the cross (filled, no outline).
                         drawCircle(
                             color = Color(0xFF111C30),
-                            radius = 13.dp.toPx(),
+                            radius = 16.dp.toPx(),
                             center = crossCenter
                         )
                         // Soft radiant glow, strongest when the decade completes.
@@ -562,42 +603,42 @@ fun RosaryMeditativeOverlay(
                         // Latin cross proportions: tall vertical, shorter crossbar
                         // set above centre, rounded caps, gentle gold gradient feel
                         // via a bright core over a deeper gold under-stroke.
-                        val crossHalfH = 12.dp.toPx()
-                        val crossHalfW = 7.5.dp.toPx()
-                        val crossBarY = crossY - 3.5.dp.toPx()
+                        val crossHalfH = 15.dp.toPx()
+                        val crossHalfW = 9.5.dp.toPx()
+                        val crossBarY = crossY - 4.5.dp.toPx()
                         drawLine(
                             color = GoldDeep.copy(alpha = 0.9f),
                             start = Offset(crossX, crossY - crossHalfH),
                             end = Offset(crossX, crossY + crossHalfH),
-                            strokeWidth = 4.6.dp.toPx(),
-                            cap = StrokeCap.Round
+                            strokeWidth = 6.5.dp.toPx(),
+                            cap = StrokeCap.Butt
                         )
                         drawLine(
                             color = GoldDeep.copy(alpha = 0.9f),
                             start = Offset(crossX - crossHalfW, crossBarY),
                             end = Offset(crossX + crossHalfW, crossBarY),
-                            strokeWidth = 4.6.dp.toPx(),
-                            cap = StrokeCap.Round
+                            strokeWidth = 6.5.dp.toPx(),
+                            cap = StrokeCap.Butt
                         )
                         val crossCore = if (phase == 13) GoldPearlCream else GoldBright
                         drawLine(
                             color = crossCore,
                             start = Offset(crossX, crossY - crossHalfH),
                             end = Offset(crossX, crossY + crossHalfH),
-                            strokeWidth = 3.dp.toPx(),
-                            cap = StrokeCap.Round
+                            strokeWidth = 5.dp.toPx(),
+                            cap = StrokeCap.Butt
                         )
                         drawLine(
                             color = crossCore,
                             start = Offset(crossX - crossHalfW, crossBarY),
                             end = Offset(crossX + crossHalfW, crossBarY),
-                            strokeWidth = 3.dp.toPx(),
-                            cap = StrokeCap.Round
+                            strokeWidth = 5.dp.toPx(),
+                            cap = StrokeCap.Butt
                         )
 
                         // Larger Our Father bead above the ring, lit once prayed.
                         val ofCenter = Offset(cx, cy - ringRadius)
-                        val ofRadius = 17.dp.toPx()
+                        val ofRadius = 15.dp.toPx()
                         if (phase >= 1) {
                             drawCircle(
                                 brush = Brush.radialGradient(
@@ -667,9 +708,9 @@ fun RosaryMeditativeOverlay(
                             } else 1f
 
                             val beadRadius = when {
-                                isCurrent -> 13.dp.toPx() * popScale
-                                lit -> 12.dp.toPx()
-                                else -> 9.5.dp.toPx()
+                                isCurrent -> 11.5.dp.toPx() * popScale
+                                lit -> 10.5.dp.toPx()
+                                else -> 8.5.dp.toPx()
                             }
 
                             // Soft outer golden glow for lit beads
@@ -721,35 +762,6 @@ fun RosaryMeditativeOverlay(
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
-
-                // Decade-complete quote below the circle on the dark background:
-                // full width, no clipping, guaranteed contrast.
-                if (completeProgress > 0.01f) {
-                    Text(
-                        text = if (language == AppLanguage.ML) {
-                            "\u201cഞാൻ നിന്നെ സ്നേഹിക്കുന്നു\u201d"
-                        } else {
-                            "\u201cI love you\u201d"
-                        },
-                        style = TextStyle(
-                            fontSize = 21.sp,
-                            lineHeight = 30.sp,
-                            fontStyle = FontStyle.Italic,
-                            fontWeight = FontWeight.Medium,
-                            shadow = Shadow(
-                                color = Color.Black.copy(alpha = 0.6f * completeProgress),
-                                offset = Offset(0f, 2f),
-                                blurRadius = 8f
-                            )
-                        ),
-                        color = GoldPearlCream.copy(alpha = completeProgress),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 32.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
 
                 // Fixed-height scrollable prayer text box so the Rosary ring NEVER shifts vertically
                 Box(
