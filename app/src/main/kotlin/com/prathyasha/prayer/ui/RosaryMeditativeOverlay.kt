@@ -70,6 +70,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -82,6 +83,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -178,11 +180,11 @@ fun RosaryMeditativeOverlay(
         lastTapOffset = touchPos
         scope.launch {
             tapRipple.snapTo(0f)
-            tapRipple.animateTo(1f, tween(durationMillis = 520, easing = SanctuaryMotion.EaseOut))
+            tapRipple.animateTo(1f, tween(durationMillis = 2000, easing = SanctuaryMotion.EaseInOut))
         }
         scope.launch {
             beadBurst.snapTo(0f)
-            beadBurst.animateTo(1f, tween(durationMillis = 620, easing = SanctuaryMotion.EaseOut))
+            beadBurst.animateTo(1f, tween(durationMillis = 2100, easing = SanctuaryMotion.EaseInOut))
         }
 
         if (phase < 13) {
@@ -344,15 +346,17 @@ fun RosaryMeditativeOverlay(
                 // Expanding luminous ripple right where the user tapped
                 if (lastTapOffset != Offset.Unspecified && tapRipple.value < 1f) {
                     val p = tapRipple.value
+                    // One soft, slow ring + a faint inner wash; alpha eases out gently.
+                    val fade = (1f - p) * (1f - p)
                     drawCircle(
-                        color = GoldBright.copy(alpha = (1f - p) * 0.42f),
-                        radius = (18.dp.toPx()) + (p * 110.dp.toPx()),
+                        color = GoldBright.copy(alpha = fade * 0.26f),
+                        radius = (14.dp.toPx()) + (p * 96.dp.toPx()),
                         center = lastTapOffset,
-                        style = Stroke(width = (3.dp.toPx() * (1f - p * 0.6f)).coerceAtLeast(1f))
+                        style = Stroke(width = (2.dp.toPx() * (1f - p * 0.5f)).coerceAtLeast(0.8f))
                     )
                     drawCircle(
-                        color = GoldPearlHighlight.copy(alpha = (1f - p) * 0.16f),
-                        radius = p * 56.dp.toPx(),
+                        color = GoldPearlHighlight.copy(alpha = fade * 0.08f),
+                        radius = p * 52.dp.toPx(),
                         center = lastTapOffset
                     )
                 }
@@ -508,17 +512,42 @@ fun RosaryMeditativeOverlay(
                                         )
                                     )
                             )
+                            // Dark gradient scrim so the quote stays readable over the
+                            // bright lower part of the Jesus image (white-on-white fix).
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .fillMaxSize(0.42f)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(
+                                                Color.Transparent,
+                                                Color(0xFF0A101E).copy(alpha = 0.55f * completeProgress),
+                                                Color(0xFF0A101E).copy(alpha = 0.82f * completeProgress)
+                                            )
+                                        )
+                                    )
+                            )
                             Text(
                                 text = if (language == AppLanguage.ML) {
                                     "\u201cഞാൻ നിന്നെ സ്നേഹിക്കുന്നു\u201d"
                                 } else {
                                     "\u201cI love you\u201d"
                                 },
-                                fontSize = 15.sp,
-                                fontStyle = FontStyle.Italic,
-                                color = Color.White.copy(alpha = completeProgress),
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    fontStyle = FontStyle.Italic,
+                                    fontWeight = FontWeight.Medium,
+                                    shadow = Shadow(
+                                        color = Color.Black.copy(alpha = 0.85f * completeProgress),
+                                        offset = Offset(0f, 2f),
+                                        blurRadius = 8f
+                                    )
+                                ),
+                                color = GoldPearlCream.copy(alpha = completeProgress),
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(bottom = 26.dp)
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 22.dp)
                             )
                         }
                     }
@@ -536,23 +565,66 @@ fun RosaryMeditativeOverlay(
                             style = Stroke(width = 1.1.dp.toPx())
                         )
 
-                        // Subtle golden cross sitting cleanly on the outer top-left arc outside the beads
-                        val crossDist = ringRadius
-                        val crossAngle = (-122.7) * PI / 180.0
-                        val crossX = cx + (crossDist * cos(crossAngle)).toFloat()
-                        val crossY = cy + (crossDist * sin(crossAngle)).toFloat()
-                        val crossColor = if (phase == 13) GoldBright else Color.White.copy(alpha = 0.5f)
+                        // Elegant gold cross on the ring, midway between the Our Father
+                        // bead (top) and the last Hail Mary bead, so it never overlaps
+                        // a bead outline. No circle around it; the chain is masked
+                        // behind it with a soft dark disc matching the background.
+                        val crossAngle = (-106.4) * PI / 180.0
+                        val crossX = cx + (ringRadius * cos(crossAngle)).toFloat()
+                        val crossY = cy + (ringRadius * sin(crossAngle)).toFloat()
+                        val crossCenter = Offset(crossX, crossY)
+                        // Mask the chain line behind the cross (filled, no outline).
+                        drawCircle(
+                            color = Color(0xFF111C30),
+                            radius = 13.dp.toPx(),
+                            center = crossCenter
+                        )
+                        // Soft radiant glow, strongest when the decade completes.
+                        val crossGlow = 0.18f + completeProgress * 0.55f
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    GoldBright.copy(alpha = crossGlow),
+                                    Color.Transparent
+                                ),
+                                center = crossCenter,
+                                radius = 26.dp.toPx()
+                            ),
+                            radius = 26.dp.toPx(),
+                            center = crossCenter
+                        )
+                        // Latin cross proportions: tall vertical, shorter crossbar
+                        // set above centre, rounded caps, gentle gold gradient feel
+                        // via a bright core over a deeper gold under-stroke.
+                        val crossHalfH = 12.dp.toPx()
+                        val crossHalfW = 7.5.dp.toPx()
+                        val crossBarY = crossY - 3.5.dp.toPx()
                         drawLine(
-                            color = crossColor,
-                            start = Offset(crossX, crossY - 10.dp.toPx()),
-                            end = Offset(crossX, crossY + 10.dp.toPx()),
+                            color = GoldDeep.copy(alpha = 0.9f),
+                            start = Offset(crossX, crossY - crossHalfH),
+                            end = Offset(crossX, crossY + crossHalfH),
+                            strokeWidth = 4.6.dp.toPx(),
+                            cap = StrokeCap.Round
+                        )
+                        drawLine(
+                            color = GoldDeep.copy(alpha = 0.9f),
+                            start = Offset(crossX - crossHalfW, crossBarY),
+                            end = Offset(crossX + crossHalfW, crossBarY),
+                            strokeWidth = 4.6.dp.toPx(),
+                            cap = StrokeCap.Round
+                        )
+                        val crossCore = if (phase == 13) GoldPearlCream else GoldBright
+                        drawLine(
+                            color = crossCore,
+                            start = Offset(crossX, crossY - crossHalfH),
+                            end = Offset(crossX, crossY + crossHalfH),
                             strokeWidth = 3.dp.toPx(),
                             cap = StrokeCap.Round
                         )
                         drawLine(
-                            color = crossColor,
-                            start = Offset(crossX - 7.dp.toPx(), crossY - 3.dp.toPx()),
-                            end = Offset(crossX + 7.dp.toPx(), crossY - 3.dp.toPx()),
+                            color = crossCore,
+                            start = Offset(crossX - crossHalfW, crossBarY),
+                            end = Offset(crossX + crossHalfW, crossBarY),
                             strokeWidth = 3.dp.toPx(),
                             cap = StrokeCap.Round
                         )
@@ -607,22 +679,25 @@ fun RosaryMeditativeOverlay(
                             // Dynamic burst halo on the bead just prayed
                             if (isCurrent && beadBurst.value < 1f) {
                                 val b = beadBurst.value
+                                val burstFade = (1f - b) * (1f - b)
                                 drawCircle(
-                                    color = GoldPearlLight.copy(alpha = (1f - b) * 0.72f),
-                                    radius = 16.dp.toPx() + (b * 28.dp.toPx()),
+                                    color = GoldPearlLight.copy(alpha = burstFade * 0.42f),
+                                    radius = 16.dp.toPx() + (b * 30.dp.toPx()),
                                     center = beadCenter,
-                                    style = Stroke(width = 2.8.dp.toPx() * (1f - b * 0.5f))
+                                    style = Stroke(width = (2.dp.toPx() * (1f - b * 0.5f)).coerceAtLeast(0.8f))
                                 )
                                 drawCircle(
-                                    color = GoldBright.copy(alpha = (1f - b) * 0.4f),
-                                    radius = 12.dp.toPx() + (b * 46.dp.toPx()),
+                                    color = GoldBright.copy(alpha = burstFade * 0.20f),
+                                    radius = 12.dp.toPx() + (b * 48.dp.toPx()),
                                     center = beadCenter,
-                                    style = Stroke(width = 1.6.dp.toPx() * (1f - b * 0.5f))
+                                    style = Stroke(width = (1.2.dp.toPx() * (1f - b * 0.5f)).coerceAtLeast(0.6f))
                                 )
                             }
 
-                            val popScale = if (isCurrent && beadBurst.value < 1f) {
-                                1f + ((1f - beadBurst.value) * 0.24f)
+                            // Gentle swell only in the first moments of the long,
+                            // slow ripple, then the bead settles back to rest.
+                            val popScale = if (isCurrent && beadBurst.value < 0.35f) {
+                                1f + ((0.35f - beadBurst.value) / 0.35f * 0.14f)
                             } else 1f
 
                             val beadRadius = when {
