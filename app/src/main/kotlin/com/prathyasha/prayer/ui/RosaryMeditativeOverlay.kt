@@ -40,6 +40,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.AlertDialog
@@ -96,9 +98,6 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import com.prathyasha.prayer.ui.theme.CreamBackground
-import com.prathyasha.prayer.ui.theme.ForestOverlayDeep
-import com.prathyasha.prayer.ui.theme.ForestOverlayEdge
-import com.prathyasha.prayer.ui.theme.ForestOverlayMid
 import com.prathyasha.prayer.ui.theme.GoldBright
 import com.prathyasha.prayer.ui.theme.GoldDeep
 import com.prathyasha.prayer.ui.theme.GoldGlow
@@ -153,7 +152,7 @@ fun RosaryMeditativeOverlay(
     val breathing = rememberInfiniteTransition(label = "rosary_breathing")
     val breathScale by breathing.animateFloat(
         initialValue = 1f,
-        targetValue = 1.035f,
+        targetValue = 1.02f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 4000, easing = SanctuaryMotion.EaseInOut),
             repeatMode = RepeatMode.Reverse
@@ -167,12 +166,6 @@ fun RosaryMeditativeOverlay(
         phase in 2..11 -> phase - 1
         else -> 10
     }
-
-    val animatedSweep by animateFloatAsState(
-        targetValue = (completedBeads / 10f) * 360f,
-        animationSpec = tween(durationMillis = 360, easing = SanctuaryMotion.EaseOut),
-        label = "rosary_ring_sweep"
-    )
 
     val ourFather = remember { PrathyashaContent.getPrayerById("our_father") }
     val hailMary = remember { PrathyashaContent.getPrayerById("hail_mary") }
@@ -216,6 +209,7 @@ fun RosaryMeditativeOverlay(
         }
     }
 
+    var showPrayerText by remember { mutableStateOf(true) }
     val canStepBack = decadeIndex > 0 || phase > 0
     val stepBack: () -> Unit = {
         if (canStepBack) {
@@ -275,9 +269,9 @@ fun RosaryMeditativeOverlay(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            ForestOverlayDeep,
-                            ForestOverlayMid,
-                            ForestOverlayEdge
+                            Color(0xFF0A101E),
+                            Color(0xFF17263F),
+                            Color(0xFF0B1220)
                         )
                     )
                 )
@@ -321,7 +315,7 @@ fun RosaryMeditativeOverlay(
                 )
 
                 // Subtle drifting dust motes, synced to the breathing cycle.
-                val drift = (breathScale - 1f) / 0.035f
+                val drift = (breathScale - 1f) / 0.02f
                 for (i in 0 until 26) {
                     val fx = ((i * 73) % 100) / 100f
                     val fy = ((i * 37 + 11) % 100) / 100f
@@ -333,6 +327,20 @@ fun RosaryMeditativeOverlay(
                         center = Offset(mx, my)
                     )
                 }
+
+                // Faint decorative rings clipped at bottom-right, as in the reference.
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.10f),
+                    radius = size.minDimension * 0.34f,
+                    center = Offset(size.width * 1.02f, size.height * 0.86f),
+                    style = Stroke(width = 1.dp.toPx())
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.07f),
+                    radius = size.minDimension * 0.24f,
+                    center = Offset(size.width * 1.02f, size.height * 0.86f),
+                    style = Stroke(width = 1.dp.toPx())
+                )
 
                 // Expanding luminous ripple right where the user tapped
                 if (lastTapOffset != Offset.Unspecified && tapRipple.value < 1f) {
@@ -359,7 +367,7 @@ fun RosaryMeditativeOverlay(
                     .padding(horizontal = 22.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Top minimal bar
+                // Top bar: frosted close left, music + quote slots right (reference layout)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -368,45 +376,76 @@ fun RosaryMeditativeOverlay(
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier
-                            .size(48.dp)
+                            .size(52.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.10f))
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = LocalizedText("അടയ്ക്കുക", "Close").get(language),
-                            tint = CreamBackground,
+                            tint = Color.White,
                             modifier = Modifier.size(20.dp)
                         )
                     }
-
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = Color.White.copy(alpha = 0.10f)
-                    ) {
-                        Text(
-                            text = if (language == AppLanguage.ML) {
-                                "രഹസ്യം ${decadeIndex + 1} / 5"
-                            } else {
-                                "Mystery ${decadeIndex + 1} / 5"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = GoldGlow,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
-                        )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // Music slot reserved for Phase 3 calming audio; no playback yet.
+                        IconButton(
+                            onClick = {},
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.14f))
+                                .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.MusicNote,
+                                contentDescription = LocalizedText("സംഗീതം ഉടൻ", "Music coming soon").get(language),
+                                tint = Color.White.copy(alpha = 0.75f),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        IconButton(
+                            onClick = { showPrayerText = !showPrayerText },
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = if (showPrayerText) 0.14f else 0.28f))
+                                .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FormatQuote,
+                                contentDescription = LocalizedText("പ്രാർത്ഥനാ വാചകം", "Toggle prayer text").get(language),
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
-
-                    Spacer(modifier = Modifier.size(40.dp))
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(26.dp))
 
                 Text(
-                    text = mystery.title.get(language),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = CreamBackground,
+                    text = if (language == AppLanguage.ML) {
+                        "രഹസ്യം ${decadeIndex + 1} / 5"
+                    } else {
+                        "Mystery ${decadeIndex + 1} / 5"
+                    },
+                    fontSize = 13.sp,
+                    letterSpacing = 1.2.sp,
+                    color = GoldGlow.copy(alpha = 0.9f),
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "${decadeIndex + 1}. ${mystery.title.get(language)}",
+                    fontSize = 27.sp,
+                    lineHeight = 34.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White,
                     textAlign = TextAlign.Center,
                     maxLines = 2
                 )
@@ -416,12 +455,12 @@ fun RosaryMeditativeOverlay(
                 // Perfectly circular, fixed-position Rosary ring with 10 large 3D golden pearl beads
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.86f)
+                        .fillMaxWidth(0.94f)
                         .aspectRatio(1f),
                     contentAlignment = Alignment.Center
                 ) {
                     // Mystery artwork framed cleanly in exact center
-                    val artFraction = 0.62f
+                    val artFraction = 0.68f
                     Image(
                         painter = painterResource(id = mysterySet.artworkRes()),
                         contentDescription = mystery.title.get(language),
@@ -432,8 +471,8 @@ fun RosaryMeditativeOverlay(
                             .scale(breathScale)
                             .clip(CircleShape)
                             .border(
-                                width = 2.dp,
-                                color = GoldGlow.copy(alpha = if (phase == 13) 0.90f else 0.45f),
+                                width = 1.dp,
+                                color = Color.White.copy(alpha = if (phase == 13) 0.55f else 0.16f),
                                 shape = CircleShape
                             )
                     )
@@ -441,53 +480,40 @@ fun RosaryMeditativeOverlay(
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val cx = size.width / 2f
                         val cy = size.height / 2f
-                        val ringRadius = size.minDimension * 0.43f
+                        val ringRadius = size.minDimension * 0.44f
 
                         // Delicate base chain circle
                         drawCircle(
-                            color = GoldGlow.copy(alpha = 0.24f),
+                            color = Color.White.copy(alpha = 0.32f),
                             radius = ringRadius,
                             center = Offset(cx, cy),
-                            style = Stroke(width = 2.dp.toPx())
+                            style = Stroke(width = 1.1.dp.toPx())
                         )
 
-                        // Luminous golden arc sweeping smoothly through prayed beads
-                        if (animatedSweep > 0.5f) {
-                            drawArc(
-                                color = GoldBright.copy(alpha = 0.72f),
-                                startAngle = -90f,
-                                sweepAngle = animatedSweep,
-                                useCenter = false,
-                                topLeft = Offset(cx - ringRadius, cy - ringRadius),
-                                size = Size(ringRadius * 2f, ringRadius * 2f),
-                                style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
-                            )
-                        }
-
                         // Subtle golden cross sitting cleanly on the outer top-left arc outside the beads
-                        val crossDist = ringRadius * 1.13f
-                        val crossAngle = (-108.0) * PI / 180.0
+                        val crossDist = ringRadius
+                        val crossAngle = (-122.7) * PI / 180.0
                         val crossX = cx + (crossDist * cos(crossAngle)).toFloat()
                         val crossY = cy + (crossDist * sin(crossAngle)).toFloat()
-                        val crossColor = GoldGlow.copy(alpha = 0.85f)
+                        val crossColor = Color.White.copy(alpha = 0.5f)
                         drawLine(
                             color = crossColor,
-                            start = Offset(crossX, crossY - 7.5.dp.toPx()),
-                            end = Offset(crossX, crossY + 7.5.dp.toPx()),
-                            strokeWidth = 2.2.dp.toPx(),
+                            start = Offset(crossX, crossY - 10.dp.toPx()),
+                            end = Offset(crossX, crossY + 10.dp.toPx()),
+                            strokeWidth = 3.dp.toPx(),
                             cap = StrokeCap.Round
                         )
                         drawLine(
                             color = crossColor,
-                            start = Offset(crossX - 5.5.dp.toPx(), crossY - 2.dp.toPx()),
-                            end = Offset(crossX + 5.5.dp.toPx(), crossY - 2.dp.toPx()),
-                            strokeWidth = 2.2.dp.toPx(),
+                            start = Offset(crossX - 7.dp.toPx(), crossY - 3.dp.toPx()),
+                            end = Offset(crossX + 7.dp.toPx(), crossY - 3.dp.toPx()),
+                            strokeWidth = 3.dp.toPx(),
                             cap = StrokeCap.Round
                         )
 
                         // Larger Our Father bead above the ring, lit once prayed.
-                        val ofCenter = Offset(cx, cy - ringRadius * 1.16f)
-                        val ofRadius = 15.dp.toPx()
+                        val ofCenter = Offset(cx, cy - ringRadius)
+                        val ofRadius = 17.dp.toPx()
                         if (phase >= 1) {
                             drawCircle(
                                 brush = Brush.radialGradient(
@@ -523,7 +549,7 @@ fun RosaryMeditativeOverlay(
 
                         // 10 evenly spaced, LARGE golden pearl beads on the exact circle
                         for (i in 0 until 10) {
-                            val angleDeg = -90.0 + (i * 36.0)
+                            val angleDeg = -90.0 + ((i + 1) * (360.0 / 11.0))
                             val rad = angleDeg * PI / 180.0
                             val bx = cx + (ringRadius * cos(rad)).toFloat()
                             val by = cy + (ringRadius * sin(rad)).toFloat()
@@ -548,9 +574,9 @@ fun RosaryMeditativeOverlay(
                             } else 1f
 
                             val beadRadius = when {
-                                isCurrent -> 13.5.dp.toPx() * popScale
-                                lit -> 11.5.dp.toPx()
-                                else -> 8.8.dp.toPx()
+                                isCurrent -> 13.dp.toPx() * popScale
+                                lit -> 12.dp.toPx()
+                                else -> 9.5.dp.toPx()
                             }
 
                             // Soft outer golden glow for lit beads
@@ -586,12 +612,12 @@ fun RosaryMeditativeOverlay(
                                 )
                             } else {
                                 drawCircle(
-                                    color = CreamBackground.copy(alpha = 0.22f),
+                                    color = Color.White.copy(alpha = 0.06f),
                                     radius = beadRadius,
                                     center = beadCenter
                                 )
                                 drawCircle(
-                                    color = GoldGlow.copy(alpha = 0.40f),
+                                    color = Color.White.copy(alpha = 0.5f),
                                     radius = beadRadius,
                                     center = beadCenter,
                                     style = Stroke(width = 1.dp.toPx())
@@ -611,7 +637,7 @@ fun RosaryMeditativeOverlay(
                         .verticalScroll(rememberScrollState()),
                     contentAlignment = Alignment.TopCenter
                 ) {
-                    AnimatedContent(
+                    if (showPrayerText) AnimatedContent(
                         targetState = phase,
                         transitionSpec = {
                             (slideInVertically(tween(200, easing = SanctuaryMotion.EaseOut)) { it / 10 } +
@@ -671,23 +697,23 @@ fun RosaryMeditativeOverlay(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 6.dp)
+                                .padding(horizontal = 10.dp)
                         ) {
                             Text(
                                 text = label,
-                                style = MaterialTheme.typography.titleSmall,
+                                fontSize = 16.sp,
                                 color = GoldGlow,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(14.dp))
                             Text(
                                 text = bodyText,
                                 style = MaterialTheme.typography.bodyMedium.copy(
-                                    lineHeight = 23.sp,
-                                    fontSize = if (currentPhase == 12) 13.5.sp else 15.sp
+                                    lineHeight = if (currentPhase == 12) 26.sp else 30.sp,
+                                    fontSize = if (currentPhase == 12) 16.sp else 19.sp
                                 ),
-                                color = CreamBackground.copy(alpha = 0.92f),
+                                color = Color.White.copy(alpha = 0.95f),
                                 textAlign = TextAlign.Center,
                                 fontStyle = if (currentPhase == 0 || currentPhase == 13) FontStyle.Italic else FontStyle.Normal
                             )
@@ -716,22 +742,16 @@ fun RosaryMeditativeOverlay(
                             modifier = Modifier.size(22.dp)
                         )
                     }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = Color.White.copy(alpha = 0.08f)
-                    ) {
-                        Text(
-                            text = if (language == AppLanguage.ML) {
-                                "ഓരോ മണിയും ചൊല്ലാൻ സ്ക്രീനിൽ തൊടുക"
-                            } else {
-                                "Tap anywhere to pray the next bead"
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = GoldGlow.copy(alpha = 0.85f),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp)
-                        )
-                    }
+                    Text(
+                        text = if (language == AppLanguage.ML) {
+                            "ഓരോ മണിയും ചൊല്ലാൻ സ്ക്രീനിൽ തൊടുക"
+                        } else {
+                            "Tap anywhere to pray the next bead"
+                        },
+                        fontSize = 12.sp,
+                        color = Color.White.copy(alpha = 0.45f),
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
