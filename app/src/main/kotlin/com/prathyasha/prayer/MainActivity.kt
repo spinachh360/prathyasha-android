@@ -79,7 +79,6 @@ import com.prathyasha.prayer.ui.SettingsScreen
 import com.prathyasha.prayer.ui.VerseCardScreen
 import com.prathyasha.prayer.ui.SplashScreen
 import com.prathyasha.prayer.ui.theme.PrathyashaTheme
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -184,12 +183,17 @@ private fun PrathyashaApp(
         }
     }
 
-    LaunchedEffect(showSplash, showGuidedTour) {
-        if (!showSplash && !showGuidedTour && !prefs.hasAskedNotificationPrompt() && !prefs.hasRemindersOptedIn()) {
-            delay(5_000L)
-            if (!prefs.hasAskedNotificationPrompt() && !prefs.hasRemindersOptedIn()) {
-                showNotificationPrompt = true
-            }
+    // Ask about notifications only after the user has opened and closed
+    // their first prayer — never on a timer after launch.
+    var hasOpenedPrayer by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(activePrayerId) {
+        if (activePrayerId != null) {
+            hasOpenedPrayer = true
+        } else if (hasOpenedPrayer &&
+            !showSplash && !showGuidedTour &&
+            !prefs.hasAskedNotificationPrompt() && !prefs.hasRemindersOptedIn()
+        ) {
+            showNotificationPrompt = true
         }
     }
 
@@ -547,6 +551,10 @@ private fun PrathyashaApp(
                                                     prefs.setSplashEnabled(enabled)
                                                 },
                                                 onOpenArtCredits = { setDestination(AppDestination.ART_CREDITS) },
+                                                onShowTourAgain = {
+                                                    prefs.setGuidedTourCompleted(false)
+                                                    showGuidedTour = true
+                                                },
                                                 onOpenDrawer = openDrawer,
                                                 contentPadding = innerPadding
                                             )
@@ -582,6 +590,11 @@ private fun PrathyashaApp(
                 onFinish = {
                     showGuidedTour = false
                     prefs.setGuidedTourCompleted(true)
+                },
+                onDismiss = {
+                    // Outside tap: hide for this session only, tour stays
+                    // uncompleted and can be reopened from Settings.
+                    showGuidedTour = false
                 }
             )
         }

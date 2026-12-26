@@ -5,6 +5,9 @@ import android.database.sqlite.SQLiteDatabase
 import java.io.Closeable
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
 
 /**
  * Offline, read-only repository over the bundled Malayalam IRV SQLite database
@@ -37,6 +40,16 @@ class BibleRepository(context: Context) : Closeable {
         }
     }
 
+    /**
+     * Copies the bundled DB atomically: stream to a temp file in the same
+     * directory while hashing (SHA-256), fsync, then atomic-move over the
+     * target — the live file is never deleted or half-written. The version
+     * marker stores "<sha256>:<size>" of the asset, so any asset change
+     * (not just a manual version bump) triggers a recopy, and a truncated
+     * or corrupted copy (size/hash mismatch) is repaired on next open.
+     * Throws on failure; callers surface an error state instead of
+     * treating it as "no results".
+     */
     private fun ensureDatabaseCopied(): File {
         val targetDir = File(appContext.noBackupFilesDir, "bible")
         if (!targetDir.exists()) {
@@ -44,24 +57,64 @@ class BibleRepository(context: Context) : Closeable {
         }
         val targetFile = File(targetDir, ASSET_DB_NAME)
         val versionFile = File(targetDir, "$ASSET_DB_NAME.version")
-        val currentVersion = versionFile.takeIf { it.exists() }?.readText()?.trim()
+        val storedMarker = versionFile.takeIf { it.exists() }?.readText()?.trim()
 
-        if (!targetFile.exists() || targetFile.length() == 0L || currentVersion != DB_SCHEMA_VERSION) {
-            val tempFile = File(targetDir, "$ASSET_DB_NAME.tmp")
+        // Hash the bundled asset (once per repository open) to know what
+        // the on-disk copy should be.
+        val assetDigest = MessageDigest.getInstance("SHA-256")
+        var assetSize = 0L
+        appContext.assets.open(ASSET_DB_NAME).use { input ->
+            val buffer = ByteArray(32 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                assetDigest.update(buffer, 0, read)
+                assetSize += read
+            }
+        }
+        val assetHash = assetDigest.digest().joinToString("") { "%02x".format(it) }
+        val expectedMarker = "$assetHash:$assetSize"
+
+        val copyIsCurrent = targetFile.exists() &&
+            targetFile.length() == assetSize &&
+            storedMarker == expectedMarker
+        if (copyIsCurrent) return targetFile
+
+        val tempFile = File(targetDir, "$ASSET_DB_NAME.tmp")
+        try {
             appContext.assets.open(ASSET_DB_NAME).use { input ->
                 FileOutputStream(tempFile).use { output ->
                     input.copyTo(output, bufferSize = 32 * 1024)
                     output.fd.sync()
                 }
             }
-            if (targetFile.exists()) {
-                targetFile.delete()
+            check(tempFile.length() == assetSize) {
+                "Bible database copy incomplete: ${tempFile.length()} of $assetSize bytes"
             }
-            if (!tempFile.renameTo(targetFile)) {
-                tempFile.copyTo(targetFile, overwrite = true)
-                tempFile.delete()
+            try {
+                Files.move(
+                    tempFile.toPath(),
+                    targetFile.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+                )
+            } catch (_: Exception) {
+                // Filesystem without atomic move: same-directory rename is
+                // still a single rename(2) on Android/Linux in practice.
+                check(tempFile.renameTo(targetFile)) {
+                    "Could not install Bible database copy"
+                }
             }
-            versionFile.writeText(DB_SCHEMA_VERSION)
+            // Marker written last, via its own temp+rename, so a crash
+            // mid-copy never leaves a marker claiming a bad file is good.
+            val tempMarker = File(targetDir, "$ASSET_DB_NAME.version.tmp")
+            tempMarker.writeText(expectedMarker)
+            if (!tempMarker.renameTo(versionFile)) {
+                versionFile.writeText(expectedMarker)
+                tempMarker.delete()
+            }
+        } finally {
+            if (tempFile.exists()) tempFile.delete()
         }
         return targetFile
     }
@@ -202,7 +255,6 @@ class BibleRepository(context: Context) : Closeable {
 
     companion object {
         const val ASSET_DB_NAME = "bible_irv_ml.db"
-        private const val DB_SCHEMA_VERSION = "1"
 
         internal fun normalizeVerseRangeBounds(from: Int, to: Int): Pair<Int, Int> {
             return minOf(from, to) to maxOf(from, to)

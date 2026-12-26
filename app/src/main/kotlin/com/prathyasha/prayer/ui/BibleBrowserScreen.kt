@@ -156,6 +156,8 @@ fun BibleBrowserScreen(
 
     var books by remember { mutableStateOf<List<BibleBook>>(emptyList()) }
     var isLoadingBooks by remember { mutableStateOf(true) }
+    var loadFailed by remember { mutableStateOf(false) }
+    var loadAttempt by remember { mutableIntStateOf(0) }
     var viewMode by rememberSaveable { mutableStateOf(BibleViewMode.HOME) }
     var selectedBookId by rememberSaveable { mutableIntStateOf(1) }
     var selectedChapter by rememberSaveable { mutableIntStateOf(1) }
@@ -182,8 +184,16 @@ fun BibleBrowserScreen(
     var bookSearchQuery by rememberSaveable { mutableStateOf("") }
     var showVerseSearchSheet by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(repository) {
-        books = withContext(Dispatchers.IO) { repository.listBooks() }
+    LaunchedEffect(repository, loadAttempt) {
+        isLoadingBooks = true
+        loadFailed = false
+        try {
+            books = withContext(Dispatchers.IO) { repository.listBooks() }
+        } catch (_: Exception) {
+            // DB copy/open failure is an error state, not an empty library.
+            books = emptyList()
+            loadFailed = true
+        }
         isLoadingBooks = false
     }
 
@@ -235,6 +245,8 @@ fun BibleBrowserScreen(
                 language = language,
                 books = books,
                 isLoading = isLoadingBooks,
+                loadFailed = loadFailed,
+                onRetryLoad = { loadAttempt++ },
                 searchQuery = bookSearchQuery,
                 onSearchQueryChange = { bookSearchQuery = it },
                 lastRead = lastRead,
@@ -337,6 +349,8 @@ private fun BibleHomeView(
     language: AppLanguage,
     books: List<BibleBook>,
     isLoading: Boolean,
+    loadFailed: Boolean = false,
+    onRetryLoad: () -> Unit = {},
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     lastRead: Pair<Int, Int>?,
@@ -397,12 +411,13 @@ private fun BibleHomeView(
                     Text(
                         text = if (language == AppLanguage.ML) "വിശുദ്ധ ബൈബിൾ" else "Holy Bible",
                         style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() },
                         color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Malayalam IRV • 66",
+                        text = if (language == AppLanguage.ML) "മലയാളം IRV • 66 പുസ്തകങ്ങൾ" else "Malayalam IRV • 66 books",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.tertiary,
                         maxLines = 1,
@@ -427,7 +442,52 @@ private fun BibleHomeView(
 
         if (isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics {
+                        contentDescription = if (language == AppLanguage.ML) {
+                            "ബൈബിൾ തുറക്കുന്നു"
+                        } else {
+                            "Opening the Bible"
+                        }
+                    }
+                )
+            }
+            return@Column
+        }
+
+        if (loadFailed) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = if (language == AppLanguage.ML) {
+                        "ബൈബിൾ തുറക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക."
+                    } else {
+                        "The Bible could not be opened. Please try again."
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = onRetryLoad,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        text = if (language == AppLanguage.ML) "വീണ്ടും ശ്രമിക്കുക" else "Try again",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
             return@Column
         }
@@ -1492,7 +1552,16 @@ private fun BibleVerseReaderView(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics {
+                        contentDescription = if (language == AppLanguage.ML) {
+                            "അദ്ധ്യായം തുറക്കുന്നു"
+                        } else {
+                            "Opening chapter"
+                        }
+                    }
+                )
             }
         } else {
             LazyColumn(
@@ -1810,7 +1879,16 @@ private fun BibleVerseSearchSheet(
                             .padding(vertical = 32.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.semantics {
+                                contentDescription = if (language == AppLanguage.ML) {
+                                    "വാക്യങ്ങൾ തിരയുന്നു"
+                                } else {
+                                    "Searching verses"
+                                }
+                            }
+                        )
                     }
                 }
                 hasSearched && results.isEmpty() -> {

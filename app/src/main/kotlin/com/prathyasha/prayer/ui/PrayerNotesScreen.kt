@@ -3,6 +3,14 @@ package com.prathyasha.prayer.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -44,6 +52,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.prathyasha.prayer.data.AppLanguage
 import com.prathyasha.prayer.data.AppPreferences
@@ -63,8 +73,11 @@ fun PrayerNotesScreen(
 ) {
     val context = LocalContext.current
     var notes by remember { mutableStateOf(prefs.getPrayerNotes()) }
-    var draft by remember { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf("") }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -89,6 +102,7 @@ fun PrayerNotesScreen(
                 Text(
                     text = if (language == AppLanguage.ML) "പ്രാർത്ഥനാ കുറിപ്പുകൾ" else "Prayer Intentions",
                     style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() },
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -277,9 +291,35 @@ fun PrayerNotesScreen(
                             }
                             IconButton(
                                 onClick = {
+                                    val deletedIndex = notes.indexOfFirst { it.id == note.id }
                                     val updated = notes.filterNot { it.id == note.id }
                                     notes = updated
                                     prefs.savePrayerNotes(updated)
+                                    scope.launch {
+                                        val result = snackbarHostState.showSnackbar(
+                                            message = if (language == AppLanguage.ML) {
+                                                "കുറിപ്പ് മായ്ച്ചു"
+                                            } else {
+                                                "Note deleted"
+                                            },
+                                            actionLabel = if (language == AppLanguage.ML) {
+                                                "പഴയപടിയാക്കുക"
+                                            } else {
+                                                "Undo"
+                                            },
+                                            duration = SnackbarDuration.Long
+                                        )
+                                        if (result == SnackbarResult.ActionPerformed) {
+                                            val restored = notes.toMutableList().apply {
+                                                add(
+                                                    deletedIndex.coerceIn(0, size),
+                                                    note
+                                                )
+                                            }
+                                            notes = restored
+                                            prefs.savePrayerNotes(restored)
+                                        }
+                                    }
                                 }
                             ) {
                                 Icon(
@@ -293,5 +333,11 @@ fun PrayerNotesScreen(
                 }
             }
         }
+    }
+    SnackbarHost(
+        hostState = snackbarHostState,
+        modifier = Modifier.align(Alignment.BottomCenter)
+            .padding(bottom = contentPadding.calculateBottomPadding() + 12.dp)
+    )
     }
 }

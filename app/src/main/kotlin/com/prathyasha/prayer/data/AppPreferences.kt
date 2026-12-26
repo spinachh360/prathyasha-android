@@ -108,6 +108,14 @@ class AppPreferences(context: Context) {
         return updated.toSet()
     }
 
+    /**
+     * True when stored notes exist but cannot be parsed. In that state
+     * [savePrayerNotes] refuses to overwrite, so a later save cannot
+     * silently destroy the original (possibly recoverable) data.
+     */
+    @Volatile
+    private var notesCorrupted: Boolean = false
+
     fun getPrayerNotes(): List<PrayerNote> {
         val raw = notesPrefs.getString(KEY_PRAYER_NOTES, "[]") ?: "[]"
         return try {
@@ -126,11 +134,20 @@ class AppPreferences(context: Context) {
                 }
             }
         } catch (_: Exception) {
+            // Preserve the raw payload under a backup key (once) and block
+            // overwrites until it is dealt with; never return-and-replace.
+            notesCorrupted = true
+            if (!notesPrefs.contains(KEY_PRAYER_NOTES_CORRUPT_BACKUP)) {
+                notesPrefs.edit()
+                    .putString(KEY_PRAYER_NOTES_CORRUPT_BACKUP, raw)
+                    .apply()
+            }
             emptyList()
         }
     }
 
     fun savePrayerNotes(notes: List<PrayerNote>) {
+        if (notesCorrupted) return
         val arr = JSONArray()
         notes.forEach { note ->
             arr.put(
@@ -390,6 +407,7 @@ class AppPreferences(context: Context) {
         private const val KEY_FONT_SCALE = "font_scale"
         private const val KEY_BOOKMARKS = "bookmarks"
         private const val KEY_PRAYER_NOTES = "prayer_notes"
+        private const val KEY_PRAYER_NOTES_CORRUPT_BACKUP = "prayer_notes_corrupt_backup"
         private const val KEY_PRAYERS_GRID_MODE = "prayers_grid_mode"
         private const val KEY_SPLASH_ENABLED = "splash_enabled"
         private const val KEY_NOTIFICATION_PROMPT_HANDLED = "notification_prompt_handled"
