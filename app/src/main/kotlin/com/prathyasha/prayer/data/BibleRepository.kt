@@ -5,8 +5,6 @@ import android.database.sqlite.SQLiteDatabase
 import java.io.Closeable
 import java.io.File
 import java.io.FileOutputStream
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
 /**
@@ -91,19 +89,10 @@ class BibleRepository(context: Context) : Closeable {
             check(tempFile.length() == assetSize) {
                 "Bible database copy incomplete: ${tempFile.length()} of $assetSize bytes"
             }
-            try {
-                Files.move(
-                    tempFile.toPath(),
-                    targetFile.toPath(),
-                    StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING
-                )
-            } catch (_: Exception) {
-                // Filesystem without atomic move: same-directory rename is
-                // still a single rename(2) on Android/Linux in practice.
-                check(tempFile.renameTo(targetFile)) {
-                    "Could not install Bible database copy"
-                }
+            // Same-directory rename(2): atomic replace on Android/Linux,
+            // and available on minSdk 24 (java.nio.file.Files needs API 26).
+            check(tempFile.renameTo(targetFile)) {
+                "Could not install Bible database copy"
             }
             // Marker written last, via its own temp+rename, so a crash
             // mid-copy never leaves a marker claiming a bad file is good.
